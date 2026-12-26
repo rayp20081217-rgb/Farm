@@ -12,7 +12,7 @@
 <link rel="icon" href="logo.png">
 
 <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="finance.css">
+<link rel="stylesheet" href="finance.css">
 
 
 <link rel="stylesheet"
@@ -481,27 +481,12 @@ Farm Monetary System
 
 
 
-<script src="auth.js"></script>
-
-<script src="profile.js"></script>
-
-<script src="income.js"></script>
-
-
-
-<script>
-
-
-document.getElementById("incomeForm")
-.addEventListener("submit",function(e){
-
-e.preventDefault();
-
-});
-
-
-</script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-client.js"></script>
+<script src="./auth-guard.js"></script>
+<script src="./dashboard.js"></script>
+<script src="./logout.js"></script>
+<script src="./finance.js"></script>
 
 
 </body>
