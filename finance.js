@@ -1,98 +1,112 @@
 
-// ======================================================
-// RAYP FARM MANAGEMENT SYSTEM
-// FINANCIAL MANAGEMENT MODULE
-// PART 1 OF 3
-// ======================================================
-
 document.addEventListener("DOMContentLoaded", async () => {
     "use strict";
+
+    // =========================================
+    // 1. SUPABASE AND PAGE ELEMENTS
+    // =========================================
 
     const supabase = window.farmSupabase;
 
     if (!supabase) {
         alert("Database connection unavailable. Check supabase-client.js.");
+        console.error("Farm Supabase client not found.");
         return;
     }
 
-    const $ = id => document.getElementById(id);
-
     const elements = {
-        userAvatar: $("userAvatar"),
-        userName: $("userName"),
-        userRole: $("userRole"),
-        farmName: $("farmName"),
-        farmLocation: $("farmLocation"),
-
-        totalIncome: $("totalIncome"),
-        totalExpenses: $("totalExpenses"),
-        netBalance: $("netBalance"),
-        transactionCount: $("transactionCount"),
-
-        openTransactionForm: $("openTransactionForm"),
-        openAccountForm: $("openAccountForm"),
-        openCategoryForm: $("openCategoryForm"),
-
-        transactionFormSection: $("transactionFormSection"),
-        transactionForm: $("transactionForm"),
-        transactionFormTitle: $("transactionFormTitle"),
-        transactionRecordId: $("transactionRecordId"),
-        transactionType: $("transactionType"),
-        transactionAmount: $("transactionAmount"),
-        transactionCategory: $("transactionCategory"),
-        transactionAccount: $("transactionAccount"),
-        transactionDate: $("transactionDate"),
-        paymentMethod: $("paymentMethod"),
-        referenceNumber: $("referenceNumber"),
-        transactionDescription: $("transactionDescription"),
-        saveTransaction: $("saveTransaction"),
-        resetTransactionForm: $("resetTransactionForm"),
-        closeTransactionForm: $("closeTransactionForm"),
-
-        accountFormSection: $("accountFormSection"),
-        accountForm: $("accountForm"),
-        accountName: $("accountName"),
-        accountType: $("accountType"),
-        openingBalance: $("openingBalance"),
-        cancelAccountForm: $("cancelAccountForm"),
-
-        categoryFormSection: $("categoryFormSection"),
-        categoryForm: $("categoryForm"),
-        categoryType: $("categoryType"),
-        categoryName: $("categoryName"),
-        categoryDescription: $("categoryDescription"),
-        closeCategoryForm: $("closeCategoryForm"),
-        cancelCategoryForm: $("cancelCategoryForm"),
-
-        transactionSearch: $("transactionSearch"),
-        transactionFilter: $("transactionFilter"),
-        dateFilter: $("dateFilter"),
-        transactionTableBody: $("transactionTableBody"),
-        transactionResults: $("transactionResults"),
-        accountTableBody: $("accountTableBody"),
-        exportTransactions: $("exportTransactions"),
-
-        financeNotification: $("financeNotification")
+        form: document.getElementById("incomeForm"),
+        source: document.getElementById("source"),
+        amount: document.getElementById("amount"),
+        date: document.getElementById("date"),
+        table: document.getElementById("incomeTable"),
+        search: document.getElementById("searchIncome"),
+        total: document.getElementById("incomeTotal"),
+        monthly: document.getElementById("monthlyIncome"),
+        count: document.getElementById("incomeCount")
     };
 
-    // --------------------------------------------------
-    // APPLICATION STATE
-    // --------------------------------------------------
+    if (
+        !elements.form ||
+        !elements.source ||
+        !elements.amount ||
+        !elements.date ||
+        !elements.table
+    ) {
+        console.error("Income page elements are missing.");
+        alert("Income page setup error. Check the HTML element IDs.");
+        return;
+    }
+
+    // =========================================
+    // 2. APPLICATION STATE
+    // =========================================
 
     let currentUser = null;
     let currentFarm = null;
-    let currentMembership = null;
+    let currentAccount = null;
+    let incomeRecords = [];
+    let editingRecordId = null;
 
-    let transactions = [];
-    let accounts = [];
-    let incomeCategories = [];
-    let expenseCategories = [];
+    const currencyFormatter = new Intl.NumberFormat("en-UG", {
+        style: "currency",
+        currency: "UGX",
+        maximumFractionDigits: 0
+    });
 
-    let notificationTimer = null;
+    // =========================================
+    // 3. HELPER FUNCTIONS
+    // =========================================
 
-    // --------------------------------------------------
-    // GENERAL HELPERS
-    // --------------------------------------------------
+    function showMessage(message, type = "success") {
+        let notification = document.getElementById("incomeNotification");
+
+        if (!notification) {
+            notification = document.createElement("div");
+            notification.id = "incomeNotification";
+
+            Object.assign(notification.style, {
+                position: "fixed",
+                top: "20px",
+                right: "20px",
+                zIndex: "9999",
+                padding: "14px 20px",
+                borderRadius: "8px",
+                color: "#ffffff",
+                fontSize: "14px",
+                fontWeight: "600",
+                maxWidth: "90%",
+                boxShadow: "0 5px 20px rgba(0,0,0,.15)"
+            });
+
+            document.body.appendChild(notification);
+        }
+
+        notification.textContent = message;
+        notification.style.background =
+            type === "error" ? "#c0392b" : "#146c43";
+
+        notification.style.display = "block";
+
+        clearTimeout(notification.hideTimer);
+
+        notification.hideTimer = setTimeout(() => {
+            notification.style.display = "none";
+        }, 4500);
+    }
+
+    function formatMoney(value) {
+        return currencyFormatter.format(Number(value) || 0);
+    }
+
+    function getLocalDate() {
+        const now = new Date();
+        const offset = now.getTimezoneOffset() * 60000;
+
+        return new Date(now.getTime() - offset)
+            .toISOString()
+            .slice(0, 10);
+    }
 
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -104,624 +118,269 @@ document.addEventListener("DOMContentLoaded", async () => {
         })[character]);
     }
 
-    function formatMoney(value) {
-        return new Intl.NumberFormat("en-UG", {
-            style: "currency",
-            currency: currentFarm?.currency || "UGX",
-            maximumFractionDigits: 0
-        }).format(Number(value) || 0);
-    }
-
-    function today() {
-        const date = new Date();
-        const localDate = new Date(
-            date.getTime() - date.getTimezoneOffset() * 60000
+    function setButtonLoading(loading) {
+        const button = elements.form.querySelector(
+            'button[type="submit"]'
         );
-        return localDate.toISOString().split("T")[0];
-    }
 
-    function formatDate(value) {
-        if (!value) return "—";
-
-        const date = new Date(`${value}T00:00:00`);
-
-        if (Number.isNaN(date.getTime())) return "—";
-
-        return date.toLocaleDateString("en-UG", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-        });
-    }
-
-    function showNotification(message, type = "success") {
-        const notification = elements.financeNotification;
-
-        if (!notification) {
-            alert(message);
-            return;
-        }
-
-        clearTimeout(notificationTimer);
-
-        notification.textContent = message;
-        notification.className = `notification ${type}`;
-        notification.hidden = false;
-
-        notificationTimer = setTimeout(() => {
-            notification.hidden = true;
-        }, 4000);
-    }
-
-    function showSection(section) {
-        if (!section) return;
-
-        section.hidden = false;
-        section.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-    }
-
-    function hideSection(section) {
-        if (section) section.hidden = true;
-    }
-
-    function setButtonLoading(button, loading, normalText = "Save") {
         if (!button) return;
 
         button.disabled = loading;
-        button.textContent = loading ? "Saving..." : normalText;
+        button.innerHTML = loading
+            ? '<i class="fas fa-spinner fa-spin"></i> Saving...'
+            : '<i class="fas fa-save"></i> Save Income';
     }
 
-    function handleError(message, error) {
-        console.error(message, error);
-
-        showNotification(
-            `${message}${error?.message ? " " + error.message : ""}`,
-            "error"
-        );
-    }
-
-    function setSelectOptions(select, items, placeholder) {
-        if (!select) return;
-
-        select.innerHTML =
-            `<option value="">${escapeHTML(placeholder)}</option>` +
-            items.map(item => `
-                <option value="${escapeHTML(item.id)}">
-                    ${escapeHTML(item.category_name || item.account_name)}
-                </option>
-            `).join("");
-    }
-
-    // --------------------------------------------------
-    // AUTHENTICATION AND FARM ACCESS
-    // --------------------------------------------------
+    // =========================================
+    // 4. AUTHENTICATION AND FARM
+    // =========================================
 
     async function initialize() {
-        const { data, error } = await supabase.auth.getSession();
+        try {
+            const { data: sessionData, error: sessionError } =
+                await supabase.auth.getSession();
 
-        if (error) throw error;
+            if (sessionError) throw sessionError;
 
-        currentUser = data.session?.user;
+            currentUser = sessionData.session?.user;
 
-        if (!currentUser) {
-            window.location.replace("index.html");
-            return false;
-        }
+            if (!currentUser) {
+                window.location.href = "index.html";
+                return;
+            }
 
-        const { data: membership, error: membershipError } =
-            await supabase
-                .from("farm_members")
-                .select("farm_id, role, status")
-                .eq("user_id", currentUser.id)
-                .eq("status", "active")
-                .limit(1)
-                .maybeSingle();
+            const { data: membership, error: memberError } =
+                await supabase
+                    .from("farm_members")
+                    .select("farm_id, role, status")
+                    .eq("user_id", currentUser.id)
+                    .eq("status", "active")
+                    .limit(1)
+                    .maybeSingle();
 
-        if (membershipError) throw membershipError;
+            if (memberError) throw memberError;
 
-        if (!membership) {
-            window.location.replace("farm-setup.html");
-            return false;
-        }
+            if (!membership) {
+                showMessage("No active farm membership found.", "error");
+                return;
+            }
 
-        currentMembership = membership;
+            const { data: farm, error: farmError } =
+                await supabase
+                    .from("farms")
+                    .select("*")
+                    .eq("id", membership.farm_id)
+                    .single();
 
-        const { data: farm, error: farmError } = await supabase
-            .from("farms")
-            .select("*")
-            .eq("id", membership.farm_id)
-            .single();
+            if (farmError) throw farmError;
 
-        if (farmError) throw farmError;
+            currentFarm = farm;
 
-        currentFarm = farm;
+            await loadAccount();
+            await loadIncome();
 
-        await loadProfile();
-        displayFarmDetails();
-
-        return true;
-    }
-
-    // --------------------------------------------------
-    // USER PROFILE
-    // --------------------------------------------------
-
-    async function loadProfile() {
-        const { data, error } = await supabase
-            .from("profiles")
-            .select("full_name, email")
-            .eq("id", currentUser.id)
-            .maybeSingle();
-
-        if (error) throw error;
-
-        const name = data?.full_name || currentUser.email || "Farm User";
-        const role = currentMembership?.role || "worker";
-
-        if (elements.userName) {
-            elements.userName.textContent = name;
-        }
-
-        if (elements.userRole) {
-            elements.userRole.textContent =
-                role.charAt(0).toUpperCase() + role.slice(1);
-        }
-
-        if (elements.userAvatar) {
-            elements.userAvatar.textContent = name
-                .split(/\s+/)
-                .filter(Boolean)
-                .slice(0, 2)
-                .map(part => part[0])
-                .join("")
-                .toUpperCase();
+        } catch (error) {
+            console.error("Income initialization error:", error);
+            showMessage(
+                error.message || "Could not initialize income management.",
+                "error"
+            );
         }
     }
 
-    function displayFarmDetails() {
-        if (elements.farmName) {
-            elements.farmName.textContent =
-                currentFarm.farm_name || "My Farm";
-        }
+    // =========================================
+    // 5. LOAD FARM ACCOUNT
+    // =========================================
 
-        if (elements.farmLocation) {
-            elements.farmLocation.textContent = [
-                currentFarm.location,
-                currentFarm.district
-            ].filter(Boolean).join(", ") || "Farm location not set";
-        }
-    }
-
-    // --------------------------------------------------
-    // LOAD ACCOUNTS
-    // --------------------------------------------------
-
-    async function loadAccounts() {
+    async function loadAccount() {
         const { data, error } = await supabase
             .from("farm_accounts")
-            .select("*")
+            .select("id, account_name, account_type")
             .eq("farm_id", currentFarm.id)
             .eq("is_active", true)
-            .order("account_name");
+            .order("created_at", { ascending: true });
 
         if (error) throw error;
 
-        accounts = data || [];
+        if (!data || data.length === 0) {
+            currentAccount = null;
 
-        renderAccounts();
+            showMessage(
+                "No active farm account found. Create an account in Financial Management.",
+                "error"
+            );
 
-        setSelectOptions(
-            elements.transactionAccount,
-            accounts,
-            "Select account"
-        );
+            return;
+        }
+
+        currentAccount = data[0];
     }
 
-    function renderAccounts() {
-        if (!elements.accountTableBody) return;
+    // =========================================
+    // 6. FIND OR CREATE INCOME CATEGORY
+    // =========================================
 
-        if (!accounts.length) {
-            elements.accountTableBody.innerHTML = `
+    async function getIncomeCategory(source) {
+        const { data: categories, error } = await supabase
+            .from("income_categories")
+            .select("id, category_name")
+            .eq("farm_id", currentFarm.id)
+            .ilike("category_name", source)
+            .limit(1);
+
+        if (error) throw error;
+
+        if (categories && categories.length > 0) {
+            return categories[0].id;
+        }
+
+        const { data: newCategory, error: createError } =
+            await supabase
+                .from("income_categories")
+                .insert({
+                    farm_id: currentFarm.id,
+                    category_name: source,
+                    description: "Created from Income Management"
+                })
+                .select("id")
+                .single();
+
+        if (createError) throw createError;
+
+        return newCategory.id;
+    }
+
+    // =========================================
+    // 7. LOAD INCOME RECORDS
+    // =========================================
+
+    async function loadIncome() {
+        const { data, error } = await supabase
+            .from("transactions")
+            .select(`
+                id,
+                farm_id,
+                account_id,
+                category_id,
+                amount,
+                transaction_date,
+                description,
+                payment_method,
+                reference_number,
+                income_categories (
+                    category_name
+                ),
+                farm_accounts (
+                    account_name
+                )
+            `)
+            .eq("farm_id", currentFarm.id)
+            .eq("transaction_type", "income")
+            .order("transaction_date", { ascending: false });
+
+        if (error) throw error;
+
+        incomeRecords = data || [];
+
+        renderIncome();
+        updateSummary();
+    }
+
+    // =========================================
+    // 8. UPDATE SUMMARY CARDS
+    // =========================================
+
+    function updateSummary() {
+        const total = incomeRecords.reduce(
+            (sum, record) => sum + Number(record.amount || 0),
+            0
+        );
+
+        const currentMonth = getLocalDate().slice(0, 7);
+
+        const monthly = incomeRecords
+            .filter(record =>
+                String(record.transaction_date).slice(0, 7) === currentMonth
+            )
+            .reduce(
+                (sum, record) => sum + Number(record.amount || 0),
+                0
+            );
+
+        elements.total.textContent = formatMoney(total);
+        elements.monthly.textContent = formatMoney(monthly);
+        elements.count.textContent = incomeRecords.length;
+    }
+
+    // =========================================
+    // 9. DISPLAY INCOME TABLE
+    // =========================================
+
+    function renderIncome() {
+        const searchTerm = elements.search?.value
+            .trim()
+            .toLowerCase() || "";
+
+        const filtered = incomeRecords.filter(record => {
+            const source =
+                record.income_categories?.category_name || "";
+
+            const description = record.description || "";
+
+            return (
+                source.toLowerCase().includes(searchTerm) ||
+                description.toLowerCase().includes(searchTerm) ||
+                String(record.amount).includes(searchTerm)
+            );
+        });
+
+        if (filtered.length === 0) {
+            elements.table.innerHTML = `
                 <tr>
-                    <td colspan="5" class="empty-state">
-                        No accounts have been created yet.
+                    <td colspan="4" style="text-align:center;padding:25px;">
+                        No income records found.
                     </td>
                 </tr>
             `;
             return;
         }
 
-        elements.accountTableBody.innerHTML = accounts.map(account => `
-            <tr>
-                <td>${escapeHTML(account.account_name)}</td>
-                <td>${escapeHTML(account.account_type.replace("_", " "))}</td>
-                <td>${formatMoney(account.opening_balance)}</td>
-                <td>${escapeHTML(account.currency || "UGX")}</td>
-                <td>
-                    <button type="button"
-                        class="btn-danger"
-                        data-delete-account="${escapeHTML(account.id)}">
-                        Deactivate
-                    </button>
-                </td>
-            </tr>
-        `).join("");
-    }
-
-    async function createAccount(event) {
-        event.preventDefault();
-
-        const name = elements.accountName?.value.trim();
-        const type = elements.accountType?.value;
-        const balance = Number(elements.openingBalance?.value || 0);
-
-        if (!name || !type) {
-            showNotification("Enter an account name and type.", "error");
-            return;
-        }
-
-        if (!Number.isFinite(balance) || balance < 0) {
-            showNotification("Enter a valid opening balance.", "error");
-            return;
-        }
-
-        const button = elements.accountForm?.querySelector(
-            'button[type="submit"]'
-        );
-
-        setButtonLoading(button, true);
-
-        try {
-            const { error } = await supabase
-                .from("farm_accounts")
-                .insert({
-                    farm_id: currentFarm.id,
-                    account_name: name,
-                    account_type: type,
-                    opening_balance: balance,
-                    currency: currentFarm.currency || "UGX",
-                    is_active: true
-                });
-
-            if (error) throw error;
-
-            elements.accountForm.reset();
-            hideSection(elements.accountFormSection);
-
-            await loadAccounts();
-
-            showNotification("Farm account created successfully.");
-        } catch (error) {
-            handleError("Could not create account.", error);
-        } finally {
-            setButtonLoading(button, false, "Save Account");
-        }
-    }
-
-    async function deactivateAccount(id) {
-        const hasTransactions = transactions.some(
-            transaction => transaction.account_id === id
-        );
-
-        if (hasTransactions) {
-            showNotification(
-                "This account has transaction records and cannot be deactivated here.",
-                "error"
-            );
-            return;
-        }
-
-        if (!confirm("Deactivate this account?")) return;
-
-        try {
-            const { error } = await supabase
-                .from("farm_accounts")
-                .update({ is_active: false })
-                .eq("id", id)
-                .eq("farm_id", currentFarm.id);
-
-            if (error) throw error;
-
-            await loadAccounts();
-            showNotification("Account deactivated.");
-        } catch (error) {
-            handleError("Could not deactivate account.", error);
-        }
-    }
-
-    // --------------------------------------------------
-    // LOAD AND CREATE CATEGORIES
-    // --------------------------------------------------
-
-    async function loadCategories() {
-        const [incomeResult, expenseResult] = await Promise.all([
-            supabase
-                .from("income_categories")
-                .select("*")
-                .eq("farm_id", currentFarm.id)
-                .order("category_name"),
-
-            supabase
-                .from("expense_categories")
-                .select("*")
-                .eq("farm_id", currentFarm.id)
-                .order("category_name")
-        ]);
-
-        if (incomeResult.error) throw incomeResult.error;
-        if (expenseResult.error) throw expenseResult.error;
-
-        incomeCategories = incomeResult.data || [];
-        expenseCategories = expenseResult.data || [];
-
-        updateCategoryOptions();
-    }
-
-    function updateCategoryOptions() {
-        if (!elements.transactionCategory) return;
-
-        const type = elements.transactionType?.value || "income";
-
-        const categories = type === "income"
-            ? incomeCategories
-            : expenseCategories;
-
-        setSelectOptions(
-            elements.transactionCategory,
-            categories,
-            "Select category"
-        );
-    }
-
-    async function createCategory(event) {
-        event.preventDefault();
-
-        const type = elements.categoryType?.value;
-        const name = elements.categoryName?.value.trim();
-        const description = elements.categoryDescription?.value.trim();
-
-        if (!name || !["income", "expense"].includes(type)) {
-            showNotification("Enter a valid category name and type.", "error");
-            return;
-        }
-
-        const table = type === "income"
-            ? "income_categories"
-            : "expense_categories";
-
-        const button = elements.categoryForm?.querySelector(
-            'button[type="submit"]'
-        );
-
-        setButtonLoading(button, true);
-
-        try {
-            const { error } = await supabase
-                .from(table)
-                .insert({
-                    farm_id: currentFarm.id,
-                    category_name: name,
-                    description: description || null
-                });
-
-            if (error) throw error;
-
-            elements.categoryForm.reset();
-            hideSection(elements.categoryFormSection);
-
-            await loadCategories();
-
-            showNotification("Category created successfully.");
-        } catch (error) {
-            if (error.code === "23505") {
-                showNotification("This category already exists.", "error");
-            } else {
-                handleError("Could not create category.", error);
-            }
-        } finally {
-            setButtonLoading(button, false, "Save Category");
-        }
-    }
-    
-// ======================================================
-// PART 2 OF 3
-// TRANSACTION MANAGEMENT
-// ======================================================
-
-// --------------------------------------------------
-// LOAD TRANSACTIONS
-// --------------------------------------------------
-
-async function loadTransactions() {
-    const { data, error } = await supabase
-        .from("transactions")
-        .select(`
-            id,
-            farm_id,
-            account_id,
-            transaction_type,
-            category_id,
-            amount,
-            transaction_date,
-            reference_number,
-            description,
-            payment_method,
-            recorded_by,
-            created_at
-        `)
-        .eq("farm_id", currentFarm.id)
-        .order("transaction_date", { ascending: false })
-        .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    transactions = data || [];
-
-    renderTransactions();
-    updateSummary();
-}
-
-// --------------------------------------------------
-// FINANCIAL SUMMARY
-// --------------------------------------------------
-
-function updateSummary() {
-    const income = transactions
-        .filter(item => item.transaction_type === "income")
-        .reduce((total, item) => total + Number(item.amount), 0);
-
-    const expenses = transactions
-        .filter(item => item.transaction_type === "expense")
-        .reduce((total, item) => total + Number(item.amount), 0);
-
-    const balance = income - expenses;
-
-    if (elements.totalIncome) {
-        elements.totalIncome.textContent = formatMoney(income);
-    }
-
-    if (elements.totalExpenses) {
-        elements.totalExpenses.textContent = formatMoney(expenses);
-    }
-
-    if (elements.netBalance) {
-        elements.netBalance.textContent = formatMoney(balance);
-    }
-
-    if (elements.transactionCount) {
-        elements.transactionCount.textContent =
-            transactions.length.toLocaleString("en-UG");
-    }
-}
-
-// --------------------------------------------------
-// CATEGORY AND ACCOUNT NAMES
-// --------------------------------------------------
-
-function getCategoryName(transaction) {
-    const categories = transaction.transaction_type === "income"
-        ? incomeCategories
-        : expenseCategories;
-
-    return categories.find(
-        category => category.id === transaction.category_id
-    )?.category_name || "Uncategorised";
-}
-
-function getAccountName(transaction) {
-    return accounts.find(
-        account => account.id === transaction.account_id
-    )?.account_name || "Account unavailable";
-}
-
-// --------------------------------------------------
-// FILTER TRANSACTIONS
-// --------------------------------------------------
-
-function getFilteredTransactions() {
-    const search = elements.transactionSearch?.value
-        .trim()
-        .toLowerCase() || "";
-
-    const type = elements.transactionFilter?.value || "all";
-    const dateValue = elements.dateFilter?.value || "";
-
-    return transactions.filter(item => {
-        const category = getCategoryName(item).toLowerCase();
-        const account = getAccountName(item).toLowerCase();
-
-        const searchableText = [
-            item.description,
-            item.reference_number,
-            category,
-            account,
-            item.payment_method
-        ].join(" ").toLowerCase();
-
-        const matchesSearch = searchableText.includes(search);
-
-        const matchesType =
-            type === "all" || item.transaction_type === type;
-
-        let matchesDate = true;
-
-        if (dateValue) {
-            if (dateValue === "today") {
-                matchesDate = item.transaction_date === today();
-            } else if (dateValue === "month") {
-                matchesDate =
-                    item.transaction_date?.slice(0, 7) === today().slice(0, 7);
-            } else if (dateValue === "year") {
-                matchesDate =
-                    item.transaction_date?.slice(0, 4) === today().slice(0, 4);
-            } else {
-                matchesDate = item.transaction_date === dateValue;
-            }
-        }
-
-        return matchesSearch && matchesType && matchesDate;
-    });
-}
-
-// --------------------------------------------------
-// DISPLAY TRANSACTIONS
-// --------------------------------------------------
-
-function renderTransactions() {
-    if (!elements.transactionTableBody) return;
-
-    const filtered = getFilteredTransactions();
-
-    if (!filtered.length) {
-        elements.transactionTableBody.innerHTML = `
-            <tr>
-                <td colspan="7" class="empty-state">
-                    No transactions found.
-                </td>
-            </tr>
-        `;
-    } else {
-        elements.transactionTableBody.innerHTML = filtered.map(item => {
-            const isIncome = item.transaction_type === "income";
+        elements.table.innerHTML = filtered.map(record => {
+            const source =
+                record.income_categories?.category_name || "Income";
 
             return `
                 <tr>
-                    <td>${formatDate(item.transaction_date)}</td>
-
                     <td>
-                        <span class="status ${isIncome ? "income" : "expense"}">
-                            ${isIncome ? "Income" : "Expense"}
-                        </span>
+                        <strong>${escapeHTML(source)}</strong>
+                        ${
+                            record.description
+                                ? `<br><small>${escapeHTML(record.description)}</small>`
+                                : ""
+                        }
                     </td>
 
-                    <td>${escapeHTML(getCategoryName(item))}</td>
+                    <td>${formatMoney(record.amount)}</td>
 
-                    <td>${escapeHTML(getAccountName(item))}</td>
-
-                    <td class="${isIncome ? "income-text" : "expense-text"}">
-                        ${formatMoney(item.amount)}
-                    </td>
-
-                    <td>${escapeHTML(
-                        item.description || item.reference_number || "—"
-                    )}</td>
+                    <td>${escapeHTML(record.transaction_date)}</td>
 
                     <td>
                         <button
                             type="button"
-                            class="btn-secondary"
-                            data-edit-transaction="${escapeHTML(item.id)}">
-                            Edit
+                            class="income-edit-btn"
+                            data-id="${escapeHTML(record.id)}"
+                            title="Edit income"
+                        >
+                            <i class="fas fa-edit"></i>
                         </button>
 
                         <button
                             type="button"
-                            class="btn-danger"
-                            data-delete-transaction="${escapeHTML(item.id)}">
-                            Delete
+                            class="income-delete-btn"
+                            data-id="${escapeHTML(record.id)}"
+                            title="Delete income"
+                        >
+                            <i class="fas fa-trash"></i>
                         </button>
                     </td>
                 </tr>
@@ -729,463 +388,226 @@ function renderTransactions() {
         }).join("");
     }
 
-    if (elements.transactionResults) {
-        elements.transactionResults.textContent =
-            `${filtered.length} transaction(s) found`;
-    }
-}
+    // =========================================
+    // 10. RESET FORM
+    // =========================================
 
-// --------------------------------------------------
-// RESET TRANSACTION FORM
-// --------------------------------------------------
+    function resetForm() {
+        elements.form.reset();
+        editingRecordId = null;
+        elements.date.value = getLocalDate();
 
-function resetTransactionForm() {
-    elements.transactionForm?.reset();
-
-    if (elements.transactionRecordId) {
-        elements.transactionRecordId.value = "";
-    }
-
-    if (elements.transactionDate) {
-        elements.transactionDate.value = today();
-    }
-
-    if (elements.transactionType) {
-        elements.transactionType.value = "income";
-    }
-
-    if (elements.transactionFormTitle) {
-        elements.transactionFormTitle.textContent = "Add Transaction";
-    }
-
-    updateCategoryOptions();
-
-    if (elements.saveTransaction) {
-        elements.saveTransaction.textContent = "Save Transaction";
-    }
-}
-
-// --------------------------------------------------
-// SAVE TRANSACTION
-// --------------------------------------------------
-
-async function saveTransaction(event) {
-    event.preventDefault();
-
-    const id = elements.transactionRecordId?.value || null;
-    const type = elements.transactionType?.value;
-    const amount = Number(elements.transactionAmount?.value);
-    const categoryId = elements.transactionCategory?.value;
-    const accountId = elements.transactionAccount?.value;
-    const date = elements.transactionDate?.value;
-    const paymentMethod = elements.paymentMethod?.value;
-
-    if (!["income", "expense"].includes(type)) {
-        showNotification("Select a valid transaction type.", "error");
-        return;
-    }
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-        showNotification("Amount must be greater than zero.", "error");
-        return;
-    }
-
-    if (!categoryId || !accountId || !date || !paymentMethod) {
-        showNotification(
-            "Complete all required transaction fields.",
-            "error"
+        const button = elements.form.querySelector(
+            'button[type="submit"]'
         );
-        return;
+
+        if (button) {
+            button.innerHTML =
+                '<i class="fas fa-save"></i> Save Income';
+        }
     }
 
-    if (date > today()) {
-        showNotification(
-            "Transaction date cannot be in the future.",
-            "error"
-        );
-        return;
-    }
+    // =========================================
+    // 11. SAVE INCOME
+    // =========================================
 
-    const selectedAccount = accounts.find(
-        account => account.id === accountId
-    );
+    async function saveIncome(event) {
+        event.preventDefault();
 
-    if (!selectedAccount) {
-        showNotification("Select a valid active account.", "error");
-        return;
-    }
-
-    const availableCategories = type === "income"
-        ? incomeCategories
-        : expenseCategories;
-
-    const selectedCategory = availableCategories.find(
-        category => category.id === categoryId
-    );
-
-    if (!selectedCategory) {
-        showNotification(
-            "Select a category matching the transaction type.",
-            "error"
-        );
-        return;
-    }
-
-    const record = {
-        farm_id: currentFarm.id,
-        account_id: accountId,
-        transaction_type: type,
-        category_id: categoryId,
-        amount,
-        transaction_date: date,
-        payment_method: paymentMethod,
-        reference_number:
-            elements.referenceNumber?.value.trim() || null,
-        description:
-            elements.transactionDescription?.value.trim() || null,
-        recorded_by: currentUser.id
-    };
-
-    const button = elements.saveTransaction;
-
-    setButtonLoading(button, true);
-
-    try {
-        let result;
-
-        if (id) {
-            result = await supabase
-                .from("transactions")
-                .update(record)
-                .eq("id", id)
-                .eq("farm_id", currentFarm.id);
-        } else {
-            result = await supabase
-                .from("transactions")
-                .insert(record);
+        if (!currentUser || !currentFarm) {
+            showMessage("Your session or farm is unavailable.", "error");
+            return;
         }
 
-        if (result.error) throw result.error;
+        if (!currentAccount) {
+            showMessage(
+                "Create an active farm account before recording income.",
+                "error"
+            );
+            return;
+        }
 
-        resetTransactionForm();
-        hideSection(elements.transactionFormSection);
+        const source = elements.source.value.trim();
+        const amount = Number(elements.amount.value);
+        const date = elements.date.value;
 
-        await loadTransactions();
+        if (!source) {
+            showMessage("Enter the income source.", "error");
+            return;
+        }
 
-        showNotification(
-            id
-                ? "Transaction updated successfully."
-                : "Transaction recorded successfully."
+        if (!Number.isFinite(amount) || amount <= 0) {
+            showMessage("Enter a valid income amount.", "error");
+            return;
+        }
+
+        if (!date) {
+            showMessage("Select the income date.", "error");
+            return;
+        }
+
+        setButtonLoading(true);
+
+        try {
+            const categoryId = await getIncomeCategory(source);
+
+            const record = {
+                farm_id: currentFarm.id,
+                account_id: currentAccount.id,
+                transaction_type: "income",
+                category_id: categoryId,
+                amount: amount,
+                transaction_date: date,
+                description: source,
+                payment_method: "cash",
+                reference_number: null,
+                recorded_by: currentUser.id
+            };
+
+            let result;
+
+            if (editingRecordId) {
+                result = await supabase
+                    .from("transactions")
+                    .update(record)
+                    .eq("id", editingRecordId)
+                    .eq("farm_id", currentFarm.id)
+                    .eq("transaction_type", "income");
+            } else {
+                result = await supabase
+                    .from("transactions")
+                    .insert(record);
+            }
+
+            if (result.error) throw result.error;
+
+            showMessage(
+                editingRecordId
+                    ? "Income record updated successfully."
+                    : "Income saved successfully."
+            );
+
+            resetForm();
+            await loadIncome();
+
+        } catch (error) {
+            console.error("Income save error:", error);
+
+            showMessage(
+                error.message || "Could not save income record.",
+                "error"
+            );
+
+        } finally {
+            setButtonLoading(false);
+        }
+    }
+
+    // =========================================
+    // 12. EDIT INCOME
+    // =========================================
+
+    function editIncome(id) {
+        const record = incomeRecords.find(
+            item => String(item.id) === String(id)
         );
 
-    } catch (error) {
-        handleError("Could not save transaction.", error);
-    } finally {
-        setButtonLoading(button, false, "Save Transaction");
-    }
-}
+        if (!record) {
+            showMessage("Income record not found.", "error");
+            return;
+        }
 
-// --------------------------------------------------
-// EDIT TRANSACTION
-// --------------------------------------------------
+        editingRecordId = record.id;
 
-function editTransaction(id) {
-    const item = transactions.find(
-        transaction => transaction.id === id
-    );
+        elements.source.value =
+            record.income_categories?.category_name || "";
 
-    if (!item) {
-        showNotification("Transaction record not found.", "error");
-        return;
-    }
+        elements.amount.value = record.amount;
+        elements.date.value = record.transaction_date;
 
-    if (!elements.transactionForm) return;
-
-    elements.transactionRecordId.value = item.id;
-    elements.transactionType.value = item.transaction_type;
-
-    updateCategoryOptions();
-
-    elements.transactionAmount.value = item.amount;
-    elements.transactionCategory.value = item.category_id;
-    elements.transactionAccount.value = item.account_id;
-    elements.transactionDate.value = item.transaction_date;
-    elements.paymentMethod.value = item.payment_method;
-    elements.referenceNumber.value = item.reference_number || "";
-    elements.transactionDescription.value = item.description || "";
-
-    if (elements.transactionFormTitle) {
-        elements.transactionFormTitle.textContent = "Edit Transaction";
-    }
-
-    if (elements.saveTransaction) {
-        elements.saveTransaction.textContent = "Update Transaction";
-    }
-
-    showSection(elements.transactionFormSection);
-}
-
-// --------------------------------------------------
-// DELETE TRANSACTION
-// --------------------------------------------------
-
-async function deleteTransaction(id) {
-    const item = transactions.find(
-        transaction => transaction.id === id
-    );
-
-    if (!item) return;
-
-    if (!confirm("Are you sure you want to delete this transaction?")) {
-        return;
-    }
-
-    try {
-        const { error } = await supabase
-            .from("transactions")
-            .delete()
-            .eq("id", id)
-            .eq("farm_id", currentFarm.id);
-
-        if (error) throw error;
-
-        await loadTransactions();
-
-        showNotification("Transaction deleted successfully.");
-
-    } catch (error) {
-        handleError("Could not delete transaction.", error);
-    }
-}
-
-// ======================================================
-// PART 3 OF 3
-// EXPORT, EVENTS AND INITIALIZATION
-// ======================================================
-
-// --------------------------------------------------
-// EXPORT TRANSACTIONS TO CSV
-// --------------------------------------------------
-
-function exportTransactions() {
-    const filtered = getFilteredTransactions();
-
-    if (!filtered.length) {
-        showNotification(
-            "There are no transactions to export.",
-            "error"
+        const button = elements.form.querySelector(
+            'button[type="submit"]'
         );
-        return;
+
+        if (button) {
+            button.innerHTML =
+                '<i class="fas fa-save"></i> Update Income';
+        }
+
+        elements.form.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
     }
 
-    const headers = [
-        "Date",
-        "Type",
-        "Category",
-        "Account",
-        "Amount",
-        "Payment Method",
-        "Reference",
-        "Description"
-    ];
+    // =========================================
+    // 13. DELETE INCOME
+    // =========================================
 
-    const rows = filtered.map(item => [
-        item.transaction_date,
-        item.transaction_type,
-        getCategoryName(item),
-        getAccountName(item),
-        item.amount,
-        item.payment_method,
-        item.reference_number || "",
-        item.description || ""
-    ]);
-
-    function csvCell(value) {
-        return `"${String(value ?? "").replace(/"/g, '""')}"`;
-    }
-
-    const csv = [
-        headers,
-        ...rows
-    ].map(row => row.map(csvCell).join(",")).join("\r\n");
-
-    const blob = new Blob(
-        ["\uFEFF" + csv],
-        { type: "text/csv;charset=utf-8;" }
-    );
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = `RAYP-Farm-Finance-${today()}.csv`;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    URL.revokeObjectURL(url);
-
-    showNotification("Transaction report exported.");
-}
-
-// --------------------------------------------------
-// EVENT LISTENERS
-// --------------------------------------------------
-
-// Open transaction form
-elements.openTransactionForm?.addEventListener("click", () => {
-    resetTransactionForm();
-    showSection(elements.transactionFormSection);
-});
-
-// Close transaction form
-elements.closeTransactionForm?.addEventListener("click", () => {
-    hideSection(elements.transactionFormSection);
-});
-
-// Reset transaction form
-elements.resetTransactionForm?.addEventListener(
-    "click",
-    resetTransactionForm
-);
-
-// Open account form
-elements.openAccountForm?.addEventListener("click", () => {
-    showSection(elements.accountFormSection);
-});
-
-// Close account form
-elements.cancelAccountForm?.addEventListener("click", () => {
-    hideSection(elements.accountFormSection);
-});
-
-// Open category form
-elements.openCategoryForm?.addEventListener("click", () => {
-    showSection(elements.categoryFormSection);
-});
-
-// Close category form
-elements.closeCategoryForm?.addEventListener("click", () => {
-    hideSection(elements.categoryFormSection);
-});
-
-elements.cancelCategoryForm?.addEventListener("click", () => {
-    hideSection(elements.categoryFormSection);
-});
-
-// Form submissions
-elements.transactionForm?.addEventListener(
-    "submit",
-    saveTransaction
-);
-
-elements.accountForm?.addEventListener(
-    "submit",
-    createAccount
-);
-
-elements.categoryForm?.addEventListener(
-    "submit",
-    createCategory
-);
-
-// Update categories when transaction type changes
-elements.transactionType?.addEventListener("change", () => {
-    updateCategoryOptions();
-});
-
-// Transaction search and filters
-elements.transactionSearch?.addEventListener(
-    "input",
-    renderTransactions
-);
-
-elements.transactionFilter?.addEventListener(
-    "change",
-    renderTransactions
-);
-
-elements.dateFilter?.addEventListener(
-    "change",
-    renderTransactions
-);
-
-// Export button
-elements.exportTransactions?.addEventListener(
-    "click",
-    exportTransactions
-);
-
-// --------------------------------------------------
-// TABLE ACTIONS
-// --------------------------------------------------
-
-document.addEventListener("click", event => {
-    const editButton = event.target.closest(
-        "[data-edit-transaction]"
-    );
-
-    const deleteButton = event.target.closest(
-        "[data-delete-transaction]"
-    );
-
-    const accountButton = event.target.closest(
-        "[data-delete-account]"
-    );
-
-    if (editButton) {
-        editTransaction(
-            editButton.dataset.editTransaction
+    async function deleteIncome(id) {
+        const record = incomeRecords.find(
+            item => String(item.id) === String(id)
         );
+
+        if (!record) return;
+
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this income record?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const { error } = await supabase
+                .from("transactions")
+                .delete()
+                .eq("id", id)
+                .eq("farm_id", currentFarm.id)
+                .eq("transaction_type", "income");
+
+            if (error) throw error;
+
+            showMessage("Income record deleted successfully.");
+
+            await loadIncome();
+
+        } catch (error) {
+            console.error("Income delete error:", error);
+
+            showMessage(
+                error.message || "Could not delete income record.",
+                "error"
+            );
+        }
     }
 
-    if (deleteButton) {
-        deleteTransaction(
-            deleteButton.dataset.deleteTransaction
-        );
-    }
+    // =========================================
+    // 14. EVENT LISTENERS
+    // =========================================
 
-    if (accountButton) {
-        deactivateAccount(
-            accountButton.dataset.deleteAccount
-        );
-    }
+    elements.form.addEventListener("submit", saveIncome);
+
+    elements.search?.addEventListener("input", renderIncome);
+
+    elements.table.addEventListener("click", event => {
+        const editButton = event.target.closest(".income-edit-btn");
+        const deleteButton = event.target.closest(".income-delete-btn");
+
+        if (editButton) {
+            editIncome(editButton.dataset.id);
+        }
+
+        if (deleteButton) {
+            deleteIncome(deleteButton.dataset.id);
+        }
+    });
+
+    // =========================================
+    // 15. INITIAL PAGE LOAD
+    // =========================================
+
+    elements.date.value = getLocalDate();
+
+    await initialize();
+
 });
-
-// --------------------------------------------------
-// INITIALIZE FINANCE MODULE
-// --------------------------------------------------
-
-try {
-    const ready = await initialize();
-
-    if (!ready) return;
-
-    await Promise.all([
-        loadAccounts(),
-        loadCategories()
-    ]);
-
-    await loadTransactions();
-
-    resetTransactionForm();
-
-    console.log(
-        "RAYP Farm Finance module loaded successfully."
-    );
-
-} catch (error) {
-    console.error(
-        "Finance module initialization failed:",
-        error
-    );
-
-    showNotification(
-        "Finance module could not load. Check your database connection and access permissions.",
-        "error"
-    );
-}
-
-}); // END DOMContentLoaded
-
