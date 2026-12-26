@@ -1776,5 +1776,11 @@ button {
         overflow-x: auto;
     }
 }
-
+.expenses-page {
+    background-image: url("download (2).png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
 
