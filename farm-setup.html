@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#176b43">
+    <title>Register Farm | Farm Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+
+<main class="auth-container">
+
+    <div class="auth-brand">
+        <div class="brand-icon">F</div>
+        <h1>Farm Management System</h1>
+        <p>Let's set up your farm.</p>
+    </div>
+
+    <section class="auth-card">
+
+        <div class="auth-heading">
+            <h2>Register your farm</h2>
+            <p>Enter your farm information to get started.</p>
+        </div>
+
+        <div id="farmMessage" class="auth-message" hidden></div>
+
+        <form id="farmForm">
+
+            <div class="form-group">
+                <label for="farmName">Farm name *</label>
+                <input id="farmName" type="text"
+                    placeholder="e.g. Green Valley Farm"
+                    minlength="2" required>
+            </div>
+
+            <div class="form-group">
+                <label for="farmLocation">Farm location</label>
+                <input id="farmLocation" type="text"
+                    placeholder="Village or town">
+            </div>
+
+            <div class="form-group">
+                <label for="farmDistrict">District</label>
+                <input id="farmDistrict" type="text"
+                    placeholder="e.g. Wakiso">
+            </div>
+
+            <div class="form-group">
+                <label for="farmDescription">Farm description</label>
+                <input id="farmDescription" type="text"
+                    placeholder="Brief description of your farm">
+            </div>
+
+            <div class="form-group">
+                <label>Farm type</label>
+                <input type="text" value="Mixed farming" disabled>
+            </div>
+
+            <div class="form-group">
+                <label>Currency</label>
+                <input type="text" value="UGX - Ugandan Shillings" disabled>
+            </div>
+
+            <button type="submit" id="createFarmButton">
+                Create My Farm
+            </button>
+
+        </form>
+
+    </section>
+
+    <footer>© 2026 Farm Management System</footer>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-client.js"></script>
+<script src="./farm-setup.js"></script>
+
+</body>
+</html>
