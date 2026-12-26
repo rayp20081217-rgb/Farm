@@ -3,13 +3,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     const supabase = window.farmSupabase;
 
     if (!supabase) {
-        alert("Database connection unavailable.");
+        alert("Database connection unavailable. Check supabase-client.js.");
         return;
     }
 
-    // =====================================
+    // =========================================
     // ELEMENTS
-    // =====================================
+    // =========================================
 
     const inventoryForm = document.getElementById("inventoryForm");
     const formSection = document.getElementById("inventoryFormSection");
@@ -22,7 +22,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const searchInput = document.getElementById("inventorySearch");
     const categoryFilter = document.getElementById("inventoryCategoryFilter");
     const statusFilter = document.getElementById("inventoryStatusFilter");
-
     const exportBtn = document.getElementById("exportInventory");
 
     const fields = {
@@ -43,16 +42,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     let currentFarmId = null;
     let inventoryItems = [];
 
-    // =====================================
-    // HELPERS
-    // =====================================
-
-    const money = amount =>
-        new Intl.NumberFormat("en-UG", {
-            style: "currency",
-            currency: "UGX",
-            maximumFractionDigits: 0
-        }).format(Number(amount) || 0);
+    // =========================================
+    // NOTIFICATIONS
+    // =========================================
 
     function notify(message, type = "success") {
         let notice = document.getElementById("inventoryNotice");
@@ -60,17 +52,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!notice) {
             notice = document.createElement("div");
             notice.id = "inventoryNotice";
+
             notice.style.cssText = `
                 position:fixed;
                 top:20px;
                 right:20px;
-                z-index:9999;
-                padding:13px 20px;
-                border-radius:8px;
+                z-index:99999;
+                max-width:90%;
+                padding:14px 20px;
+                border-radius:10px;
                 color:white;
                 font-weight:600;
                 box-shadow:0 5px 20px rgba(0,0,0,.15);
             `;
+
             document.body.appendChild(notice);
         }
 
@@ -81,10 +76,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         notice.hidden = false;
 
         clearTimeout(notice.timer);
+
         notice.timer = setTimeout(() => {
             notice.remove();
-        }, 3500);
+        }, 4500);
     }
+
+    // =========================================
+    // HELPERS
+    // =========================================
 
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -96,30 +96,41 @@ document.addEventListener("DOMContentLoaded", async () => {
         })[char]);
     }
 
+    function money(value) {
+        return new Intl.NumberFormat("en-UG", {
+            style: "currency",
+            currency: "UGX",
+            maximumFractionDigits: 0
+        }).format(Number(value) || 0);
+    }
+
     function getStockStatus(item) {
         const quantity = Number(item.quantity);
         const reorder = Number(item.reorder_level);
 
         if (quantity <= 0) return "out";
         if (quantity <= reorder) return "low";
+
         return "available";
     }
 
     function getStatusLabel(status) {
         if (status === "out") return "Out of Stock";
         if (status === "low") return "Low Stock";
+
         return "Available";
     }
 
-    // =====================================
-    // AUTHENTICATION AND ACTIVE FARM
-    // =====================================
+    // =========================================
+    // AUTHENTICATION AND FARM MEMBERSHIP
+    // =========================================
 
     async function initialize() {
         const { data: authData, error: authError } =
             await supabase.auth.getUser();
 
         if (authError || !authData.user) {
+            console.error("Authentication error:", authError);
             window.location.href = "index.html";
             return;
         }
@@ -132,34 +143,47 @@ document.addEventListener("DOMContentLoaded", async () => {
                 .select("farm_id")
                 .eq("user_id", currentUser.id)
                 .eq("status", "active")
-                .order("created_at", { ascending: true })
                 .limit(1)
                 .maybeSingle();
 
         if (membershipError) {
-            console.error(membershipError);
-            notify("Could not load your farm membership.", "error");
+            console.error(
+                "Farm membership error:",
+                membershipError
+            );
+
+            notify(
+                "Could not load farm membership: " +
+                membershipError.message,
+                "error"
+            );
+
             return;
         }
 
         if (!membership) {
-            notify("No active farm membership found.", "error");
+            notify(
+                "No active farm membership found for this account.",
+                "error"
+            );
             return;
         }
 
         currentFarmId = membership.farm_id;
 
+        console.log("Inventory connected to farm:", currentFarmId);
+
         await loadInventory();
     }
 
-    // =====================================
+    // =========================================
     // LOAD INVENTORY
-    // =====================================
+    // =========================================
 
     async function loadInventory() {
         tableBody.innerHTML = `
             <tr>
-                <td colspan="7">Loading inventory...</td>
+                <td colspan="7">Loading inventory records...</td>
             </tr>
         `;
 
@@ -171,12 +195,20 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (error) {
             console.error("Inventory loading error:", error);
+
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="7">Unable to load inventory records.</td>
+                    <td colspan="7">
+                        Could not load inventory records.
+                    </td>
                 </tr>
             `;
-            notify("Failed to load inventory.", "error");
+
+            notify(
+                "Inventory loading failed: " + error.message,
+                "error"
+            );
+
             return;
         }
 
@@ -186,9 +218,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         renderInventory();
     }
 
-    // =====================================
+    // =========================================
     // SUMMARY CARDS
-    // =====================================
+    // =========================================
 
     function updateSummary() {
         const totalItems = inventoryItems.length;
@@ -196,7 +228,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const stockValue = inventoryItems.reduce(
             (total, item) =>
                 total +
-                (Number(item.quantity) * Number(item.unit_cost)),
+                Number(item.quantity) * Number(item.unit_cost),
             0
         );
 
@@ -221,9 +253,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             outOfStock;
     }
 
-    // =====================================
-    // RENDER INVENTORY TABLE
-    // =====================================
+    // =========================================
+    // DISPLAY INVENTORY
+    // =========================================
 
     function renderInventory() {
         const search = searchInput.value.trim().toLowerCase();
@@ -249,7 +281,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 matchesStatus;
         });
 
-        if (!filtered.length) {
+        if (filtered.length === 0) {
             tableBody.innerHTML = `
                 <tr>
                     <td colspan="7" class="empty-state">
@@ -260,8 +292,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         } else {
             tableBody.innerHTML = filtered.map(item => {
                 const stockStatus = getStockStatus(item);
+
                 const totalValue =
-                    Number(item.quantity) * Number(item.unit_cost);
+                    Number(item.quantity) *
+                    Number(item.unit_cost);
 
                 return `
                     <tr>
@@ -288,6 +322,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         </td>
 
                         <td class="table-actions">
+
                             <button type="button"
                                 class="edit-inventory"
                                 data-id="${escapeHTML(item.id)}"
@@ -301,6 +336,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                                 title="Delete item">
                                 <i class="fas fa-trash"></i>
                             </button>
+
                         </td>
                     </tr>
                 `;
@@ -311,25 +347,26 @@ document.addEventListener("DOMContentLoaded", async () => {
             `${filtered.length} inventory item(s)`;
     }
 
-    // =====================================
-    // OPEN AND CLOSE FORM
-    // =====================================
+    // =========================================
+    // OPEN FORM
+    // =========================================
 
     function openForm() {
         formSection.hidden = false;
+
         formSection.scrollIntoView({
             behavior: "smooth",
             block: "start"
         });
     }
 
-    function closeForm() {
-        formSection.hidden = true;
-        resetForm();
-    }
+    // =========================================
+    // RESET FORM
+    // =========================================
 
     function resetForm() {
         inventoryForm.reset();
+
         fields.id.value = "";
 
         document.getElementById("inventoryFormTitle").textContent =
@@ -339,17 +376,27 @@ document.addEventListener("DOMContentLoaded", async () => {
             '<i class="fas fa-save"></i> Save Item';
     }
 
+    // =========================================
+    // CLOSE FORM
+    // =========================================
+
+    function closeForm() {
+        formSection.hidden = true;
+        resetForm();
+    }
+
     openFormBtn.addEventListener("click", () => {
         resetForm();
         openForm();
     });
 
     closeFormBtn.addEventListener("click", closeForm);
+
     resetFormBtn.addEventListener("click", resetForm);
 
-    // =====================================
+    // =========================================
     // SAVE INVENTORY ITEM
-    // =====================================
+    // =========================================
 
     inventoryForm.addEventListener("submit", async event => {
         event.preventDefault();
@@ -364,8 +411,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         const reorder = Number(fields.reorder.value);
         const cost = Number(fields.cost.value);
 
-        if (!name || !fields.category.value || !fields.unit.value) {
-            notify("Please complete all required fields.", "error");
+        if (
+            !name ||
+            !fields.category.value ||
+            !fields.unit.value
+        ) {
+            notify("Complete all required fields.", "error");
             return;
         }
 
@@ -377,12 +428,17 @@ document.addEventListener("DOMContentLoaded", async () => {
             !Number.isFinite(cost) ||
             cost < 0
         ) {
-            notify("Enter valid non-negative quantities and costs.", "error");
+            notify(
+                "Quantity, reorder level and cost must be valid non-negative numbers.",
+                "error"
+            );
             return;
         }
 
         const saveButton =
             document.getElementById("saveInventoryItem");
+
+        const editing = Boolean(fields.id.value);
 
         saveButton.disabled = true;
         saveButton.textContent = "Saving...";
@@ -391,7 +447,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             farm_id: currentFarmId,
             item_name: name,
             category: fields.category.value,
-            quantity,
+            quantity: quantity,
             unit: fields.unit.value,
             reorder_level: reorder,
             unit_cost: cost,
@@ -403,7 +459,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         let result;
 
-        if (fields.id.value) {
+        if (editing) {
             result = await supabase
                 .from("farm_inventory")
                 .update(record)
@@ -423,28 +479,38 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (result.error) {
             console.error("Inventory save error:", result.error);
-            notify(result.error.message || "Could not save inventory item.", "error");
+
+            notify(
+                "Could not save item: " + result.error.message,
+                "error"
+            );
+
             return;
         }
 
         notify(
-            fields.id.value
+            editing
                 ? "Inventory item updated successfully."
                 : "Inventory item added successfully."
         );
 
         closeForm();
+
         await loadInventory();
     });
 
-    // =====================================
+    // =========================================
     // EDIT AND DELETE
-    // =====================================
+    // =========================================
 
     tableBody.addEventListener("click", async event => {
-        const editButton = event.target.closest(".edit-inventory");
-        const deleteButton = event.target.closest(".delete-inventory");
+        const editButton =
+            event.target.closest(".edit-inventory");
 
+        const deleteButton =
+            event.target.closest(".delete-inventory");
+
+        // EDIT ITEM
         if (editButton) {
             const item = inventoryItems.find(
                 record => record.id === editButton.dataset.id
@@ -473,6 +539,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             openForm();
         }
 
+        // DELETE ITEM
         if (deleteButton) {
             const id = deleteButton.dataset.id;
 
@@ -489,31 +556,39 @@ document.addEventListener("DOMContentLoaded", async () => {
                 .eq("farm_id", currentFarmId);
 
             if (error) {
-                console.error(error);
-                notify("Could not delete inventory item.", "error");
+                console.error("Delete error:", error);
+
+                notify(
+                    "Could not delete item: " + error.message,
+                    "error"
+                );
+
                 return;
             }
 
             notify("Inventory item deleted successfully.");
+
             await loadInventory();
         }
     });
 
-    // =====================================
+    // =========================================
     // SEARCH AND FILTERS
-    // =====================================
+    // =========================================
 
     searchInput.addEventListener("input", renderInventory);
+
     categoryFilter.addEventListener("change", renderInventory);
+
     statusFilter.addEventListener("change", renderInventory);
 
-    // =====================================
-    // EXPORT CSV
-    // =====================================
+    // =========================================
+    // EXPORT INVENTORY
+    // =========================================
 
     exportBtn.addEventListener("click", () => {
-        if (!inventoryItems.length) {
-            notify("There are no inventory records to export.", "error");
+        if (inventoryItems.length === 0) {
+            notify("No inventory records available to export.", "error");
             return;
         }
 
@@ -560,16 +635,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         const link = document.createElement("a");
 
         link.href = url;
-        link.download = "farm-inventory.csv";
+        link.download = "RAYP-Farm-Inventory.csv";
+
+        document.body.appendChild(link);
         link.click();
+        link.remove();
 
         URL.revokeObjectURL(url);
+
         notify("Inventory exported successfully.");
     });
 
-    // =====================================
-    // START
-    // =====================================
+    // =========================================
+    // START APPLICATION
+    // =========================================
 
     await initialize();
+
 });
