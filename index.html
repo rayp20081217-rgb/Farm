@@ -4,38 +4,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Farm Management | Connection Test</title>
+    <meta name="theme-color" content="#176b43">
+    <title>Farm Management System | Login</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <h2>Farm Management System</h2>
-    <p id="connectionStatus">Testing database connection...</p>
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <div class="auth-brand">
+            <div class="brand-icon">F</div>
+            <h1>Farm Management System</h1>
+            <p>Manage your farm. Control your finances. Grow your future.</p>
+        </div>
+
+        <section class="auth-card">
+
+            <div class="auth-heading">
+                <h2 id="authTitle">Welcome back</h2>
+                <p id="authDescription">Sign in to access your farm.</p>
+            </div>
+
+            <div id="authMessage" class="auth-message" hidden></div>
+
+            <form id="authForm">
+
+                <div class="form-group" id="nameGroup" hidden>
+                    <label for="fullName">Full name</label>
+                    <input
+                        type="text"
+                        id="fullName"
+                        placeholder="Enter your full name"
+                        autocomplete="name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        minlength="8"
+                        required>
+                </div>
+
+                <button type="submit" id="authSubmit">
+                    Sign In
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                <span id="switchText">Don't have an account?</span>
+                <button type="button" id="switchAuth">
+                    Create account
+                </button>
+            </p>
+
+        </section>
+
+        <footer>
+            © 2026 Farm Management System
+        </footer>
+
+    </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./supabase-client.js"></script>
+    <script src="./auth.js"></script>
 
-    <script>
-        async function testConnection() {
-            const status = document.getElementById("connectionStatus");
-
-            try {
-                const { error } = await window.farmSupabase
-                    .from("farms")
-                    .select("id")
-                    .limit(1);
-
-                if (error) throw error;
-
-                status.textContent = "Database connection successful!";
-                status.style.color = "green";
-
-            } catch (error) {
-                console.error(error);
-                status.textContent = "Connection test failed: " + error.message;
-                status.style.color = "red";
-            }
-        }
-
-        testConnection();
-    </script>
 </body>
 </html>
