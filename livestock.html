@@ -1,0 +1,506 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#146c43">
+    <meta name="description" content="Manage farm livestock records.">
+    <title>Livestock Management | RAYP Farm</title>
+
+    <link rel="icon" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">R</div>
+            <div>
+                <h2>RAYP Farm</h2>
+                <small>Management System</small>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="finance.html">
+                <i class="fas fa-wallet"></i>
+                <span>Financial Management</span>
+            </a>
+
+            <a href="income.html">
+                <i class="fas fa-arrow-trend-up"></i>
+                <span>Income</span>
+            </a>
+
+            <a href="expenses.html">
+                <i class="fas fa-arrow-trend-down"></i>
+                <span>Expenses</span>
+            </a>
+
+            <a href="workers.html">
+                <i class="fas fa-users"></i>
+                <span>Workers</span>
+            </a>
+
+            <a href="inventory.html">
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Inventory</span>
+            </a>
+
+            <a href="crops.html">
+                <i class="fas fa-seedling"></i>
+                <span>Crop Management</span>
+            </a>
+
+            <a href="livestock.html" class="active">
+                <i class="fas fa-cow"></i>
+                <span>Livestock</span>
+            </a>
+
+            <a href="assets.html">
+                <i class="fas fa-tractor"></i>
+                <span>Farm Assets</span>
+            </a>
+
+            <a href="loans.html">
+                <i class="fas fa-hand-holding-dollar"></i>
+                <span>Loans</span>
+            </a>
+
+            <a href="reports.html">
+                <i class="fas fa-chart-pie"></i>
+                <span>Reports</span>
+            </a>
+
+            <a href="staff.html">
+                <i class="fas fa-user-shield"></i>
+                <span>Staff & Users</span>
+            </a>
+
+            <a href="settings.html">
+                <i class="fas fa-gear"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-info">
+                    <strong id="userName">Loading...</strong>
+                    <small id="userRole">Farm Member</small>
+                </div>
+            </div>
+
+            <button type="button" id="logoutButton" class="logout-button">
+                <i class="fas fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" id="menuToggle" class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div>
+                    <h2>Livestock Management</h2>
+                    <p>Manage and monitor your farm animals.</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="farm-info">
+                    <i class="fas fa-house"></i>
+                    <span id="farmName">My Farm</span>
+                </div>
+
+                <div class="user-avatar top-avatar" id="topAvatar">U</div>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Livestock Overview</h1>
+                    <p>Track animal populations, health and farm production.</p>
+                </div>
+
+                <button type="button" class="btn btn-primary"
+                        id="openLivestockForm">
+                    <i class="fas fa-plus"></i>
+                    Add Livestock
+                </button>
+            </div>
+
+            <!-- SUMMARY CARDS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-cow"></i>
+                    </div>
+                    <div>
+                        <p>Total Livestock</p>
+                        <h3 id="totalLivestock">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-horse"></i>
+                    </div>
+                    <div>
+                        <p>Cattle</p>
+                        <h3 id="totalCattle">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-kiwi-bird"></i>
+                    </div>
+                    <div>
+                        <p>Goats & Sheep</p>
+                        <h3 id="totalSmallStock">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-egg"></i>
+                    </div>
+                    <div>
+                        <p>Poultry</p>
+                        <h3 id="totalPoultry">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SECONDARY SUMMARY -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-heart-pulse"></i>
+                    </div>
+                    <div>
+                        <p>Active Animals</p>
+                        <h3 id="activeLivestock">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-cart-arrow-down"></i>
+                    </div>
+                    <div>
+                        <p>Sold Animals</p>
+                        <h3 id="soldLivestock">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- LIVESTOCK FORM -->
+            <section class="content-card" id="livestockFormSection" hidden>
+
+                <div class="card-header">
+                    <div>
+                        <h3 id="livestockFormTitle">Register Livestock</h3>
+                        <p>Enter the animal or group details below.</p>
+                    </div>
+
+                    <button type="button" id="closeLivestockForm"
+                            class="close-button">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form id="livestockForm">
+
+                    <input type="hidden" id="livestockRecordId">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="animalName">Animal Name / Group Name *</label>
+                            <input type="text" id="animalName"
+                                   placeholder="e.g. Dairy Cow 01"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalCategory">Animal Category *</label>
+                            <select id="animalCategory" required>
+                                <option value="">Select category</option>
+                                <option value="Cattle">Cattle</option>
+                                <option value="Goat">Goat</option>
+                                <option value="Sheep">Sheep</option>
+                                <option value="Poultry">Poultry</option>
+                                <option value="Pig">Pig</option>
+                                <option value="Rabbit">Rabbit</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalBreed">Breed</label>
+                            <input type="text" id="animalBreed"
+                                   placeholder="Enter breed">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalTag">Animal Tag / Identification</label>
+                            <input type="text" id="animalTag"
+                                   placeholder="e.g. COW-001">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalQuantity">Quantity *</label>
+                            <input type="number" id="animalQuantity"
+                                   min="1" value="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalGender">Gender</label>
+                            <select id="animalGender">
+                                <option value="">Select gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Mixed">Mixed</option>
+                                <option value="Unknown">Unknown</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalDateOfBirth">Date of Birth</label>
+                            <input type="date" id="animalDateOfBirth">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalAcquisitionDate">Acquisition Date *</label>
+                            <input type="date" id="animalAcquisitionDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalSource">Source</label>
+                            <select id="animalSource">
+                                <option value="">Select source</option>
+                                <option value="Purchased">Purchased</option>
+                                <option value="Born on Farm">Born on Farm</option>
+                                <option value="Donated">Donated</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalPurpose">Purpose</label>
+                            <select id="animalPurpose">
+                                <option value="">Select purpose</option>
+                                <option value="Dairy">Dairy</option>
+                                <option value="Meat">Meat</option>
+                                <option value="Breeding">Breeding</option>
+                                <option value="Egg Production">Egg Production</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalHealth">Health Status</label>
+                            <select id="animalHealth">
+                                <option value="Healthy">Healthy</option>
+                                <option value="Under Treatment">Under Treatment</option>
+                                <option value="Sick">Sick</option>
+                                <option value="Quarantined">Quarantined</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalStatus">Record Status</label>
+                            <select id="animalStatus">
+                                <option value="Active">Active</option>
+                                <option value="Sold">Sold</option>
+                                <option value="Deceased">Deceased</option>
+                                <option value="Transferred">Transferred</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalPurchasePrice">Purchase Price (UGX)</label>
+                            <input type="number" id="animalPurchasePrice"
+                                   min="0" step="0.01" value="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="animalLocation">Animal Location</label>
+                            <input type="text" id="animalLocation"
+                                   placeholder="e.g. Cattle Shed A">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="animalNotes">Additional Notes</label>
+                            <textarea id="animalNotes" rows="3"
+                                      placeholder="Enter additional information..."></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary"
+                                id="saveLivestock">
+                            <i class="fas fa-save"></i>
+                            Save Livestock
+                        </button>
+
+                        <button type="reset" class="btn btn-secondary"
+                                id="resetLivestockForm">
+                            Reset
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+
+            <!-- LIVESTOCK TABLE -->
+            <section class="content-card">
+
+                <div class="card-header">
+                    <div>
+                        <h3>Livestock Records</h3>
+                        <p>View and manage registered animals.</p>
+                    </div>
+
+                    <button type="button" class="btn btn-secondary"
+                            id="exportLivestock">
+                        <i class="fas fa-file-export"></i>
+                        Export
+                    </button>
+                </div>
+
+                <div class="table-toolbar">
+
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="search" id="livestockSearch"
+                               placeholder="Search livestock...">
+                    </div>
+
+                    <select id="livestockCategoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="Cattle">Cattle</option>
+                        <option value="Goat">Goat</option>
+                        <option value="Sheep">Sheep</option>
+                        <option value="Poultry">Poultry</option>
+                        <option value="Pig">Pig</option>
+                        <option value="Rabbit">Rabbit</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                    <select id="livestockStatusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Sold">Sold</option>
+                        <option value="Deceased">Deceased</option>
+                        <option value="Transferred">Transferred</option>
+                    </select>
+
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Animal / Group</th>
+                                <th>Category</th>
+                                <th>Breed</th>
+                                <th>Quantity</th>
+                                <th>Gender</th>
+                                <th>Health</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="livestockTableBody">
+                            <tr>
+                                <td colspan="8">Loading livestock records...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span id="livestockResults">Showing 0 records</span>
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<style>
+#livestockFormSection[hidden] {
+    display: none !important;
+}
+
+#livestockFormSection:not([hidden]) {
+    display: block !important;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.close-button {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 8px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+</style>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-client.js"></script>
+<script src="./auth-guard.js"></script>
+<script src="./dashboard.js"></script>
+<script src="./logout.js"></script>
+<script src="./livestock.js"></script>
+
+</body>
+</html>
