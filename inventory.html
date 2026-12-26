@@ -1,114 +1,429 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Inventory</title>
-     <link rel="stylesheet" href="style.css">
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#146c43">
+
+    <title>Inventory Management | RAYP Farm</title>
+
+    <link rel="icon" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
-<body style="background-image: url('invetory.png');background-repeat:no-repeat;background-size:cover;">
-<div class="wrapper">
 
-    <!-- ================= SIDEBAR ================= -->
+<body class="inventory-page">
 
-    <aside class="sidebar">
+<div class="app-layout">
 
-        <div class="logo">
-            <h1>RAYP</h1>
-            <p>Farm Management System</p>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <img src="logo.png" alt="RAYP Farm Logo">
+            <div>
+                <h2>RAYP Farm</h2>
+                <span>Management System</span>
+            </div>
         </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
 
         <nav class="nav-menu">
 
-            <a href="dashboard.html" class="active">
-                🏠 <span>Dashboard</span>
+            <a href="dashboard.html">
+                <i class="fas fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="finance.html">
+                <i class="fas fa-wallet"></i>
+                <span>Financial Management</span>
             </a>
 
             <a href="income.html">
-                💰 <span>Income</span>
+                <i class="fas fa-money-bill-trend-up"></i>
+                <span>Income</span>
             </a>
 
             <a href="expenses.html">
-                💸 <span>Expenses</span>
+                <i class="fas fa-money-bill-transfer"></i>
+                <span>Expenses</span>
             </a>
 
             <a href="workers.html">
-                👨‍🌾 <span>Workers</span>
+                <i class="fas fa-users"></i>
+                <span>Workers</span>
             </a>
 
-            <a href="inventory.html">
-                📦 <span>Inventory</span>
+            <a href="inventory.html" class="active">
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Inventory</span>
             </a>
 
             <a href="crops.html">
-                🌱 <span>Crops</span>
+                <i class="fas fa-seedling"></i>
+                <span>Crop Management</span>
+            </a>
+
+            <a href="livestock.html">
+                <i class="fas fa-cow"></i>
+                <span>Livestock</span>
+            </a>
+
+            <a href="assets.html">
+                <i class="fas fa-tractor"></i>
+                <span>Farm Assets</span>
+            </a>
+
+            <a href="loans.html">
+                <i class="fas fa-hand-holding-dollar"></i>
+                <span>Loans</span>
             </a>
 
             <a href="reports.html">
-                📊 <span>Reports</span>
+                <i class="fas fa-chart-pie"></i>
+                <span>Reports</span>
+            </a>
+
+            <a href="staff.html">
+                <i class="fas fa-user-shield"></i>
+                <span>Staff & Users</span>
             </a>
 
             <a href="settings.html">
-                ⚙️ <span>Settings</span>
+                <i class="fas fa-gear"></i>
+                <span>Settings</span>
             </a>
 
         </nav>
 
-        <div class="sidebar-footer">
-
-            <button class="btn-danger"
-                onclick="window.location.href='index.html'">
-
-                🚪 Logout
-
+        <div class="sidebar-bottom">
+            <button type="button" id="logoutButton">
+                <i class="fas fa-right-from-bracket"></i>
+                <span>Logout</span>
             </button>
-
         </div>
 
     </aside>
 
- <main class="main">
+    <!-- SIDEBAR OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<div class="user-profile">
-    <img id="userPhoto" src="" alt="Profile Photo">
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="top-bar">
+
+            <div class="top-bar-left">
+                <button type="button" class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div>
+                    <h1>Inventory Management</h1>
+                    <p>Manage farm supplies, equipment and stock levels.</p>
+                </div>
+            </div>
+
+            <div class="top-bar-right">
+                <div class="user-profile">
+                    <div class="user-avatar" id="userAvatar">R</div>
+
+                    <div class="user-details">
+                        <strong id="userName">Loading...</strong>
+                        <span id="userRole">Farm Member</span>
+                    </div>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            <!-- PAGE INTRO -->
+            <div class="page-heading">
+                <div>
+                    <h2>Farm Inventory</h2>
+                    <p>Track supplies, purchases and available stock.</p>
+                </div>
+
+                <button type="button" class="btn-primary" id="openInventoryForm">
+                    <i class="fas fa-plus"></i>
+                    Add Inventory Item
+                </button>
+            </div>
+
+            <!-- SUMMARY CARDS -->
+            <div class="dashboard-cards">
+
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-boxes-stacked"></i>
+                    </div>
+                    <div>
+                        <span>Total Items</span>
+                        <h3 id="totalItems">0</h3>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div>
+                        <span>Total Stock Value</span>
+                        <h3 id="stockValue">UGX 0</h3>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <span>Low Stock Items</span>
+                        <h3 id="lowStockItems">0</h3>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-circle-xmark"></i>
+                    </div>
+                    <div>
+                        <span>Out of Stock</span>
+                        <h3 id="outOfStockItems">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- INVENTORY FORM -->
+            <section class="content-card form-section"
+                     id="inventoryFormSection"
+                     hidden>
+
+                <div class="section-header">
+                    <div>
+                        <h3 id="inventoryFormTitle">Add Inventory Item</h3>
+                        <p>Enter the inventory item details below.</p>
+                    </div>
+
+                    <button type="button" id="closeInventoryForm"
+                            class="close-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form id="inventoryForm">
+
+                    <input type="hidden" id="inventoryRecordId">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="itemName">Item Name *</label>
+                            <input type="text" id="itemName"
+                                   placeholder="e.g. Maize seeds" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemCategory">Category *</label>
+                            <select id="itemCategory" required>
+                                <option value="">Select category</option>
+                                <option value="Seeds">Seeds</option>
+                                <option value="Fertilizers">Fertilizers</option>
+                                <option value="Animal Feeds">Animal Feeds</option>
+                                <option value="Veterinary Supplies">Veterinary Supplies</option>
+                                <option value="Chemicals">Chemicals</option>
+                                <option value="Tools">Tools</option>
+                                <option value="Equipment">Equipment</option>
+                                <option value="Fuel">Fuel</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemQuantity">Quantity *</label>
+                            <input type="number" id="itemQuantity"
+                                   min="0" step="0.01" required
+                                   placeholder="Enter quantity">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemUnit">Unit *</label>
+                            <select id="itemUnit" required>
+                                <option value="">Select unit</option>
+                                <option value="Pieces">Pieces</option>
+                                <option value="Kilograms">Kilograms</option>
+                                <option value="Bags">Bags</option>
+                                <option value="Litres">Litres</option>
+                                <option value="Packets">Packets</option>
+                                <option value="Boxes">Boxes</option>
+                                <option value="Tonnes">Tonnes</option>
+                                <option value="Units">Units</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemReorderLevel">Low Stock Alert Level *</label>
+                            <input type="number" id="itemReorderLevel"
+                                   min="0" step="0.01" required
+                                   placeholder="Minimum stock level">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemUnitCost">Unit Cost (UGX) *</label>
+                            <input type="number" id="itemUnitCost"
+                                   min="0" step="0.01" required
+                                   placeholder="Cost per unit">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemSupplier">Supplier</label>
+                            <input type="text" id="itemSupplier"
+                                   placeholder="Supplier name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemPurchaseDate">Purchase Date</label>
+                            <input type="date" id="itemPurchaseDate">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemStatus">Status</label>
+                            <select id="itemStatus">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="itemNotes">Description / Notes</label>
+                            <textarea id="itemNotes" rows="3"
+                                      placeholder="Additional information..."></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" id="resetInventoryForm"
+                                class="btn-secondary">
+                            Reset
+                        </button>
+
+                        <button type="submit" id="saveInventoryItem"
+                                class="btn-primary">
+                            <i class="fas fa-save"></i>
+                            Save Item
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- INVENTORY TABLE -->
+            <section class="content-card table-section">
+
+                <div class="section-header">
+                    <div>
+                        <h3>Inventory Records</h3>
+                        <p>View and manage available farm stock.</p>
+                    </div>
+
+                    <button type="button" id="exportInventory"
+                            class="btn-secondary">
+                        <i class="fas fa-file-export"></i>
+                        Export
+                    </button>
+                </div>
+
+                <!-- TABLE FILTERS -->
+                <div class="table-toolbar">
+
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="search" id="inventorySearch"
+                               placeholder="Search inventory...">
+                    </div>
+
+                    <select id="inventoryCategoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="Seeds">Seeds</option>
+                        <option value="Fertilizers">Fertilizers</option>
+                        <option value="Animal Feeds">Animal Feeds</option>
+                        <option value="Veterinary Supplies">Veterinary Supplies</option>
+                        <option value="Chemicals">Chemicals</option>
+                        <option value="Tools">Tools</option>
+                        <option value="Equipment">Equipment</option>
+                        <option value="Fuel">Fuel</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                    <select id="inventoryStatusFilter">
+                        <option value="">All Stock Statuses</option>
+                        <option value="available">Available</option>
+                        <option value="low">Low Stock</option>
+                        <option value="out">Out of Stock</option>
+                    </select>
+
+                </div>
+
+                <!-- TABLE -->
+                <div class="table-wrapper">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Unit Cost</th>
+                                <th>Total Value</th>
+                                <th>Stock Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="inventoryTableBody">
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    Loading inventory records...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="table-footer">
+                    <span id="inventoryResults">0 inventory items</span>
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
 </div>
-<h2>Inventory Management</h2>
 
-<div class="form-section">
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-client.js"></script>
+<script src="./auth-guard.js"></script>
+<script src="./dashboard.js"></script>
+<script src="./logout.js"></script>
+<script src="./inventory.js"></script>
 
-    <input type="text"
-           id="item"
-           placeholder="Item Name">
-
-    <input type="number"
-           id="quantity"
-           placeholder="Quantity">
-
-    <input type="text"
-           id="category"
-           placeholder="Category">
-
-    <button onclick="addItem()">
-        Add Item
-    </button>
-
-</div>
-
-<table>
-
-    <thead>
-        <tr>
-            <th>Item</th>
-            <th>Quantity</th>
-            <th>Category</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-
-    <tbody id="inventoryTable"></tbody>
-
-</table>
-<script src="auth.js"></script>
-<script src="inventory.js"></script>
-	<script src="profile.js"></script>
 </body>
 </html>
