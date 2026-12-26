@@ -1,450 +1,366 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta charset="UTF-8">
+    <meta name="theme-color" content="#146c43">
+    <meta name="description" content="Manage and monitor farm income records in RAYP Farm Management System.">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<button type="button" id="menuToggle" class="menu-toggle">
-    <i class="fas fa-bars"></i>
-</button>
-<title>RAYP Farm | Income Management</title>
+    <title>Income Management | RAYP Farm</title>
 
-<link rel="icon" href="logo.png">
+    <link rel="icon" href="logo.png">
+    <link rel="stylesheet" href="style.css">
 
-<link rel="stylesheet" href="style.css">
-
-
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
-
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
-
 
 <body class="income-page">
 
-
 <div class="wrapper">
 
+    <!-- =====================================
+         SIDEBAR
+    ====================================== -->
 
+    <aside class="sidebar" id="sidebar">
 
+        <div class="logo">
 
-<!-- ================= SIDEBAR ================= -->
-<aside class="sidebar" id="sidebar">
+            <img src="logo.png" alt="RAYP Farm Logo">
 
-    <div class="logo">
-        <img src="logo.png" alt="RAYP Farm Logo">
+            <div class="brand-info">
+                <h1>RAYP FARM</h1>
+                <p>Farm Management System</p>
+            </div>
 
-        <div class="brand-info">
-            <h1>RAYP FARM</h1>
-            <p>Farm Management System</p>
-        </div>
-    </div>
-
-    <div class="nav-heading">MAIN MENU</div>
-
-    <nav class="nav-menu">
-
-        <a href="dashboard.html">
-            <i class="fas fa-house"></i>
-            <span>Dashboard</span>
-        </a>
-
-        <a href="income.html" class="active">
-            <i class="fas fa-money-bill-wave"></i>
-            <span>Income</span>
-        </a>
-
-        <a href="expenses.html">
-            <i class="fas fa-file-invoice-dollar"></i>
-            <span>Expenses</span>
-        </a>
-
-        <a href="workers.html">
-            <i class="fas fa-users"></i>
-            <span>Workers</span>
-        </a>
-
-        <a href="inventory.html">
-            <i class="fas fa-boxes-stacked"></i>
-            <span>Inventory</span>
-        </a>
-
-        <a href="crops.html">
-            <i class="fas fa-seedling"></i>
-            <span>Crops</span>
-        </a>
-
-        <a href="reports.html">
-            <i class="fas fa-chart-pie"></i>
-            <span>Reports</span>
-        </a>
-
-        <a href="settings.html">
-            <i class="fas fa-gear"></i>
-            <span>Settings</span>
-        </a>
-
-    </nav>
-
-    <div class="sidebar-bottom">
-
-        <div class="sidebar-divider"></div>
-
-        <button class="logout-link" id="logoutButton" type="button">
-            <i class="fas fa-right-from-bracket"></i>
-            <span>Logout</span>
-        </button>
-
-        <div class="sidebar-version">
-            RAYP FARM <span>•</span> Management System
         </div>
 
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav class="nav-menu">
+
+            <a href="dashboard.html" class="nav-link">
+                <i class="fas fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="finance.html" class="nav-link">
+                <i class="fas fa-wallet"></i>
+                <span>Financial Management</span>
+            </a>
+
+            <a href="income.html" class="nav-link active">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Income</span>
+            </a>
+
+            <a href="expenses.html" class="nav-link">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Expenses</span>
+            </a>
+
+            <a href="workers.html" class="nav-link">
+                <i class="fas fa-users"></i>
+                <span>Workers</span>
+            </a>
+
+            <a href="inventory.html" class="nav-link">
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Inventory</span>
+            </a>
+
+            <a href="crops.html" class="nav-link">
+                <i class="fas fa-seedling"></i>
+                <span>Crops</span>
+            </a>
+
+            <a href="reports.html" class="nav-link">
+                <i class="fas fa-chart-pie"></i>
+                <span>Reports</span>
+            </a>
+
+            <a href="settings.html" class="nav-link">
+                <i class="fas fa-gear"></i>
+                <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-divider"></div>
+
+            <button
+                class="logout-link"
+                id="logoutButton"
+                type="button">
+
+                <i class="fas fa-right-from-bracket"></i>
+                <span>Logout</span>
+
+            </button>
+
+            <div class="sidebar-version">
+                RAYP FARM <span>•</span> Management System
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MOBILE SIDEBAR OVERLAY -->
+
+    <div
+        class="sidebar-overlay"
+        id="sidebarOverlay">
     </div>
 
-</aside>
+
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
+
+    <main class="main">
+
+        <!-- TOP BAR -->
+
+        <header class="top-bar">
+
+            <div class="top-bar-left">
+
+                <button
+                    type="button"
+                    id="menuToggle"
+                    class="menu-toggle"
+                    aria-label="Open navigation menu"
+                    aria-controls="sidebar"
+                    aria-expanded="false">
+
+                    <i class="fas fa-bars"></i>
+
+                </button>
+
+                <div class="page-title">
+                    <i class="fas fa-money-bill-trend-up"></i>
+                    Income Management
+                </div>
+
+            </div>
 
 
+            <!-- USER PROFILE -->
+
+            <div class="user-profile">
+
+                <div class="user-avatar" id="userAvatar">
+                    U
+                </div>
+
+                <div class="user-details">
+
+                    <strong id="userName">
+                        Loading...
+                    </strong>
+
+                    <small id="userRole">
+                        Farm User
+                    </small>
+
+                </div>
+
+            </div>
+
+        </header>
 
 
+        <!-- =================================
+             INCOME SUMMARY
+        ================================== -->
+
+        <section class="cards">
+
+            <div class="summary-card">
+
+                <i class="fas fa-coins"></i>
+
+                <h3>Total Income</h3>
+
+                <h2 id="incomeTotal">
+                    UGX 0
+                </h2>
+
+            </div>
 
 
+            <div class="summary-card">
 
-<!-- ================= MAIN CONTENT ================= -->
+                <i class="fas fa-calendar-day"></i>
 
+                <h3>This Month</h3>
 
-<main class="main">
+                <h2 id="monthlyIncome">
+                    UGX 0
+                </h2>
 
-
-
-
-
-<!-- TOP BAR -->
-
-
-<header class="top-bar">
+            </div>
 
 
-<div class="page-title">
+            <div class="summary-card">
 
-<i class="fas fa-money-bill-trend-up"></i>
+                <i class="fas fa-list"></i>
 
-Income Management
+                <h3>Income Records</h3>
+
+                <h2 id="incomeCount">
+                    0
+                </h2>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             ADD INCOME FORM
+        ================================== -->
+
+        <section class="form-section">
+
+            <h2>
+                <i class="fas fa-plus-circle"></i>
+                Add New Income
+            </h2>
+
+            <br>
+
+            <form id="incomeForm">
+
+                <input
+                    type="text"
+                    id="source"
+                    placeholder="Income Source (e.g. Coffee Sales)"
+                    maxlength="150"
+                    required>
+
+
+                <input
+                    type="number"
+                    id="amount"
+                    placeholder="Amount UGX"
+                    min="1"
+                    step="0.01"
+                    required>
+
+
+                <input
+                    type="date"
+                    id="date"
+                    required>
+
+
+                <button type="submit" id="saveIncome">
+
+                    <i class="fas fa-save"></i>
+                    Save Income
+
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- =================================
+             INCOME RECORDS
+        ================================== -->
+
+        <section class="table-section">
+
+            <h2>
+                <i class="fas fa-history"></i>
+                Income Records
+            </h2>
+
+            <br>
+
+            <input
+                type="search"
+                id="searchIncome"
+                placeholder="Search income records..."
+                aria-label="Search income records">
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Source</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="incomeTable">
+
+                        <tr>
+                            <td colspan="4" style="text-align:center;">
+                                Loading income records...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             FOOTER
+        ================================== -->
+
+        <footer>
+
+            © 2026 <strong>RAYP Farm</strong>
+
+            <br>
+
+            Farm Management System
+
+        </footer>
+
+    </main>
 
 </div>
 
 
-
-<div class="user-profile">
-    <div class="user-avatar" id="userAvatar"></div>
-
-    <div class="user-details">
-        <strong id="userName">Loading...</strong>
-        <small id="userRole">Farm User</small>
-    </div>
-</div>
-
-
-</header>
-
-
-
-
-
-
-
-<!-- SUMMARY -->
-
-
-<section class="cards">
-
-
-
-<div class="summary-card">
-
-
-<i class="fas fa-coins"></i>
-
-
-<h3>
-
-Total Income
-
-</h3>
-
-
-<h2 id="incomeTotal">
-
-UGX 0
-
-</h2>
-
-
-</div>
-
-
-
-
-
-<div class="summary-card">
-
-
-<i class="fas fa-calendar-day"></i>
-
-
-<h3>
-
-This Month
-
-</h3>
-
-
-<h2 id="monthlyIncome">
-
-UGX 0
-
-</h2>
-
-
-</div>
-
-
-
-
-
-<div class="summary-card">
-
-
-<i class="fas fa-list"></i>
-
-
-<h3>
-
-Income Records
-
-</h3>
-
-
-<h2 id="incomeCount">
-
-0
-
-</h2>
-
-
-</div>
-
-
-
-
-</section>
-
-
-
-
-
-
-
-<!-- ADD INCOME FORM -->
-
-
-<section class="form-section">
-
-
-<h2>
-
-<i class="fas fa-plus-circle"></i>
-
-Add New Income
-
-</h2>
-
-
-
-<br>
-
-
-
-<form id="incomeForm">
-
-
-
-<input
-
-type="text"
-
-id="source"
-
-placeholder="Income Source (e.g Coffee Sales)"
-
-required>
-
-
-
-
-<input
-
-type="number"
-
-id="amount"
-
-placeholder="Amount UGX"
-
-min="1"
-
-required>
-
-
-
-
-<input
-
-type="date"
-
-id="date"
-
-required>
-
-
-
-
-<button type="submit">
-
-<i class="fas fa-save"></i>
-
-Save Income
-
-</button>
-
-
-
-</form>
-
-
-
-</section>
-
-
-
-
-
-
-
-
-
-<!-- INCOME RECORDS -->
-
-
-<section class="table-section">
-
-
-<h2>
-
-<i class="fas fa-history"></i>
-
-Income Records
-
-</h2>
-
-
-
-<br>
-
-
-
-<input
-
-type="text"
-
-id="searchIncome"
-
-placeholder="🔍 Search income records">
-
-
-
-
-
-<table>
-
-
-<thead>
-
-
-<tr>
-
-<th>Source</th>
-
-<th>Amount</th>
-
-<th>Date</th>
-
-<th>Action</th>
-
-
-</tr>
-
-
-</thead>
-
-
-
-
-<tbody id="incomeTable">
-
-
-</tbody>
-
-
-
-</table>
-
-
-
-
-</section>
-
-
-
-
-
-
-
-<footer>
-
-
-© 2026 <strong>RAYP Farm</strong>
-
-<br>
-
-Farm Monetary System
-
-
-</footer>
-
-
-
-
-
-</main>
-
-
-</div>
-
-
-
-
-
+<!-- =====================================
+     JAVASCRIPT
+====================================== -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script src="./supabase-client.js"></script>
+
 <script src="./auth-guard.js"></script>
+
 <script src="./dashboard.js"></script>
+
 <script src="./logout.js"></script>
+
 <script src="./income.js"></script>
 
-
 </body>
-
 </html>
