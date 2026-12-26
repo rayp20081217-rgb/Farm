@@ -3,16 +3,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     "use strict";
 
     // =========================================
-    // 1. SUPABASE AND PAGE ELEMENTS
+    // 1. SUPABASE CONNECTION
     // =========================================
 
     const supabase = window.farmSupabase;
 
     if (!supabase) {
+        console.error("Farm Supabase client unavailable.");
         alert("Database connection unavailable. Check supabase-client.js.");
-        console.error("Farm Supabase client not found.");
         return;
     }
+
+    // =========================================
+    // 2. HTML ELEMENTS
+    // =========================================
 
     const elements = {
         form: document.getElementById("incomeForm"),
@@ -33,30 +37,52 @@ document.addEventListener("DOMContentLoaded", async () => {
         !elements.date ||
         !elements.table
     ) {
-        console.error("Income page elements are missing.");
-        alert("Income page setup error. Check the HTML element IDs.");
+        console.error("Required Income HTML elements are missing.");
+        alert("Income page setup error. Check your HTML element IDs.");
         return;
     }
 
     // =========================================
-    // 2. APPLICATION STATE
+    // 3. APPLICATION STATE
     // =========================================
 
     let currentUser = null;
     let currentFarm = null;
     let currentAccount = null;
     let incomeRecords = [];
+    let categoryMap = new Map();
     let editingRecordId = null;
 
-    const currencyFormatter = new Intl.NumberFormat("en-UG", {
-        style: "currency",
-        currency: "UGX",
-        maximumFractionDigits: 0
-    });
+    // =========================================
+    // 4. HELPER FUNCTIONS
+    // =========================================
 
-    // =========================================
-    // 3. HELPER FUNCTIONS
-    // =========================================
+    function formatMoney(value) {
+        return new Intl.NumberFormat("en-UG", {
+            style: "currency",
+            currency: "UGX",
+            maximumFractionDigits: 0
+        }).format(Number(value) || 0);
+    }
+
+    function getLocalDate() {
+        const now = new Date();
+        const offset = now.getTimezoneOffset() * 60000;
+
+        return new Date(now.getTime() - offset)
+            .toISOString()
+            .slice(0, 10);
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
 
     function showMessage(message, type = "success") {
         let notification = document.getElementById("incomeNotification");
@@ -69,10 +95,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                 position: "fixed",
                 top: "20px",
                 right: "20px",
-                zIndex: "9999",
+                zIndex: "99999",
                 padding: "14px 20px",
                 borderRadius: "8px",
-                color: "#ffffff",
+                color: "#fff",
                 fontSize: "14px",
                 fontWeight: "600",
                 maxWidth: "90%",
@@ -95,30 +121,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }, 4500);
     }
 
-    function formatMoney(value) {
-        return currencyFormatter.format(Number(value) || 0);
-    }
-
-    function getLocalDate() {
-        const now = new Date();
-        const offset = now.getTimezoneOffset() * 60000;
-
-        return new Date(now.getTime() - offset)
-            .toISOString()
-            .slice(0, 10);
-    }
-
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[character]);
-    }
-
-    function setButtonLoading(loading) {
+    function setSaving(loading) {
         const button = elements.form.querySelector(
             'button[type="submit"]'
         );
@@ -126,70 +129,84 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!button) return;
 
         button.disabled = loading;
+
         button.innerHTML = loading
             ? '<i class="fas fa-spinner fa-spin"></i> Saving...'
-            : '<i class="fas fa-save"></i> Save Income';
+            : editingRecordId
+                ? '<i class="fas fa-save"></i> Update Income'
+                : '<i class="fas fa-save"></i> Save Income';
     }
 
     // =========================================
-    // 4. AUTHENTICATION AND FARM
+    // 5. AUTHENTICATION
     // =========================================
 
     async function initialize() {
         try {
-            const { data: sessionData, error: sessionError } =
-                await supabase.auth.getSession();
+            const { data, error } = await supabase.auth.getSession();
 
-            if (sessionError) throw sessionError;
+            if (error) throw error;
 
-            currentUser = sessionData.session?.user;
+            currentUser = data.session?.user;
 
             if (!currentUser) {
                 window.location.href = "index.html";
                 return;
             }
 
-            const { data: membership, error: memberError } =
-                await supabase
-                    .from("farm_members")
-                    .select("farm_id, role, status")
-                    .eq("user_id", currentUser.id)
-                    .eq("status", "active")
-                    .limit(1)
-                    .maybeSingle();
-
-            if (memberError) throw memberError;
-
-            if (!membership) {
-                showMessage("No active farm membership found.", "error");
-                return;
-            }
-
-            const { data: farm, error: farmError } =
-                await supabase
-                    .from("farms")
-                    .select("*")
-                    .eq("id", membership.farm_id)
-                    .single();
-
-            if (farmError) throw farmError;
-
-            currentFarm = farm;
-
+            await loadFarm();
             await loadAccount();
+            await loadCategories();
             await loadIncome();
 
         } catch (error) {
-            console.error("Income initialization error:", error);
+            console.error("Initialization error:", error);
+
             showMessage(
-                error.message || "Could not initialize income management.",
+                error.message || "Could not initialize Income Management.",
                 "error"
             );
         }
     }
 
     // =========================================
-    // 5. LOAD FARM ACCOUNT
+    // 6. LOAD ACTIVE FARM
+    // =========================================
+
+    async function loadFarm() {
+        const { data: membership, error } = await supabase
+            .from("farm_members")
+            .select("farm_id, role, status")
+            .eq("user_id", currentUser.id)
+            .eq("status", "active")
+            .limit(1)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!membership) {
+            throw new Error("No active farm membership found.");
+        }
+
+        currentFarm = {
+            id: membership.farm_id,
+            role: membership.role
+        };
+
+        const { data: farm, error: farmError } = await supabase
+            .from("farms")
+            .select("id, farm_name, currency")
+            .eq("id", currentFarm.id)
+            .single();
+
+        if (farmError) throw farmError;
+
+        currentFarm.name = farm.farm_name;
+        currentFarm.currency = farm.currency || "UGX";
+    }
+
+    // =========================================
+    // 7. LOAD FARM ACCOUNT
     // =========================================
 
     async function loadAccount() {
@@ -206,7 +223,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             currentAccount = null;
 
             showMessage(
-                "No active farm account found. Create an account in Financial Management.",
+                "No active farm account. Create one in Financial Management.",
                 "error"
             );
 
@@ -217,77 +234,83 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // =========================================
-    // 6. FIND OR CREATE INCOME CATEGORY
+    // 8. LOAD INCOME CATEGORIES
     // =========================================
 
-    async function getIncomeCategory(source) {
-        const { data: categories, error } = await supabase
+    async function loadCategories() {
+        const { data, error } = await supabase
             .from("income_categories")
             .select("id, category_name")
-            .eq("farm_id", currentFarm.id)
-            .ilike("category_name", source)
-            .limit(1);
+            .eq("farm_id", currentFarm.id);
 
         if (error) throw error;
 
-        if (categories && categories.length > 0) {
-            return categories[0].id;
-        }
+        categoryMap = new Map();
 
-        const { data: newCategory, error: createError } =
-            await supabase
-                .from("income_categories")
-                .insert({
-                    farm_id: currentFarm.id,
-                    category_name: source,
-                    description: "Created from Income Management"
-                })
-                .select("id")
-                .single();
-
-        if (createError) throw createError;
-
-        return newCategory.id;
+        (data || []).forEach(category => {
+            categoryMap.set(
+                String(category.id),
+                category.category_name
+            );
+        });
     }
 
     // =========================================
-    // 7. LOAD INCOME RECORDS
+    // 9. FIND OR CREATE CATEGORY
+    // =========================================
+
+    async function getIncomeCategory(source) {
+        const existing = [...categoryMap.entries()].find(
+            ([, name]) => name.toLowerCase() === source.toLowerCase()
+        );
+
+        if (existing) return existing[0];
+
+        const { data, error } = await supabase
+            .from("income_categories")
+            .insert({
+                farm_id: currentFarm.id,
+                category_name: source,
+                description: "Created from Income Management"
+            })
+            .select("id, category_name")
+            .single();
+
+        if (error) throw error;
+
+        categoryMap.set(String(data.id), data.category_name);
+
+        return data.id;
+    }
+
+    // =========================================
+    // 10. LOAD INCOME RECORDS
     // =========================================
 
     async function loadIncome() {
         const { data, error } = await supabase
             .from("transactions")
-            .select(`
-                id,
-                farm_id,
-                account_id,
-                category_id,
-                amount,
-                transaction_date,
-                description,
-                payment_method,
-                reference_number,
-                income_categories (
-                    category_name
-                ),
-                farm_accounts (
-                    account_name
-                )
-            `)
+            .select("*")
             .eq("farm_id", currentFarm.id)
             .eq("transaction_type", "income")
             .order("transaction_date", { ascending: false });
 
         if (error) throw error;
 
-        incomeRecords = data || [];
+        incomeRecords = (data || []).map(record => ({
+            ...record,
+            income_categories: {
+                category_name:
+                    categoryMap.get(String(record.category_id)) || "Income"
+            }
+        }));
 
         renderIncome();
         updateSummary();
     }
 
     // =========================================
-    // 8. UPDATE SUMMARY CARDS
+    // 11. UPDATE SUMMARY CARDS
     // =========================================
 
     function updateSummary() {
@@ -296,11 +319,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             0
         );
 
-        const currentMonth = getLocalDate().slice(0, 7);
+        const month = getLocalDate().slice(0, 7);
 
         const monthly = incomeRecords
             .filter(record =>
-                String(record.transaction_date).slice(0, 7) === currentMonth
+                String(record.transaction_date).slice(0, 7) === month
             )
             .reduce(
                 (sum, record) => sum + Number(record.amount || 0),
@@ -313,7 +336,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // =========================================
-    // 9. DISPLAY INCOME TABLE
+    // 12. RENDER INCOME TABLE
     // =========================================
 
     function renderIncome() {
@@ -323,7 +346,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const filtered = incomeRecords.filter(record => {
             const source =
-                record.income_categories?.category_name || "";
+                record.income_categories?.category_name || "Income";
 
             const description = record.description || "";
 
@@ -389,39 +412,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // =========================================
-    // 10. RESET FORM
+    // 13. RESET FORM
     // =========================================
 
     function resetForm() {
         elements.form.reset();
+
         editingRecordId = null;
+
         elements.date.value = getLocalDate();
 
-        const button = elements.form.querySelector(
-            'button[type="submit"]'
-        );
-
-        if (button) {
-            button.innerHTML =
-                '<i class="fas fa-save"></i> Save Income';
-        }
+        setSaving(false);
     }
 
     // =========================================
-    // 11. SAVE INCOME
+    // 14. SAVE INCOME
     // =========================================
 
     async function saveIncome(event) {
         event.preventDefault();
 
         if (!currentUser || !currentFarm) {
-            showMessage("Your session or farm is unavailable.", "error");
+            showMessage("Your farm session is unavailable.", "error");
             return;
         }
 
         if (!currentAccount) {
             showMessage(
-                "Create an active farm account before recording income.",
+                "Please create an active farm account first.",
                 "error"
             );
             return;
@@ -437,16 +455,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         if (!Number.isFinite(amount) || amount <= 0) {
-            showMessage("Enter a valid income amount.", "error");
+            showMessage("Enter a valid amount greater than zero.", "error");
             return;
         }
 
         if (!date) {
-            showMessage("Select the income date.", "error");
+            showMessage("Select an income date.", "error");
             return;
         }
 
-        setButtonLoading(true);
+        setSaving(true);
 
         try {
             const categoryId = await getIncomeCategory(source);
@@ -458,9 +476,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 category_id: categoryId,
                 amount: amount,
                 transaction_date: date,
-                description: source,
                 payment_method: "cash",
                 reference_number: null,
+                description: source,
                 recorded_by: currentUser.id
             };
 
@@ -483,15 +501,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             showMessage(
                 editingRecordId
-                    ? "Income record updated successfully."
+                    ? "Income updated successfully."
                     : "Income saved successfully."
             );
 
             resetForm();
+
             await loadIncome();
 
         } catch (error) {
-            console.error("Income save error:", error);
+            console.error("Save income error:", error);
 
             showMessage(
                 error.message || "Could not save income record.",
@@ -499,12 +518,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             );
 
         } finally {
-            setButtonLoading(false);
+            setSaving(false);
         }
     }
 
     // =========================================
-    // 12. EDIT INCOME
+    // 15. EDIT INCOME
     // =========================================
 
     function editIncome(id) {
@@ -525,14 +544,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         elements.amount.value = record.amount;
         elements.date.value = record.transaction_date;
 
-        const button = elements.form.querySelector(
-            'button[type="submit"]'
-        );
-
-        if (button) {
-            button.innerHTML =
-                '<i class="fas fa-save"></i> Update Income';
-        }
+        setSaving(false);
 
         elements.form.scrollIntoView({
             behavior: "smooth",
@@ -541,17 +553,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // =========================================
-    // 13. DELETE INCOME
+    // 16. DELETE INCOME
     // =========================================
 
     async function deleteIncome(id) {
-        const record = incomeRecords.find(
-            item => String(item.id) === String(id)
-        );
-
-        if (!record) return;
-
-        const confirmed = window.confirm(
+        const confirmed = confirm(
             "Are you sure you want to delete this income record?"
         );
 
@@ -567,12 +573,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (error) throw error;
 
-            showMessage("Income record deleted successfully.");
+            showMessage("Income deleted successfully.");
 
             await loadIncome();
 
         } catch (error) {
-            console.error("Income delete error:", error);
+            console.error("Delete income error:", error);
 
             showMessage(
                 error.message || "Could not delete income record.",
@@ -582,7 +588,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // =========================================
-    // 14. EVENT LISTENERS
+    // 17. EVENT LISTENERS
     // =========================================
 
     elements.form.addEventListener("submit", saveIncome);
@@ -603,7 +609,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // =========================================
-    // 15. INITIAL PAGE LOAD
+    // 18. START APPLICATION
     // =========================================
 
     elements.date.value = getLocalDate();
