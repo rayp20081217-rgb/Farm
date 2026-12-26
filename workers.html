@@ -1,27 +1,30 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Workers Management | RAYP Farm</title>
+    <meta name="theme-color" content="#146c43">
 
+    <meta name="description"
+          content="Manage farm workers, employment records and payments.">
+
+    <title>RAYP Farm | Workers Management</title>
+
+    <link rel="icon" href="logo.png">
     <link rel="stylesheet" href="style.css">
-      <body style="
-    background-image: url('download.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
-<body>
+<body class="workers-page">
 
 <div class="wrapper">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
 
         <div class="logo">
             <h1>RAYP</h1>
@@ -29,105 +32,375 @@
         </div>
 
         <nav class="nav-menu">
-            <a href="dashboard.html">🏠 Dashboard</a>
-            <a href="income.html">💰 Income</a>
-            <a href="expenses.html">💸 Expenses</a>
-            <a href="workers.html" class="active">👨‍🌾 Workers</a>
-            <a href="inventory.html">📦 Inventory</a>
-            <a href="crops.html">🌱 Crops</a>
-            <a href="reports.html">📊 Reports</a>
-            <a href="settings.html">⚙️ Settings</a>
+
+            <a href="dashboard.html">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="finance.html">
+                <i class="fas fa-wallet"></i>
+                <span>Financial Management</span>
+            </a>
+
+            <a href="income.html">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Income</span>
+            </a>
+
+            <a href="expenses.html">
+                <i class="fas fa-receipt"></i>
+                <span>Expenses</span>
+            </a>
+
+            <a href="workers.html" class="active">
+                <i class="fas fa-users"></i>
+                <span>Workers</span>
+            </a>
+
+            <a href="inventory.html">
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Inventory</span>
+            </a>
+
+            <a href="crops.html">
+                <i class="fas fa-seedling"></i>
+                <span>Crop Management</span>
+            </a>
+
+            <a href="livestock.html">
+                <i class="fas fa-cow"></i>
+                <span>Livestock</span>
+            </a>
+
+            <a href="assets.html">
+                <i class="fas fa-tractor"></i>
+                <span>Farm Assets</span>
+            </a>
+
+            <a href="loans.html">
+                <i class="fas fa-hand-holding-dollar"></i>
+                <span>Loans</span>
+            </a>
+
+            <a href="reports.html">
+                <i class="fas fa-chart-pie"></i>
+                <span>Reports</span>
+            </a>
+
+            <a href="staff.html">
+                <i class="fas fa-user-gear"></i>
+                <span>Staff & Users</span>
+            </a>
+
+            <a href="settings.html">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+
         </nav>
 
         <div class="sidebar-footer">
-            <button class="btn-danger" onclick="logout()">
-                🚪 Logout
+
+            <button type="button"
+                    class="btn-danger"
+                    id="logoutButton">
+
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+
             </button>
+
         </div>
 
     </aside>
 
-    <!-- Main Content -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
     <main class="main">
 
-        <!-- Top Bar -->
-        <div class="top-bar">
+        <!-- TOP BAR -->
+        <header class="top-bar">
 
-            <h2>👨‍🌾 Workers Management</h2>
+            <div class="top-bar-left">
 
-            <div class="user-profile">
-                <img id="userPhoto"
-                     src="images/default-profile.png"
-                     alt="Profile Photo">
+                <button type="button"
+                        class="menu-toggle"
+                        id="menuToggle"
+                        aria-label="Open navigation">
+
+                    <i class="fas fa-bars"></i>
+
+                </button>
+
+                <div>
+                    <h2>Workers Management</h2>
+                    <p>Manage your farm workforce and employment records.</p>
+                </div>
+
             </div>
 
-        </div>
+            <div class="user-profile">
 
-        <!-- Summary Card -->
-        <div class="summary-card">
+                <div id="userAvatar">R</div>
 
-            <h3>Total Workers Salary</h3>
-            <h2 id="totalSalary">UGX 0</h2>
+                <div>
+                    <strong id="userName">Loading...</strong>
+                    <small id="userRole">Farm Member</small>
+                </div>
 
-        </div>
+            </div>
 
-        <!-- Form -->
-        <div class="form-container">
+        </header>
 
-            <div class="worker-form">
+        <!-- SUMMARY CARDS -->
+        <section class="cards">
 
-                <input type="text" id="workerName" placeholder="Worker Name" required>
+            <div class="summary-card">
+                <h3>Total Workers</h3>
+                <h2 id="totalWorkers">0</h2>
+                <p>All registered workers</p>
+            </div>
 
-                <input type="text" id="workerRole" placeholder="Role" required>
+            <div class="summary-card">
+                <h3>Active Workers</h3>
+                <h2 id="activeWorkers">0</h2>
+                <p>Currently working</p>
+            </div>
 
-                <input type="number" id="workerSalary" placeholder="Salary (UGX)" required>
+            <div class="summary-card">
+                <h3>Inactive Workers</h3>
+                <h2 id="inactiveWorkers">0</h2>
+                <p>Not currently working</p>
+            </div>
 
-                <input type="tel" id="workerContact" placeholder="Contact" required>
+        </section>
 
-                <button onclick="saveWorker()">
-                    ➕ Save Worker
+        <!-- WORKER REGISTRATION -->
+        <section class="form-section" id="workerFormSection">
+
+            <div class="section-heading">
+
+                <h2>
+                    <i class="fas fa-user-plus"></i>
+                    Register New Worker
+                </h2>
+
+                <button type="button" id="openWorkerForm">
+                    <i class="fas fa-plus"></i>
+                    Add Worker
                 </button>
 
             </div>
 
-        </div>
+            <form id="workerForm">
 
-        <!-- Search -->
-        <div class="table-tools">
+                <input type="hidden" id="workerRecordId">
 
-            <input type="text" id="searchWorker" placeholder="🔍 Search Workers">
+                <div class="form-group">
+                    <label for="workerName">Full Name</label>
+                    <input type="text"
+                           id="workerName"
+                           placeholder="Enter worker's full name"
+                           required>
+                </div>
 
-        </div>
+                <div class="form-group">
+                    <label for="workerPhone">Phone Number</label>
+                    <input type="tel"
+                           id="workerPhone"
+                           placeholder="Enter phone number">
+                </div>
 
-        <!-- Table -->
-        <div class="table-container">
+                <div class="form-group">
+                    <label for="workerGender">Gender</label>
+                    <select id="workerGender" required>
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
 
-            <table>
+                <div class="form-group">
+                    <label for="workerRole">Job Role</label>
+                    <select id="workerRole" required>
+                        <option value="">Select Job Role</option>
+                        <option value="Farm Manager">Farm Manager</option>
+                        <option value="Farm Supervisor">Farm Supervisor</option>
+                        <option value="Farm Worker">Farm Worker</option>
+                        <option value="Crop Attendant">Crop Attendant</option>
+                        <option value="Livestock Attendant">Livestock Attendant</option>
+                        <option value="Driver">Driver</option>
+                        <option value="Security">Security</option>
+                        <option value="Accountant">Accountant</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
 
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Name</th>
-                        <th>Role</th>
-                        <th>Salary</th>
-                        <th>Contact</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
+                <div class="form-group">
+                    <label for="workerEmploymentDate">Employment Date</label>
+                    <input type="date"
+                           id="workerEmploymentDate"
+                           required>
+                </div>
 
-                <tbody id="workersTable"></tbody>
+                <div class="form-group">
+                    <label for="workerSalary">Salary (UGX)</label>
+                    <input type="number"
+                           id="workerSalary"
+                           placeholder="Enter salary"
+                           min="0"
+                           step="0.01">
+                </div>
 
-            </table>
+                <div class="form-group">
+                    <label for="workerPaymentType">Payment Schedule</label>
+                    <select id="workerPaymentType">
+                        <option value="Monthly">Monthly</option>
+                        <option value="Weekly">Weekly</option>
+                        <option value="Daily">Daily</option>
+                        <option value="Contract">Contract</option>
+                    </select>
+                </div>
 
-        </div>
+                <div class="form-group">
+                    <label for="workerStatus">Employment Status</label>
+                    <select id="workerStatus" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="workerAddress">Address / Location</label>
+                    <input type="text"
+                           id="workerAddress"
+                           placeholder="Enter worker's location">
+                </div>
+
+                <div class="form-group">
+                    <label for="workerNotes">Additional Notes</label>
+                    <input type="text"
+                           id="workerNotes"
+                           placeholder="Additional information">
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" id="saveWorker">
+                        <i class="fas fa-save"></i>
+                        Save Worker
+                    </button>
+
+                    <button type="button"
+                            id="resetWorkerForm"
+                            class="btn-secondary">
+                        Reset
+                    </button>
+
+                    <button type="button"
+                            id="closeWorkerForm"
+                            class="btn-secondary">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- WORKER RECORDS -->
+        <section class="table-section">
+
+            <div class="table-toolbar">
+
+                <h2>
+                    <i class="fas fa-users"></i>
+                    Registered Workers
+                </h2>
+
+                <div class="table-actions">
+
+                    <input type="search"
+                           id="workerSearch"
+                           placeholder="Search workers...">
+
+                    <select id="workerStatusFilter">
+                        <option value="">All Workers</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+
+                    <button type="button" id="exportWorkers">
+                        <i class="fas fa-file-export"></i>
+                        Export CSV
+                    </button>
+
+                    <button type="button"
+                            onclick="window.print()">
+                        <i class="fas fa-print"></i>
+                        Print
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Worker Name</th>
+                            <th>Phone</th>
+                            <th>Job Role</th>
+                            <th>Salary</th>
+                            <th>Payment Schedule</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="workerTableBody">
+
+                        <tr>
+                            <td colspan="8" class="empty-state">
+                                Loading worker records...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div id="workerResults"></div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            © 2026 RAYP Farm Management System. All rights reserved.
+        </footer>
 
     </main>
 
 </div>
 
-<script src="workers.js"></script>
-<script src="profile.js"></script>
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="./supabase-client.js"></script>
+<script src="./auth-guard.js"></script>
+<script src="./dashboard.js"></script>
+<script src="./logout.js"></script>
+<script src="./workers.js"></script>
 
 </body>
-
 </html>
