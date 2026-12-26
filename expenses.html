@@ -1,25 +1,31 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RAYP Farm Management | Expenses</title>
+    <meta name="theme-color" content="#146c43">
+
+    <meta name="description"
+          content="Manage and monitor farm expenses in RAYP Farm Management System.">
+
+    <title>RAYP Farm | Expenses Management</title>
+
+    <link rel="icon" href="logo.png">
 
     <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
- <body style="
-    background-image: url('download (2).png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-">
-<body>
+
+<body class="expenses-page">
 
 <div class="wrapper">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
 
         <div class="logo">
             <h1>RAYP</h1>
@@ -27,122 +33,312 @@
         </div>
 
         <nav class="nav-menu">
-            <a href="dashboard.html">🏠 <span>Dashboard</span></a>
-            <a href="income.html">💰 <span>Income</span></a>
-            <a href="expenses.html" class="active">💸 <span>Expenses</span></a>
-            <a href="workers.html">👨‍🌾 <span>Workers</span></a>
-            <a href="inventory.html">📦 <span>Inventory</span></a>
-            <a href="crops.html">🌱 <span>Crops</span></a>
-            <a href="reports.html">📊 <span>Reports</span></a>
-            <a href="settings.html">⚙️ <span>Settings</span></a>
+
+            <a href="dashboard.html">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="finance.html">
+                <i class="fas fa-wallet"></i>
+                <span>Financial Management</span>
+            </a>
+
+            <a href="income.html">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Income</span>
+            </a>
+
+            <a href="expenses.html" class="active">
+                <i class="fas fa-receipt"></i>
+                <span>Expenses</span>
+            </a>
+
+            <a href="workers.html">
+                <i class="fas fa-users"></i>
+                <span>Workers</span>
+            </a>
+
+            <a href="inventory.html">
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Inventory</span>
+            </a>
+
+            <a href="crops.html">
+                <i class="fas fa-seedling"></i>
+                <span>Crop Management</span>
+            </a>
+
+            <a href="livestock.html">
+                <i class="fas fa-cow"></i>
+                <span>Livestock</span>
+            </a>
+
+            <a href="assets.html">
+                <i class="fas fa-tractor"></i>
+                <span>Farm Assets</span>
+            </a>
+
+            <a href="loans.html">
+                <i class="fas fa-hand-holding-dollar"></i>
+                <span>Loans</span>
+            </a>
+
+            <a href="reports.html">
+                <i class="fas fa-chart-pie"></i>
+                <span>Reports</span>
+            </a>
+
+            <a href="staff.html">
+                <i class="fas fa-user-gear"></i>
+                <span>Staff & Users</span>
+            </a>
+
+            <a href="settings.html">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+
         </nav>
 
         <div class="sidebar-footer">
-            <button class="btn-danger" onclick="logout()">
-                🚪 Logout
+
+            <button type="button"
+                    class="btn-danger"
+                    id="logoutButton">
+
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+
             </button>
+
         </div>
 
     </aside>
 
-    <!-- Main Content -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
     <main class="main">
 
-        <!-- Top Bar -->
-        <div class="top-bar">
+        <!-- TOP BAR -->
+        <header class="top-bar">
 
-            <h2>Expense Records</h2>
+            <div class="top-bar-left">
 
-            <div class="user-profile">
-                <img id="userPhoto"
-                     src="images/default-profile.png"
-                     alt="Profile Photo">
+                <button type="button"
+                        class="menu-toggle"
+                        id="menuToggle"
+                        aria-label="Open navigation">
+
+                    <i class="fas fa-bars"></i>
+
+                </button>
+
+                <div>
+                    <h2>Expenses Management</h2>
+                    <p>Record and monitor your farm expenditure.</p>
+                </div>
+
             </div>
 
-        </div>
+            <div class="user-profile">
 
-        <!-- Total Expenses -->
-        <div class="summary-card">
+                <div id="userAvatar">R</div>
 
-            <h3>Total Expenses</h3>
+                <div>
+                    <strong id="userName">Loading...</strong>
+                    <small id="userRole">Farm Member</small>
+                </div>
 
-            <h2 id="totalExpense">UGX 0</h2>
+            </div>
 
-        </div>
+        </header>
 
-        <!-- Expense Form -->
-        <div class="form-container">
+        <!-- SUMMARY -->
+        <section class="cards">
+
+            <div class="summary-card">
+
+                <h3>Total Expenses</h3>
+
+                <h2 id="expenseTotal">UGX 0</h2>
+
+                <p>All recorded expenses</p>
+
+            </div>
+
+            <div class="summary-card">
+
+                <h3>This Month</h3>
+
+                <h2 id="monthlyExpenses">UGX 0</h2>
+
+                <p>Expenses recorded this month</p>
+
+            </div>
+
+            <div class="summary-card">
+
+                <h3>Expense Records</h3>
+
+                <h2 id="expenseCount">0</h2>
+
+                <p>Total recorded transactions</p>
+
+            </div>
+
+        </section>
+
+        <!-- EXPENSE FORM -->
+        <section class="form-section">
+
+            <h2>
+                <i class="fas fa-plus-circle"></i>
+                Record New Expense
+            </h2>
 
             <form id="expenseForm">
 
-                <input type="text" id="item" placeholder="Expense Item" required>
+                <div class="form-group">
 
-                <select id="category" required>
+                    <label for="expenseSource">Expense Item / Category</label>
 
-                    <option value="">Select Category</option>
-                    <option>Seeds</option>
-                    <option>Fertilizer</option>
-                    <option>Pesticides</option>
-                    <option>Animal Feed</option>
-                    <option>Fuel</option>
-                    <option>Workers</option>
-                    <option>Equipment</option>
-                    <option>Transport</option>
-                    <option>Utilities</option>
-                    <option>Medical</option>
-                    <option>Other</option>
+                    <input type="text"
+                           id="expenseSource"
+                           placeholder="e.g. Animal Feed, Fuel, Seeds"
+                           required>
 
-                </select>
+                </div>
 
-                <input type="number" id="amount" placeholder="Amount (UGX)" required>
+                <div class="form-group">
 
-                <input type="date" id="date" required>
+                    <label for="expenseAmount">Amount (UGX)</label>
 
-                <button type="submit">➕ Save Expense</button>
+                    <input type="number"
+                           id="expenseAmount"
+                           placeholder="Enter amount"
+                           min="1"
+                           step="0.01"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="expenseDate">Expense Date</label>
+
+                    <input type="date"
+                           id="expenseDate"
+                           required>
+
+                </div>
+
+                <button type="submit" id="saveExpense">
+
+                    <i class="fas fa-save"></i>
+                    Save Expense
+
+                </button>
+
+                <button type="button"
+                        id="resetExpense"
+                        class="btn-secondary">
+
+                    <i class="fas fa-rotate-left"></i>
+                    Reset
+
+                </button>
 
             </form>
 
-        </div>
+        </section>
 
-        <!-- Search + Tools -->
-        <div class="table-tools">
+        <!-- EXPENSE RECORDS -->
+        <section class="table-section">
 
-            <input type="text" id="searchExpense" placeholder="🔍 Search Expenses">
+            <div class="table-toolbar">
 
-            <button onclick="exportExpensesCSV()">📄 Export CSV</button>
+                <h2>
+                    <i class="fas fa-list"></i>
+                    Expense Records
+                </h2>
 
-            <button onclick="window.print()">🖨 Print</button>
+                <div class="table-actions">
 
-        </div>
+                    <input type="search"
+                           id="searchExpenses"
+                           placeholder="Search expenses...">
 
-        <!-- Table -->
-        <div class="table-container">
+                    <button type="button" id="exportExpenses">
 
-            <table>
+                        <i class="fas fa-file-export"></i>
+                        Export CSV
 
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Item</th>
-                        <th>Category</th>
-                        <th>Amount</th>
-                        <th>Date</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
+                    </button>
 
-                <tbody id="expenseTableBody"></tbody>
+                    <button type="button"
+                            onclick="window.print()">
 
-            </table>
+                        <i class="fas fa-print"></i>
+                        Print
 
-        </div>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Payment Method</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="expenseTable">
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                Loading expenses...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            © 2026 RAYP Farm Management System. All rights reserved.
+        </footer>
 
     </main>
 
 </div>
 
-<script src="profile.js"></script>
-<script src="expense.js"></script>
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="./supabase-client.js"></script>
+<script src="./auth-guard.js"></script>
+<script src="./dashboard.js"></script>
+<script src="./logout.js"></script>
+<script src="./expenses.js"></script>
 
 </body>
 </html>
