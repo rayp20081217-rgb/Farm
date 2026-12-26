@@ -35,7 +35,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         !elements.source ||
         !elements.amount ||
         !elements.date ||
-        !elements.table
+        !elements.table ||
+        !elements.total ||
+        !elements.monthly ||
+        !elements.count
     ) {
         console.error("Required Income HTML elements are missing.");
         alert("Income page setup error. Check your HTML element IDs.");
@@ -85,7 +88,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function showMessage(message, type = "success") {
-        let notification = document.getElementById("incomeNotification");
+        let notification =
+            document.getElementById("incomeNotification");
 
         if (!notification) {
             notification = document.createElement("div");
@@ -118,7 +122,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         notification.hideTimer = setTimeout(() => {
             notification.style.display = "none";
-        }, 4500);
+        }, 5000);
     }
 
     function setSaving(loading) {
@@ -138,19 +142,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // =========================================
-    // 5. AUTHENTICATION
+    // 5. INITIALIZE APPLICATION
     // =========================================
 
     async function initialize() {
         try {
-            const { data, error } = await supabase.auth.getSession();
+            const { data, error } =
+                await supabase.auth.getSession();
 
             if (error) throw error;
 
             currentUser = data.session?.user;
 
             if (!currentUser) {
-                window.location.href = "index.html";
+                window.location.replace("./index.html");
                 return;
             }
 
@@ -158,6 +163,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             await loadAccount();
             await loadCategories();
             await loadIncome();
+
+            console.log("Income Management initialized.");
 
         } catch (error) {
             console.error("Initialization error:", error);
@@ -203,14 +210,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         currentFarm.name = farm.farm_name;
         currentFarm.currency = farm.currency || "UGX";
+
+        console.log("Active farm:", currentFarm.name);
     }
 
     // =========================================
-    // 7. LOAD FARM ACCOUNT
+    // 7. LOAD OR CREATE FARM ACCOUNT
     // =========================================
 
     async function loadAccount() {
-        const { data, error } = await supabase
+        const { data: accounts, error } = await supabase
             .from("farm_accounts")
             .select("id, account_name, account_type")
             .eq("farm_id", currentFarm.id)
@@ -219,18 +228,36 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (error) throw error;
 
-        if (!data || data.length === 0) {
-            currentAccount = null;
+        if (accounts && accounts.length > 0) {
+            currentAccount = accounts[0];
 
-            showMessage(
-                "No active farm account. Create one in Financial Management.",
-                "error"
-            );
-
+            console.log("Farm account loaded:", currentAccount);
             return;
         }
 
-        currentAccount = data[0];
+        // No active account exists. Create the first one.
+
+        const { data: newAccount, error: createError } =
+            await supabase
+                .from("farm_accounts")
+                .insert({
+                    farm_id: currentFarm.id,
+                    account_name: "Main Cash Account",
+                    account_type: "cash",
+                    opening_balance: 0,
+                    currency: "UGX",
+                    is_active: true
+                })
+                .select("id, account_name, account_type")
+                .single();
+
+        if (createError) throw createError;
+
+        currentAccount = newAccount;
+
+        console.log("Main Cash Account created:", currentAccount);
+
+        showMessage("Main Cash Account created successfully.");
     }
 
     // =========================================
@@ -256,15 +283,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // =========================================
-    // 9. FIND OR CREATE CATEGORY
+    // 9. FIND OR CREATE INCOME CATEGORY
     // =========================================
 
     async function getIncomeCategory(source) {
         const existing = [...categoryMap.entries()].find(
-            ([, name]) => name.toLowerCase() === source.toLowerCase()
+            ([, name]) =>
+                name.toLowerCase() === source.toLowerCase()
         );
 
-        if (existing) return existing[0];
+        if (existing) {
+            return existing[0];
+        }
 
         const { data, error } = await supabase
             .from("income_categories")
@@ -278,7 +308,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (error) throw error;
 
-        categoryMap.set(String(data.id), data.category_name);
+        categoryMap.set(
+            String(data.id),
+            data.category_name
+        );
 
         return data.id;
     }
@@ -297,12 +330,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (error) throw error;
 
+        // No automatic Supabase relationship joins.
+
         incomeRecords = (data || []).map(record => ({
             ...record,
-            income_categories: {
-                category_name:
-                    categoryMap.get(String(record.category_id)) || "Income"
-            }
+            category_name:
+                categoryMap.get(String(record.category_id)) || "Income"
         }));
 
         renderIncome();
@@ -315,18 +348,21 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function updateSummary() {
         const total = incomeRecords.reduce(
-            (sum, record) => sum + Number(record.amount || 0),
+            (sum, record) =>
+                sum + Number(record.amount || 0),
             0
         );
 
-        const month = getLocalDate().slice(0, 7);
+        const currentMonth = getLocalDate().slice(0, 7);
 
         const monthly = incomeRecords
             .filter(record =>
-                String(record.transaction_date).slice(0, 7) === month
+                String(record.transaction_date).slice(0, 7)
+                === currentMonth
             )
             .reduce(
-                (sum, record) => sum + Number(record.amount || 0),
+                (sum, record) =>
+                    sum + Number(record.amount || 0),
                 0
             );
 
@@ -345,9 +381,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             .toLowerCase() || "";
 
         const filtered = incomeRecords.filter(record => {
-            const source =
-                record.income_categories?.category_name || "Income";
-
+            const source = record.category_name || "Income";
             const description = record.description || "";
 
             return (
@@ -360,7 +394,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (filtered.length === 0) {
             elements.table.innerHTML = `
                 <tr>
-                    <td colspan="4" style="text-align:center;padding:25px;">
+                    <td colspan="4"
+                        style="text-align:center;padding:25px;">
                         No income records found.
                     </td>
                 </tr>
@@ -368,47 +403,40 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
-        elements.table.innerHTML = filtered.map(record => {
-            const source =
-                record.income_categories?.category_name || "Income";
+        elements.table.innerHTML = filtered.map(record => `
+            <tr>
+                <td>
+                    <strong>${escapeHTML(record.category_name)}</strong>
+                    ${
+                        record.description
+                            ? `<br><small>${escapeHTML(record.description)}</small>`
+                            : ""
+                    }
+                </td>
 
-            return `
-                <tr>
-                    <td>
-                        <strong>${escapeHTML(source)}</strong>
-                        ${
-                            record.description
-                                ? `<br><small>${escapeHTML(record.description)}</small>`
-                                : ""
-                        }
-                    </td>
+                <td>${formatMoney(record.amount)}</td>
 
-                    <td>${formatMoney(record.amount)}</td>
+                <td>${escapeHTML(record.transaction_date)}</td>
 
-                    <td>${escapeHTML(record.transaction_date)}</td>
+                <td>
+                    <button
+                        type="button"
+                        class="income-edit-btn"
+                        data-id="${escapeHTML(record.id)}"
+                        title="Edit income">
+                        <i class="fas fa-edit"></i>
+                    </button>
 
-                    <td>
-                        <button
-                            type="button"
-                            class="income-edit-btn"
-                            data-id="${escapeHTML(record.id)}"
-                            title="Edit income"
-                        >
-                            <i class="fas fa-edit"></i>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="income-delete-btn"
-                            data-id="${escapeHTML(record.id)}"
-                            title="Delete income"
-                        >
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join("");
+                    <button
+                        type="button"
+                        class="income-delete-btn"
+                        data-id="${escapeHTML(record.id)}"
+                        title="Delete income">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join("");
     }
 
     // =========================================
@@ -433,15 +461,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         event.preventDefault();
 
         if (!currentUser || !currentFarm) {
-            showMessage("Your farm session is unavailable.", "error");
+            showMessage("Farm session unavailable.", "error");
             return;
         }
 
         if (!currentAccount) {
-            showMessage(
-                "Please create an active farm account first.",
-                "error"
-            );
+            showMessage("No active farm account available.", "error");
             return;
         }
 
@@ -510,7 +535,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             await loadIncome();
 
         } catch (error) {
-            console.error("Save income error:", error);
+            console.error("Income save error:", error);
 
             showMessage(
                 error.message || "Could not save income record.",
@@ -538,9 +563,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         editingRecordId = record.id;
 
-        elements.source.value =
-            record.income_categories?.category_name || "";
-
+        elements.source.value = record.category_name || "";
         elements.amount.value = record.amount;
         elements.date.value = record.transaction_date;
 
@@ -557,7 +580,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // =========================================
 
     async function deleteIncome(id) {
-        const confirmed = confirm(
+        const confirmed = window.confirm(
             "Are you sure you want to delete this income record?"
         );
 
@@ -578,7 +601,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             await loadIncome();
 
         } catch (error) {
-            console.error("Delete income error:", error);
+            console.error("Income delete error:", error);
 
             showMessage(
                 error.message || "Could not delete income record.",
@@ -609,7 +632,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // =========================================
-    // 18. START APPLICATION
+    // 18. START
     // =========================================
 
     elements.date.value = getLocalDate();
