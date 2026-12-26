@@ -1,356 +1,466 @@
 
+// ======================================================
+// RAYP FARM MANAGEMENT SYSTEM
+// FINANCIAL MANAGEMENT MODULE
+// ======================================================
+
 document.addEventListener("DOMContentLoaded", async () => {
     "use strict";
 
-    // =========================================
-    // FARM MANAGEMENT SYSTEM
-    // FINANCIAL MANAGEMENT
-    // =========================================
-
     const supabase = window.farmSupabase;
 
+    // --------------------------------------------------
+    // 1. CONNECTION CHECK
+    // --------------------------------------------------
+
     if (!supabase) {
-        console.error("Farm Supabase client unavailable.");
-        showNotification("Database connection unavailable.", "error");
+        console.error("Farm Supabase client is unavailable.");
+        alert("Database connection unavailable. Check supabase-client.js.");
         return;
     }
 
-    const $ = id => document.getElementById(id);
+    // --------------------------------------------------
+    // 2. ELEMENT HELPER
+    // --------------------------------------------------
+
+    const $ = (id) => document.getElementById(id);
+
+    const elements = {
+        userAvatar: $("userAvatar"),
+        userName: $("userName"),
+        userRole: $("userRole"),
+
+        farmName: $("farmName"),
+        farmLocation: $("farmLocation"),
+
+        totalIncome: $("totalIncome"),
+        totalExpenses: $("totalExpenses"),
+        netBalance: $("netBalance"),
+        transactionCount: $("transactionCount"),
+
+        openTransactionForm: $("openTransactionForm"),
+        openAccountForm: $("openAccountForm"),
+        openCategoryForm: $("openCategoryForm"),
+
+        transactionFormSection: $("transactionFormSection"),
+        transactionForm: $("transactionForm"),
+        transactionFormTitle: $("transactionFormTitle"),
+        transactionRecordId: $("transactionRecordId"),
+        transactionType: $("transactionType"),
+        transactionAmount: $("transactionAmount"),
+        transactionCategory: $("transactionCategory"),
+        transactionAccount: $("transactionAccount"),
+        transactionDate: $("transactionDate"),
+        paymentMethod: $("paymentMethod"),
+        referenceNumber: $("referenceNumber"),
+        transactionDescription: $("transactionDescription"),
+        saveTransaction: $("saveTransaction"),
+        resetTransactionForm: $("resetTransactionForm"),
+        closeTransactionForm: $("closeTransactionForm"),
+
+        accountFormSection: $("accountFormSection"),
+        accountForm: $("accountForm"),
+        accountName: $("accountName"),
+        accountType: $("accountType"),
+        openingBalance: $("openingBalance"),
+        cancelAccountForm: $("cancelAccountForm"),
+
+        categoryFormSection: $("categoryFormSection"),
+        categoryForm: $("categoryForm"),
+        categoryType: $("categoryType"),
+        categoryName: $("categoryName"),
+        categoryDescription: $("categoryDescription"),
+        closeCategoryForm: $("closeCategoryForm"),
+        cancelCategoryForm: $("cancelCategoryForm"),
+
+        transactionSearch: $("transactionSearch"),
+        transactionFilter: $("transactionFilter"),
+        dateFilter: $("dateFilter"),
+        transactionTableBody: $("transactionTableBody"),
+        transactionResults: $("transactionResults"),
+        accountTableBody: $("accountTableBody"),
+        exportTransactions: $("exportTransactions"),
+
+        financeNotification: $("financeNotification")
+    };
+
+    // --------------------------------------------------
+    // 3. APPLICATION STATE
+    // --------------------------------------------------
 
     let currentUser = null;
     let currentFarm = null;
-    let farmId = null;
-    let currency = "UGX";
+    let currentMembership = null;
 
     let transactions = [];
     let accounts = [];
     let incomeCategories = [];
     let expenseCategories = [];
 
-    // =========================================
-    // ELEMENTS
-    // =========================================
+    let notificationTimer = null;
 
-    const transactionForm = $("transactionForm");
-    const transactionFormSection = $("transactionFormSection");
-    const accountForm = $("accountForm");
-    const accountFormSection = $("accountFormSection");
-    const categoryForm = $("categoryForm");
-    const categoryFormSection = $("categoryFormSection");
-
-    const transactionTableBody = $("transactionTableBody");
-    const accountTableBody = $("accountTableBody");
-
-    const transactionType = $("transactionType");
-    const transactionCategory = $("transactionCategory");
-    const transactionAccount = $("transactionAccount");
-
-    // =========================================
-    // HELPERS
-    // =========================================
+    // --------------------------------------------------
+    // 4. GENERAL HELPERS
+    // --------------------------------------------------
 
     function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
+        return String(value ?? "").replace(/[&<>"']/g, (character) => ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
             "'": "&#039;"
-        })[char]);
+        })[character]);
     }
 
-    function formatMoney(amount) {
+    function formatMoney(value) {
         return new Intl.NumberFormat("en-UG", {
             style: "currency",
-            currency,
-            maximumFractionDigits: 2
-        }).format(Number(amount) || 0);
+            currency: currentFarm?.currency || "UGX",
+            maximumFractionDigits: 0
+        }).format(Number(value) || 0);
     }
 
-    function formatDate(date) {
-        if (!date) return "—";
+    function formatDate(value) {
+        if (!value) return "—";
 
-        const parsed = new Date(date + "T00:00:00");
+        const date = new Date(`${value}T00:00:00`);
 
-        return Number.isNaN(parsed.getTime())
-            ? "—"
-            : parsed.toLocaleDateString("en-UG", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric"
-            });
+        if (Number.isNaN(date.getTime())) return "—";
+
+        return date.toLocaleDateString("en-UG", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    function today() {
+        const date = new Date();
+        const localDate = new Date(
+            date.getTime() - date.getTimezoneOffset() * 60000
+        );
+
+        return localDate.toISOString().split("T")[0];
     }
 
     function showNotification(message, type = "success") {
-        const notification = $("financeNotification");
+        const notification = elements.financeNotification;
 
         if (!notification) {
-            console.log(message);
+            alert(message);
             return;
         }
 
+        clearTimeout(notificationTimer);
+
         notification.textContent = message;
-        notification.style.background =
-            type === "error" ? "#a93232" : "#173d2b";
+        notification.className = `notification ${type}`;
+        notification.hidden = false;
 
-        notification.classList.add("show");
-
-        clearTimeout(showNotification.timer);
-
-        showNotification.timer = setTimeout(() => {
-            notification.classList.remove("show");
-        }, 3500);
-    }
-
-    function setLoading(button, loading, text = "Saving...") {
-        if (!button) return;
-
-        if (loading) {
-            button.dataset.originalText = button.textContent;
-            button.disabled = true;
-            button.textContent = text;
-        } else {
-            button.disabled = false;
-            button.textContent =
-                button.dataset.originalText || button.textContent;
-        }
-    }
-
-    function getToday() {
-        const now = new Date();
-        const local = new Date(
-            now.getTime() - now.getTimezoneOffset() * 60000
-        );
-
-        return local.toISOString().split("T")[0];
+        notificationTimer = setTimeout(() => {
+            notification.hidden = true;
+        }, 4000);
     }
 
     function showSection(section) {
-        [
-            transactionFormSection,
-            accountFormSection,
-            categoryFormSection
-        ].forEach(item => {
-            if (item) item.hidden = item !== section;
-        });
-
-        section?.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
+        if (section) {
+            section.hidden = false;
+            section.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
     }
 
-    function getErrorMessage(error) {
-        return error?.message || "Something went wrong. Please try again.";
+    function hideSection(section) {
+        if (section) section.hidden = true;
     }
 
-    // =========================================
-    // AUTHENTICATION AND FARM
-    // =========================================
+    function setButtonLoading(button, loading, normalText = "Save") {
+        if (!button) return;
 
-    async function initializeFinance() {
+        button.disabled = loading;
+        button.textContent = loading ? "Saving..." : normalText;
+    }
+
+    function handleError(message, error) {
+        console.error(message, error);
+
+        showNotification(
+            `${message}${error?.message ? " " + error.message : ""}`,
+            "error"
+        );
+    }
+
+    function setSelectOptions(select, items, placeholder) {
+        if (!select) return;
+
+        select.innerHTML =
+            `<option value="">${escapeHTML(placeholder)}</option>` +
+            items.map(item => `
+                <option value="${escapeHTML(item.id)}">
+                    ${escapeHTML(item.category_name || item.account_name)}
+                </option>
+            `).join("");
+    }
+
+    // --------------------------------------------------
+    // 5. AUTHENTICATION AND FARM ACCESS
+    // --------------------------------------------------
+
+    async function initialize() {
         const { data: sessionData, error: sessionError } =
             await supabase.auth.getSession();
 
-        if (sessionError || !sessionData.session) {
+        if (sessionError) throw sessionError;
+
+        currentUser = sessionData.session?.user;
+
+        if (!currentUser) {
             window.location.replace("index.html");
             return false;
         }
 
-        currentUser = sessionData.session.user;
-
         const { data: membership, error: membershipError } =
             await supabase
                 .from("farm_members")
-                .select("farm_id, role")
+                .select("farm_id, role, status")
                 .eq("user_id", currentUser.id)
                 .eq("status", "active")
-                .order("created_at", { ascending: true })
                 .limit(1)
                 .maybeSingle();
 
-        if (membershipError) {
-            throw membershipError;
-        }
+        if (membershipError) throw membershipError;
 
         if (!membership) {
             window.location.replace("farm-setup.html");
             return false;
         }
 
-        farmId = membership.farm_id;
+        currentMembership = membership;
 
         const { data: farm, error: farmError } =
             await supabase
                 .from("farms")
-                .select("id, farm_name, location, district, currency")
-                .eq("id", farmId)
+                .select("*")
+                .eq("id", membership.farm_id)
                 .single();
 
-        if (farmError) {
-            throw farmError;
-        }
+        if (farmError) throw farmError;
 
         currentFarm = farm;
-        currency = farm.currency || "UGX";
 
-        $("farmName").textContent = farm.farm_name || "My Farm";
-
-        $("farmLocation").textContent = [
-            farm.location,
-            farm.district,
-            "Financial Management"
-        ].filter(Boolean).join(" • ");
-
-        $("transactionDate").value = getToday();
+        await loadProfile();
+        displayFarmDetails();
 
         return true;
     }
 
-    // =========================================
-    // LOAD ACCOUNTS
-    // =========================================
+    // --------------------------------------------------
+    // 6. USER PROFILE
+    // --------------------------------------------------
+
+    async function loadProfile() {
+        const { data, error } = await supabase
+            .from("profiles")
+            .select("full_name, email")
+            .eq("id", currentUser.id)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        const name = data?.full_name || currentUser.email || "Farm User";
+        const role = currentMembership?.role || "worker";
+
+        if (elements.userName) {
+            elements.userName.textContent = name;
+        }
+
+        if (elements.userRole) {
+            elements.userRole.textContent =
+                role.charAt(0).toUpperCase() + role.slice(1);
+        }
+
+        if (elements.userAvatar) {
+            elements.userAvatar.textContent = name
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map(part => part[0])
+                .join("")
+                .toUpperCase();
+        }
+    }
+
+    function displayFarmDetails() {
+        if (elements.farmName) {
+            elements.farmName.textContent = currentFarm.farm_name || "My Farm";
+        }
+
+        if (elements.farmLocation) {
+            elements.farmLocation.textContent = [
+                currentFarm.location,
+                currentFarm.district
+            ].filter(Boolean).join(", ") || "Farm location not set";
+        }
+    }
+
+    // --------------------------------------------------
+    // 7. LOAD ACCOUNTS
+    // --------------------------------------------------
 
     async function loadAccounts() {
         const { data, error } = await supabase
             .from("farm_accounts")
             .select("*")
-            .eq("farm_id", farmId)
+            .eq("farm_id", currentFarm.id)
+            .eq("is_active", true)
             .order("account_name");
 
         if (error) throw error;
 
         accounts = data || [];
 
-        renderAccountOptions();
         renderAccounts();
-    }
-
-    function renderAccountOptions() {
-        transactionAccount.innerHTML =
-            '<option value="">Select account (optional)</option>';
-
-        accounts
-            .filter(account => account.is_active !== false)
-            .forEach(account => {
-                const option = document.createElement("option");
-
-                option.value = account.id;
-                option.textContent = account.account_name;
-
-                transactionAccount.appendChild(option);
-            });
+        setSelectOptions(
+            elements.transactionAccount,
+            accounts,
+            "Select account"
+        );
     }
 
     function renderAccounts() {
+        if (!elements.accountTableBody) return;
+
         if (!accounts.length) {
-            accountTableBody.innerHTML = `
+            elements.accountTableBody.innerHTML = `
                 <tr>
-                    <td colspan="4" class="empty-state">
-                        No farm accounts have been added yet.
+                    <td colspan="5" class="empty-state">
+                        No accounts have been created yet.
                     </td>
                 </tr>
             `;
             return;
         }
 
-        accountTableBody.innerHTML = accounts.map(account => `
+        elements.accountTableBody.innerHTML = accounts.map(account => `
             <tr>
-                <td><strong>${escapeHTML(account.account_name)}</strong></td>
-                <td>${escapeHTML(account.account_type.replace("_", " "))}</td>
+                <td>${escapeHTML(account.account_name)}</td>
+                <td>${escapeHTML(
+                    account.account_type.replace("_", " ")
+                )}</td>
                 <td>${formatMoney(account.opening_balance)}</td>
+                <td>${escapeHTML(account.currency || "UGX")}</td>
                 <td>
-                    <span class="transaction-badge ${
-                        account.is_active === false ? "expense" : "income"
-                    }">
-                        ${account.is_active === false ? "Inactive" : "Active"}
-                    </span>
+                    <button
+                        type="button"
+                        class="btn-danger"
+                        data-delete-account="${escapeHTML(account.id)}">
+                        Deactivate
+                    </button>
                 </td>
             </tr>
         `).join("");
     }
 
-    // =========================================
-    // ADD ACCOUNT
-    // =========================================
-
-    $("openAccountForm").addEventListener("click", () => {
-        accountForm.reset();
-        $("openingBalance").value = "0";
-        showSection(accountFormSection);
-    });
-
-    $("closeAccountForm").addEventListener("click", () => {
-        accountFormSection.hidden = true;
-    });
-
-    $("cancelAccountForm").addEventListener("click", () => {
-        accountFormSection.hidden = true;
-    });
-
-    accountForm.addEventListener("submit", async event => {
+    async function createAccount(event) {
         event.preventDefault();
 
-        const button = accountForm.querySelector('[type="submit"]');
+        const name = elements.accountName?.value.trim();
+        const type = elements.accountType?.value;
+        const balance = Number(elements.openingBalance?.value || 0);
 
-        const accountName = $("accountName").value.trim();
-        const accountType = $("accountType").value;
-        const openingBalance = Number($("openingBalance").value);
-
-        if (!accountName || !Number.isFinite(openingBalance) ||
-            openingBalance < 0) {
-            showNotification("Enter valid account details.", "error");
+        if (!name || !type) {
+            showNotification("Enter an account name and type.", "error");
             return;
         }
 
-        setLoading(button, true);
+        if (!Number.isFinite(balance) || balance < 0) {
+            showNotification("Enter a valid opening balance.", "error");
+            return;
+        }
+
+        const button = elements.accountForm?.querySelector(
+            'button[type="submit"]'
+        );
+
+        setButtonLoading(button, true);
 
         try {
             const { error } = await supabase
                 .from("farm_accounts")
                 .insert({
-                    farm_id: farmId,
-                    account_name: accountName,
-                    account_type: accountType,
-                    opening_balance: openingBalance,
-                    currency,
+                    farm_id: currentFarm.id,
+                    account_name: name,
+                    account_type: type,
+                    opening_balance: balance,
+                    currency: currentFarm.currency || "UGX",
                     is_active: true
                 });
 
             if (error) throw error;
 
-            accountForm.reset();
-            $("openingBalance").value = "0";
-            accountFormSection.hidden = true;
+            elements.accountForm.reset();
+            hideSection(elements.accountFormSection);
 
             await loadAccounts();
 
-            showNotification("Farm account added successfully.");
-
+            showNotification("Farm account created successfully.");
         } catch (error) {
-            console.error("Account error:", error);
-            showNotification(getErrorMessage(error), "error");
+            handleError("Could not create account.", error);
         } finally {
-            setLoading(button, false);
+            setButtonLoading(button, false, "Save Account");
         }
-    });
+    }
 
-    // =========================================
-    // LOAD CATEGORIES
-    // =========================================
+    async function deactivateAccount(id) {
+        const hasTransactions = transactions.some(
+            transaction => transaction.account_id === id
+        );
+
+        if (hasTransactions) {
+            showNotification(
+                "This account has transaction records and cannot be deactivated here.",
+                "error"
+            );
+            return;
+        }
+
+        if (!confirm("Deactivate this account?")) return;
+
+        try {
+            const { error } = await supabase
+                .from("farm_accounts")
+                .update({ is_active: false })
+                .eq("id", id)
+                .eq("farm_id", currentFarm.id);
+
+            if (error) throw error;
+
+            await loadAccounts();
+            showNotification("Account deactivated.");
+        } catch (error) {
+            handleError("Could not deactivate account.", error);
+        }
+    }
+
+    // --------------------------------------------------
+    // 8. LOAD CATEGORIES
+    // --------------------------------------------------
 
     async function loadCategories() {
         const [incomeResult, expenseResult] = await Promise.all([
             supabase
                 .from("income_categories")
                 .select("*")
-                .eq("farm_id", farmId)
+                .eq("farm_id", currentFarm.id)
                 .order("category_name"),
 
             supabase
                 .from("expense_categories")
                 .select("*")
-                .eq("farm_id", farmId)
+                .eq("farm_id", currentFarm.id)
                 .order("category_name")
         ]);
 
@@ -360,113 +470,100 @@ document.addEventListener("DOMContentLoaded", async () => {
         incomeCategories = incomeResult.data || [];
         expenseCategories = expenseResult.data || [];
 
-        renderCategoryOptions();
+        updateCategoryOptions();
     }
 
-    function renderCategoryOptions() {
-        const type = transactionType.value;
+    function updateCategoryOptions() {
+        if (!elements.transactionCategory) return;
+
+        const type = elements.transactionType?.value || "income";
 
         const categories = type === "income"
             ? incomeCategories
             : expenseCategories;
 
-        transactionCategory.innerHTML =
-            '<option value="">Select category</option>';
-
-        categories.forEach(category => {
-            const option = document.createElement("option");
-
-            option.value = category.id;
-            option.textContent = category.category_name;
-
-            transactionCategory.appendChild(option);
-        });
+        setSelectOptions(
+            elements.transactionCategory,
+            categories,
+            "Select category"
+        );
     }
 
-    transactionType.addEventListener("change", () => {
-        renderCategoryOptions();
-    });
-
-    // =========================================
-    // ADD CATEGORY
-    // =========================================
-
-    $("openCategoryForm").addEventListener("click", () => {
-        categoryForm.reset();
-        showSection(categoryFormSection);
-    });
-
-    $("closeCategoryForm").addEventListener("click", () => {
-        categoryFormSection.hidden = true;
-    });
-
-    $("cancelCategoryForm").addEventListener("click", () => {
-        categoryFormSection.hidden = true;
-    });
-
-    categoryForm.addEventListener("submit", async event => {
+    async function createCategory(event) {
         event.preventDefault();
 
-        const button = categoryForm.querySelector('[type="submit"]');
+        const type = elements.categoryType?.value;
+        const name = elements.categoryName?.value.trim();
+        const description = elements.categoryDescription?.value.trim();
 
-        const type = $("categoryType").value;
-        const name = $("categoryName").value.trim();
-        const description = $("categoryDescription").value.trim();
-
-        if (!name) {
-            showNotification("Enter a category name.", "error");
+        if (!name || !["income", "expense"].includes(type)) {
+            showNotification("Enter a valid category name and type.", "error");
             return;
         }
 
-        setLoading(button, true);
+        const table = type === "income"
+            ? "income_categories"
+            : "expense_categories";
+
+        const button = elements.categoryForm?.querySelector(
+            'button[type="submit"]'
+        );
+
+        setButtonLoading(button, true);
 
         try {
-            const table = type === "income"
-                ? "income_categories"
-                : "expense_categories";
-
             const { error } = await supabase
                 .from(table)
                 .insert({
-                    farm_id: farmId,
+                    farm_id: currentFarm.id,
                     category_name: name,
                     description: description || null
                 });
 
             if (error) throw error;
 
-            categoryForm.reset();
-            categoryFormSection.hidden = true;
+            elements.categoryForm.reset();
+            hideSection(elements.categoryFormSection);
 
             await loadCategories();
 
-            showNotification("Financial category added successfully.");
-
+            showNotification("Category created successfully.");
         } catch (error) {
-            console.error("Category error:", error);
-            showNotification(getErrorMessage(error), "error");
+            if (error.code === "23505") {
+                showNotification(
+                    "This category already exists.",
+                    "error"
+                );
+            } else {
+                handleError("Could not create category.", error);
+            }
         } finally {
-            setLoading(button, false);
+            setButtonLoading(button, false, "Save Category");
         }
-    });
+    }
 
-    // =========================================
-    // LOAD TRANSACTIONS
-    // =========================================
+    // --------------------------------------------------
+    // 9. LOAD TRANSACTIONS
+    // --------------------------------------------------
 
     async function loadTransactions() {
-        transactionTableBody.innerHTML = `
-            <tr>
-                <td colspan="7" class="empty-state">
-                    Loading transactions...
-                </td>
-            </tr>
-        `;
-
         const { data, error } = await supabase
             .from("transactions")
-            .select("*")
-            .eq("farm_id", farmId)
+            .select(`
+                id,
+                farm_id,
+                account_id,
+                transaction_type,
+                category_id,
+                amount,
+                transaction_date,
+                reference_number,
+                description,
+                payment_method,
+                recorded_by,
+                created_at
+            `)
+            .eq("farm_id", currentFarm.id)
             .order("transaction_date", { ascending: false })
             .order("created_at", { ascending: false });
 
@@ -478,183 +575,79 @@ document.addEventListener("DOMContentLoaded", async () => {
         updateSummary();
     }
 
-    // =========================================
-    // SUMMARY CARDS
-    // =========================================
+    // --------------------------------------------------
+    // 10. FINANCIAL SUMMARY
+    // --------------------------------------------------
 
     function updateSummary() {
-        const totalIncome = transactions
+        const income = transactions
             .filter(item => item.transaction_type === "income")
-            .reduce((sum, item) => sum + Number(item.amount), 0);
+            .reduce((total, item) => total + Number(item.amount), 0);
 
-        const totalExpenses = transactions
+        const expenses = transactions
             .filter(item => item.transaction_type === "expense")
-            .reduce((sum, item) => sum + Number(item.amount), 0);
+            .reduce((total, item) => total + Number(item.amount), 0);
 
-        $("totalIncome").textContent = formatMoney(totalIncome);
-        $("totalExpenses").textContent = formatMoney(totalExpenses);
+        const balance = income - expenses;
 
-        $("netBalance").textContent =
-            formatMoney(totalIncome - totalExpenses);
+        if (elements.totalIncome) {
+            elements.totalIncome.textContent = formatMoney(income);
+        }
 
-        $("netBalance").classList.toggle(
-            "expense-text",
-            totalIncome - totalExpenses < 0
-        );
+        if (elements.totalExpenses) {
+            elements.totalExpenses.textContent = formatMoney(expenses);
+        }
 
-        $("transactionCount").textContent =
-            transactions.length.toLocaleString("en-UG");
+        if (elements.netBalance) {
+            elements.netBalance.textContent = formatMoney(balance);
+        }
+
+        if (elements.transactionCount) {
+            elements.transactionCount.textContent =
+                transactions.length.toLocaleString("en-UG");
+        }
     }
 
-    // =========================================
-    // CATEGORY AND ACCOUNT NAMES
-    // =========================================
+    // --------------------------------------------------
+    // 11. TRANSACTION FILTERING
+    // --------------------------------------------------
 
-    function getCategoryName(id, type) {
-        const list = type === "income"
-            ? incomeCategories
-            : expenseCategories;
-
-        return list.find(item => item.id === id)?.category_name || "Uncategorised";
-    }
-
-    // =========================================
-    // RENDER TRANSACTIONS
-    // =========================================
-
-    function renderTransactions() {
-        const search = $("transactionSearch").value
+    function getFilteredTransactions() {
+        const search = elements.transactionSearch?.value
             .trim()
-            .toLowerCase();
+            .toLowerCase() || "";
 
-        const filter = $("transactionFilter").value;
-        const selectedDate = $("dateFilter").value;
+        const type = elements.transactionFilter?.value || "all";
+        const dateValue = elements.dateFilter?.value || "";
 
-        let filtered = transactions.filter(item => {
-            const category = getCategoryName(
-                item.category_id,
-                item.transaction_type
-            );
+        return transactions.filter(item => {
+            const category = getCategoryName(item).toLowerCase();
+            const account = getAccountName(item).toLowerCase();
 
-            const searchable = [
+            const searchableText = [
                 item.description,
                 item.reference_number,
                 category,
+                account,
                 item.payment_method
             ].join(" ").toLowerCase();
 
-            const matchesSearch = searchable.includes(search);
+            const matchesSearch = searchableText.includes(search);
 
             const matchesType =
-                filter === "all" || item.transaction_type === filter;
+                type === "all" || item.transaction_type === type;
 
-            const matchesDate =
-                !selectedDate || item.transaction_date === selectedDate;
+            let matchesDate = true;
 
-            return matchesSearch && matchesType && matchesDate;
-        });
-
-        if (!filtered.length) {
-            transactionTableBody.innerHTML = `
-                <tr>
-                    <td colspan="7" class="empty-state">
-                        No transactions found.
-                    </td>
-                </tr>
-            `;
-        } else {
-            transactionTableBody.innerHTML = filtered.map(item => {
-                const income = item.transaction_type === "income";
-
-                return `
-                    <tr>
-                        <td>${formatDate(item.transaction_date)}</td>
-
-                        <td>
-                            <strong>${escapeHTML(item.description)}</strong>
-                            ${
-                                item.reference_number
-                                    ? `<br><small>${escapeHTML(item.reference_number)}</small>`
-                                    : ""
-                            }
-                        </td>
-
-                        <td>
-                            ${escapeHTML(
-                                getCategoryName(
-                                    item.category_id,
-                                    item.transaction_type
-                                )
-                            )}
-                        </td>
-
-                        <td>
-                            <span class="transaction-badge ${
-                                income ? "income" : "expense"
-                            }">
-                                ${income ? "Income" : "Expense"}
-                            </span>
-                        </td>
-
-                        <td class="${income ? "income-text" : "expense-text"}">
-                            ${income ? "+" : "−"}${formatMoney(item.amount)}
-                        </td>
-
-                        <td>${escapeHTML(
-                            String(item.payment_method || "other").replace("_", " ")
-                        )}</td>
-
-                        <td>
-                            <button type="button"
-                                    class="table-action"
-                                    data-edit="${escapeHTML(item.id)}">
-                                Edit
-                            </button>
-
-                            <button type="button"
-                                    class="table-action"
-                                    data-delete="${escapeHTML(item.id)}">
-                                Delete
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        $("transactionResults").textContent =
-            `Showing ${filtered.length} of ${transactions.length} transactions`;
-    }
-
-    // =========================================
-    // OPEN TRANSACTION FORM
-    // =========================================
-
-    $("openTransactionForm").addEventListener("click", () => {
-        resetTransactionForm();
-        showSection(transactionFormSection);
-    });
-
-    $("closeTransactionForm").addEventListener("click", () => {
-        transactionFormSection.hidden = true;
-    });
-
-    $("resetTransactionForm").addEventListener("click", () => {
-        resetTransactionForm();
-    });
-
-    function resetTransactionForm() {
-        transactionForm.reset();
-
-        $("transactionRecordId").value = "";
-        $("transactionFormTitle").textContent = "Record Transaction";
-        $("saveTransaction").textContent = "Save Transaction";
-        $("transactionDate").value = getToday();
-
-        transactionType.value = "income";
-        renderCategoryOptions();
-    }
-
-    // =========================================
-    // SAVE OR UPDATE TRANSACTION
-    // ===============================
+            if (dateValue) {
+                if (dateValue === "today") {
+                    matchesDate = item.transaction_date === today();
+                } else if (dateValue === "month") {
+                    matchesDate =
+                        item.transaction_date?.slice(0, 7) === today().slice(0, 7);
+                } else if (dateValue === "year") {
+                    matchesDate =
+                        item.transaction_date?.slice(0, 4) === today().slice(0, 4);
+                } else {
+                    // Also supports a date input.
+ 
