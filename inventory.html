@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,17 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#146c43">
     <meta name="description" content="Manage farm supplies and inventory records.">
-
     <title>Inventory Management | RAYP Farm</title>
 
     <link rel="icon" href="logo.png">
     <link rel="stylesheet" href="style.css">
-
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <style>
-        /* Ensure the form is hidden only when its hidden attribute is set */
         #inventoryFormSection[hidden] {
             display: none !important;
         }
@@ -24,101 +19,137 @@
         #inventoryFormSection:not([hidden]) {
             display: block !important;
         }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .close-button {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 8px;
+        }
     </style>
 </head>
 
-<body class="inventory-page">
+<body class="dashboard-page">
 
 <div class="app-layout">
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
-        <div class="sidebar-brand">
-            <img src="logo.png" alt="RAYP Farm Logo">
-
-            <div>
-                <h2>RAYP Farm</h2>
-                <span>Management System</span>
-            </div>
-        </div>
+        <a href="dashboard.html" class="sidebar-brand">
+            <span class="brand-icon">F</span>
+            <span>
+                <strong>Farm Management</strong>
+                <small>MANAGEMENT SYSTEM</small>
+            </span>
+        </a>
 
         <div class="sidebar-label">MAIN MENU</div>
 
-        <nav class="nav-menu">
+        <nav class="sidebar-nav">
 
-            <a href="dashboard.html">
-                <i class="fas fa-house"></i>
+            <a href="dashboard.html" class="nav-link">
+                <i class="fas fa-th-large"></i>
                 <span>Dashboard</span>
             </a>
 
-            <a href="finance.html">
+            <a href="finance.html" class="nav-link">
                 <i class="fas fa-wallet"></i>
-                <span>Financial Management</span>
+                <span>Finance</span>
             </a>
 
-            <a href="income.html">
-                <i class="fas fa-money-bill-trend-up"></i>
+            <a href="income.html" class="nav-link">
+                <i class="fas fa-arrow-trend-up"></i>
                 <span>Income</span>
             </a>
 
-            <a href="expenses.html">
-                <i class="fas fa-money-bill-transfer"></i>
+            <a href="expenses.html" class="nav-link">
+                <i class="fas fa-arrow-trend-down"></i>
                 <span>Expenses</span>
             </a>
 
-            <a href="workers.html">
-                <i class="fas fa-users"></i>
-                <span>Workers</span>
-            </a>
-
-            <a href="inventory.html" class="active">
-                <i class="fas fa-boxes-stacked"></i>
-                <span>Inventory</span>
-            </a>
-
-            <a href="crops.html">
+            <a href="crops.html" class="nav-link">
                 <i class="fas fa-seedling"></i>
                 <span>Crop Management</span>
             </a>
 
-            <a href="livestock.html">
+            <a href="livestock.html" class="nav-link">
                 <i class="fas fa-cow"></i>
                 <span>Livestock</span>
             </a>
 
-            <a href="assets.html">
+            <a href="inventory.html" class="nav-link active">
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Inventory</span>
+            </a>
+
+            <a href="workers.html" class="nav-link">
+                <i class="fas fa-users"></i>
+                <span>Workers</span>
+            </a>
+
+            <a href="assets.html" class="nav-link">
                 <i class="fas fa-tractor"></i>
                 <span>Farm Assets</span>
             </a>
 
-            <a href="loans.html">
+            <a href="loans.html" class="nav-link">
                 <i class="fas fa-hand-holding-dollar"></i>
                 <span>Loans</span>
             </a>
 
-            <a href="reports.html">
+            <a href="reports.html" class="nav-link">
                 <i class="fas fa-chart-pie"></i>
                 <span>Reports</span>
             </a>
 
-            <a href="staff.html">
+        </nav>
+
+        <div class="sidebar-label">ADMINISTRATION</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="staff.html" class="nav-link">
                 <i class="fas fa-user-shield"></i>
-                <span>Staff & Users</span>
+                <span>Staff &amp; Users</span>
             </a>
 
-            <a href="settings.html">
+            <a href="settings.html" class="nav-link">
                 <i class="fas fa-gear"></i>
                 <span>Settings</span>
             </a>
 
         </nav>
 
+        <!-- USER PROFILE -->
         <div class="sidebar-bottom">
-            <button type="button" id="logoutButton">
+
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">U</div>
+
+                <div class="user-details">
+                    <strong id="userName">Loading...</strong>
+                    <small id="userRole">Farm Member</small>
+                </div>
+            </div>
+
+            <button type="button" id="logoutButton" class="logout-button">
                 <i class="fas fa-right-from-bracket"></i>
                 <span>Logout</span>
             </button>
+
         </div>
 
     </aside>
@@ -129,55 +160,53 @@
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- TOP BAR -->
-        <header class="top-bar">
+        <!-- HEADER -->
+        <header class="topbar">
 
-            <div class="top-bar-left">
+            <div class="topbar-left">
 
-                <button type="button"
-                        class="menu-toggle"
-                        id="menuToggle"
+                <button type="button" id="menuToggle" class="menu-toggle"
                         aria-label="Toggle navigation">
                     <i class="fas fa-bars"></i>
                 </button>
 
                 <div>
-                    <h1>Inventory Management</h1>
+                    <h2>Inventory Management</h2>
                     <p>Manage farm supplies, equipment and stock levels.</p>
                 </div>
 
             </div>
 
-            <div class="top-bar-right">
+            <div class="topbar-right">
 
-                <div class="user-profile">
-
-                    <div class="user-avatar" id="userAvatar">R</div>
-
-                    <div class="user-details">
-                        <strong id="userName">Loading...</strong>
-                        <span id="userRole">Farm Member</span>
-                    </div>
-
+                <div class="date-label">
+                    <i class="far fa-calendar"></i>
+                    <span id="currentDate">Loading date...</span>
                 </div>
+
+                <div class="status-pill">
+                    <span></span>
+                    System active
+                </div>
+
+                <div class="user-avatar top-avatar" id="topAvatar">U</div>
 
             </div>
 
         </header>
 
         <!-- PAGE CONTENT -->
-        <section class="page-content">
+        <section class="dashboard-content">
 
             <!-- PAGE HEADING -->
-            <div class="page-heading">
+            <div class="section-heading">
 
                 <div>
-                    <h2>Farm Inventory</h2>
+                    <h1>Farm Inventory</h1>
                     <p>Track supplies, purchases and available stock.</p>
                 </div>
 
-                <button type="button"
-                        class="btn-primary"
+                <button type="button" class="btn btn-primary"
                         id="openInventoryForm">
                     <i class="fas fa-plus"></i>
                     Add Inventory Item
@@ -185,45 +214,64 @@
 
             </div>
 
-            <!-- SUMMARY CARDS -->
-            <div class="dashboard-cards">
+            <!-- FARM BANNER -->
+            <div class="farm-welcome">
 
-                <div class="summary-card">
-                    <div class="summary-icon">
+                <div>
+                    <span class="welcome-label">FARM MANAGEMENT</span>
+                    <h2 id="farmName">My Farm</h2>
+                    <p id="farmLocation">Inventory and stock management</p>
+                </div>
+
+                <div class="welcome-icon">
+                    <i class="fas fa-boxes-stacked"></i>
+                </div>
+
+            </div>
+
+            <!-- SUMMARY CARDS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">
                         <i class="fas fa-boxes-stacked"></i>
                     </div>
+
                     <div>
-                        <span>Total Items</span>
+                        <p>Total Items</p>
                         <h3 id="totalItems">0</h3>
                     </div>
                 </div>
 
-                <div class="summary-card">
-                    <div class="summary-icon">
+                <div class="stat-card">
+                    <div class="stat-icon">
                         <i class="fas fa-coins"></i>
                     </div>
+
                     <div>
-                        <span>Total Stock Value</span>
+                        <p>Total Stock Value</p>
                         <h3 id="stockValue">UGX 0</h3>
                     </div>
                 </div>
 
-                <div class="summary-card">
-                    <div class="summary-icon">
+                <div class="stat-card">
+                    <div class="stat-icon">
                         <i class="fas fa-triangle-exclamation"></i>
                     </div>
+
                     <div>
-                        <span>Low Stock Items</span>
+                        <p>Low Stock Items</p>
                         <h3 id="lowStockItems">0</h3>
                     </div>
                 </div>
 
-                <div class="summary-card">
-                    <div class="summary-icon">
+                <div class="stat-card">
+                    <div class="stat-icon">
                         <i class="fas fa-circle-xmark"></i>
                     </div>
+
                     <div>
-                        <span>Out of Stock</span>
+                        <p>Out of Stock</p>
                         <h3 id="outOfStockItems">0</h3>
                     </div>
                 </div>
@@ -231,11 +279,11 @@
             </div>
 
             <!-- INVENTORY FORM -->
-            <section class="content-card inventory-form-section"
+            <section class="content-panel"
                      id="inventoryFormSection"
                      hidden>
 
-                <div class="section-header">
+                <div class="panel-heading">
 
                     <div>
                         <h3 id="inventoryFormTitle">Add Inventory Item</h3>
@@ -244,7 +292,7 @@
 
                     <button type="button"
                             id="closeInventoryForm"
-                            class="close-btn"
+                            class="close-button"
                             aria-label="Close form">
                         <i class="fas fa-times"></i>
                     </button>
@@ -359,13 +407,13 @@
 
                         <button type="button"
                                 id="resetInventoryForm"
-                                class="btn-secondary">
+                                class="btn btn-secondary">
                             Reset
                         </button>
 
                         <button type="submit"
                                 id="saveInventoryItem"
-                                class="btn-primary">
+                                class="btn btn-primary">
                             <i class="fas fa-save"></i>
                             Save Item
                         </button>
@@ -377,9 +425,9 @@
             </section>
 
             <!-- INVENTORY TABLE -->
-            <section class="content-card table-section">
+            <section class="content-panel">
 
-                <div class="section-header">
+                <div class="panel-heading">
 
                     <div>
                         <h3>Inventory Records</h3>
@@ -388,7 +436,7 @@
 
                     <button type="button"
                             id="exportInventory"
-                            class="btn-secondary">
+                            class="btn btn-secondary">
                         <i class="fas fa-file-export"></i>
                         Export
                     </button>
@@ -400,6 +448,7 @@
 
                     <div class="search-box">
                         <i class="fas fa-search"></i>
+
                         <input type="search"
                                id="inventorySearch"
                                placeholder="Search inventory...">
@@ -427,7 +476,7 @@
 
                 </div>
 
-                <!-- INVENTORY TABLE -->
+                <!-- TABLE -->
                 <div class="table-wrapper">
 
                     <table class="data-table">
@@ -446,7 +495,7 @@
 
                         <tbody id="inventoryTableBody">
                             <tr>
-                                <td colspan="7" class="empty-state">
+                                <td colspan="7">
                                     Loading inventory records...
                                 </td>
                             </tr>
