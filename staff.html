@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#146c43">
+    <title>Staff & Users | RAYP Farm Management</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="auth-checking">
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">R</div>
+            <div>
+                <h2>RAYP FARM</h2>
+                <span>Management System</span>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="finance.html">Financial Management</a>
+            <a href="income.html">Income</a>
+            <a href="expenses.html">Expenses</a>
+            <a href="workers.html">Workers</a>
+            <a href="inventory.html">Inventory</a>
+            <a href="crops.html">Crop Management</a>
+            <a href="livestock.html">Livestock</a>
+            <a href="assets.html">Farm Assets</a>
+            <a href="loans.html">Loans</a>
+            <a href="reports.html">Reports</a>
+            <a href="staff.html" class="active">Staff & Users</a>
+            <a href="settings.html">Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <div class="user-details">
+                <strong id="userName">User</strong>
+                <span id="userRole">Staff</span>
+            </div>
+            <button id="logoutButton" class="logout-button"
+                type="button">Logout</button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle"
+                    type="button">☰</button>
+                <div>
+                    <h2>Staff & Users</h2>
+                    <p>Manage farm members and access roles.</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <span class="status-pill">Administration</span>
+            </div>
+        </header>
+
+        <section class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Staff Management</h1>
+                    <p>Manage members, responsibilities and access to your farm.</p>
+                </div>
+
+                <button class="btn btn-primary" id="openStaffForm"
+                    type="button">+ Add Staff Member</button>
+            </div>
+
+            <!-- SUMMARY CARDS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <span>Total Members</span>
+                        <h2 id="totalStaff">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <span>Active Members</span>
+                        <h2 id="activeStaff">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <span>Inactive Members</span>
+                        <h2 id="inactiveStaff">0</h2>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- STAFF FORM -->
+            <section class="content-card" id="staffFormSection" hidden>
+
+                <div class="card-header">
+                    <div>
+                        <h3 id="staffFormTitle">Add Staff Member</h3>
+                        <p>Enter the staff member's details.</p>
+                    </div>
+
+                    <button type="button" id="closeStaffForm"
+                        class="close-button">×</button>
+                </div>
+
+                <form id="staffForm">
+
+                    <input type="hidden" id="staffRecordId">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="staffName">Full Name *</label>
+                            <input type="text" id="staffName"
+                                required maxlength="100"
+                                placeholder="Enter full name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="staffEmail">Email Address *</label>
+                            <input type="email" id="staffEmail"
+                                required maxlength="150"
+                                placeholder="Enter email address">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="staffPhone">Phone Number</label>
+                            <input type="tel" id="staffPhone"
+                                maxlength="30"
+                                placeholder="Enter phone number">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="staffRole">Farm Role *</label>
+                            <select id="staffRole" required>
+                                <option value="">Select role</option>
+                                <option value="admin">Admin</option>
+                                <option value="manager">Manager</option>
+                                <option value="accountant">Accountant</option>
+                                <option value="worker">Worker</option>
+                                <option value="viewer">Viewer</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="staffStatus">Status *</label>
+                            <select id="staffStatus" required>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="pending">Pending</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary"
+                            id="resetStaffForm">Reset</button>
+
+                        <button type="submit" class="btn btn-primary"
+                            id="saveStaff">Save Staff Member</button>
+                    </div>
+
+                </form>
+            </section>
+
+            <!-- STAFF TABLE -->
+            <section class="content-card">
+
+                <div class="card-header">
+                    <div>
+                        <h3>Farm Members</h3>
+                        <p>View and manage registered farm members.</p>
+                    </div>
+
+                    <button class="btn btn-secondary" id="exportStaff"
+                        type="button">Export CSV</button>
+                </div>
+
+                <div class="table-toolbar">
+
+                    <input type="search" id="staffSearch"
+                        placeholder="Search by name or email...">
+
+                    <select id="staffStatusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="pending">Pending</option>
+                    </select>
+
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Staff Member</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Date Added</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="staffTableBody">
+                            <tr>
+                                <td colspan="7">Loading staff members...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span id="staffResults">0 staff members</span>
+                </div>
+
+            </section>
+
+        </section>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-client.js"></script>
+<script src="./auth-guard.js"></script>
+<script src="./dashboard.js"></script>
+<script src="./logout.js"></script>
+<script src="./staff.js?v=1"></script>
+
+</body>
+</html>
