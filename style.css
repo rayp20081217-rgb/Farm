@@ -786,4 +786,93 @@ input[type="search"], input[type="month"], select, textarea {
   border: 1px solid var(--border-dark);
   background: var(--bg-surface);
   color: var(--text-main);
-  font-size: 16px; /* Prevents iOS Safari auto
+  font-size: 16px; /* Prevents iOS Safari auto;
+   }
+   /* =========================================
+   SHARED BUTTON STYLES
+========================================= */
+
+.btn,
+.settings-save-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: #176b43;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.btn:hover,
+.settings-save-btn:hover {
+    background: #104f34;
+}
+
+.btn:active,
+.settings-save-btn:active {
+    transform: translateY(1px);
+}
+
+.btn:disabled,
+.settings-save-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Button variations */
+
+.btn-secondary {
+    background: #ffffff;
+    color: #34443b;
+    border-color: #dfe7e1;
+}
+
+.btn-secondary:hover {
+    background: #f5f8f6;
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background: #b02a37;
+}
+
+.btn-success {
+    background: #198754;
+    color: #ffffff;
+}
+
+.btn-success:hover {
+    background: #146c43;
+}
+
+.btn-outline {
+    background: transparent;
+    color: #176b43;
+    border-color: #176b43;
+}
+
+.btn-outline:hover {
+    background: #eaf5ef;
+}
+
+.btn-small {
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+.btn-block {
+    width: 100%;
+}
