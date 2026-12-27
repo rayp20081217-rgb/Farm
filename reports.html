@@ -1,112 +1,217 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#146c43">
-    <title>Reports | RAYP Farm</title>
+    <meta name="description" content="Farm performance reports and business insights.">
+
+    <title>Reports | RAYP Farm Management System</title>
 
     <link rel="icon" href="logo.png">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
-<body>
+<body class="dashboard-page reports-page">
+
 <div class="app-layout">
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-        <div class="sidebar-brand">
-            <div class="brand-logo">R</div>
-            <div>
-                <h2>RAYP Farm</h2>
-                <small>Management System</small>
-            </div>
-        </div>
 
-        <div class="sidebar-label">MAIN MENU</div>
+        <a href="dashboard.html" class="sidebar-brand">
+            <span class="brand-icon">F</span>
+            <span>
+                <strong>Farm Management</strong>
+                <small>MANAGEMENT SYSTEM</small>
+            </span>
+        </a>
 
         <nav class="sidebar-nav">
-            <a href="dashboard.html"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
-            <a href="finance.html"><i class="fas fa-wallet"></i><span>Financial Management</span></a>
-            <a href="income.html"><i class="fas fa-arrow-trend-up"></i><span>Income</span></a>
-            <a href="expenses.html"><i class="fas fa-arrow-trend-down"></i><span>Expenses</span></a>
-            <a href="workers.html"><i class="fas fa-users"></i><span>Workers</span></a>
-            <a href="inventory.html"><i class="fas fa-boxes-stacked"></i><span>Inventory</span></a>
-            <a href="crops.html"><i class="fas fa-seedling"></i><span>Crop Management</span></a>
-            <a href="livestock.html"><i class="fas fa-cow"></i><span>Livestock</span></a>
-            <a href="assets.html"><i class="fas fa-tractor"></i><span>Farm Assets</span></a>
-            <a href="loans.html"><i class="fas fa-hand-holding-dollar"></i><span>Loans</span></a>
-            <a href="reports.html" class="active"><i class="fas fa-chart-pie"></i><span>Reports</span></a>
-            <a href="staff.html"><i class="fas fa-user-shield"></i><span>Staff & Users</span></a>
-            <a href="settings.html"><i class="fas fa-gear"></i><span>Settings</span></a>
+
+            <div class="nav-label">MAIN MENU</div>
+
+            <a href="dashboard.html" class="nav-link">
+                <i class="fas fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="finance.html" class="nav-link">
+                <i class="fas fa-wallet"></i>
+                <span>Financial Management</span>
+            </a>
+
+            <a href="income.html" class="nav-link">
+                <i class="fas fa-arrow-trend-up"></i>
+                <span>Income</span>
+            </a>
+
+            <a href="expenses.html" class="nav-link">
+                <i class="fas fa-arrow-trend-down"></i>
+                <span>Expenses</span>
+            </a>
+
+            <a href="crops.html" class="nav-link">
+                <i class="fas fa-seedling"></i>
+                <span>Crop Management</span>
+            </a>
+
+            <a href="livestock.html" class="nav-link">
+                <i class="fas fa-cow"></i>
+                <span>Livestock</span>
+            </a>
+
+            <a href="inventory.html" class="nav-link">
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Inventory</span>
+            </a>
+
+            <a href="workers.html" class="nav-link">
+                <i class="fas fa-users"></i>
+                <span>Workers</span>
+            </a>
+
+            <a href="assets.html" class="nav-link">
+                <i class="fas fa-tractor"></i>
+                <span>Farm Assets</span>
+            </a>
+
+            <a href="loans.html" class="nav-link">
+                <i class="fas fa-hand-holding-dollar"></i>
+                <span>Loans</span>
+            </a>
+
+            <a href="reports.html" class="nav-link active">
+                <i class="fas fa-chart-pie"></i>
+                <span>Reports</span>
+            </a>
+
+            <div class="nav-label">ADMINISTRATION</div>
+
+            <a href="staff.html" class="nav-link">
+                <i class="fas fa-user-gear"></i>
+                <span>Staff & Users</span>
+            </a>
+
+            <a href="settings.html" class="nav-link">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+
         </nav>
 
         <div class="sidebar-bottom">
+
             <div class="user-profile">
-                <div class="user-avatar" id="userAvatar">U</div>
-                <div class="user-info">
+                <div class="user-avatar" id="userAvatar">R</div>
+
+                <div class="user-details">
                     <strong id="userName">Loading...</strong>
                     <small id="userRole">Farm Member</small>
                 </div>
             </div>
 
-            <button type="button" id="logoutButton" class="logout-button">
+            <button type="button" class="logout-button" id="logoutButton">
                 <i class="fas fa-right-from-bracket"></i>
-                <span>Logout</span>
+                Logout
             </button>
+
         </div>
+
     </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
+        <!-- TOPBAR -->
         <header class="topbar">
+
             <div class="topbar-left">
-                <button type="button" id="menuToggle" class="menu-toggle">
+
+                <button type="button"
+                        class="menu-toggle"
+                        id="menuToggle"
+                        aria-label="Open navigation">
                     <i class="fas fa-bars"></i>
                 </button>
+
                 <div>
-                    <h2>Reports Management</h2>
-                    <p>Farm performance and business insights</p>
+                    <h1>Reports Management</h1>
+                    <p>Farm performance and business insights.</p>
                 </div>
+
             </div>
 
             <div class="topbar-right">
-                <div class="farm-info">
-                    <i class="fas fa-house"></i>
-                    <span id="farmName">My Farm</span>
+
+                <div class="date-label">
+                    <i class="far fa-calendar"></i>
+                    <span id="currentDate"></span>
                 </div>
-                <div class="user-avatar top-avatar" id="topAvatar">U</div>
+
+                <div class="status-pill">
+                    <span></span>
+                    System active
+                </div>
+
             </div>
+
         </header>
 
-        <section class="page-content">
+        <div class="dashboard-content">
 
-            <!-- PAGE INTRO -->
-            <div class="page-heading">
+            <!-- FARM WELCOME -->
+            <section class="farm-welcome">
+
                 <div>
-                    <h1>Farm Reports</h1>
+                    <span class="welcome-label">FARM ANALYTICS</span>
+                    <h2 id="farmName">Welcome to Your Farm</h2>
+                    <p id="farmLocation">
+                        Review your farm's financial and operational performance.
+                    </p>
+                </div>
+
+                <div class="welcome-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+
+            </section>
+
+            <!-- PAGE HEADING -->
+            <div class="section-heading">
+
+                <div>
+                    <h2>Farm Reports</h2>
                     <p>Track financial performance and monitor farm operations.</p>
                 </div>
 
-                <button type="button" class="btn btn-primary" id="generateReport">
+                <button type="button"
+                        class="btn-primary"
+                        id="generateReport">
                     <i class="fas fa-chart-column"></i>
                     Generate Report
                 </button>
+
             </div>
 
             <!-- REPORT FILTERS -->
-            <section class="content-card report-filter-card">
-                <div class="card-header">
+            <section class="content-panel report-filter-card">
+
+                <div class="panel-heading">
                     <div>
-                        <h3><i class="fas fa-filter"></i> Report Filters</h3>
-                        <p>Choose a reporting period and the information to analyse.</p>
+                        <h2>
+                            <i class="fas fa-filter"></i>
+                            Report Filters
+                        </h2>
+                        <p>Choose a reporting period and information to analyse.</p>
                     </div>
                 </div>
 
-                <div class="report-filter-grid">
+                <div class="form-grid report-filter-grid">
+
                     <div class="form-group">
                         <label for="reportStartDate">Start Date</label>
                         <input type="date" id="reportStartDate">
@@ -141,114 +246,143 @@
                             <option value="all">All Time</option>
                         </select>
                     </div>
+
                 </div>
+
             </section>
 
             <!-- FINANCIAL OVERVIEW -->
-            <div class="report-section-heading">
+            <div class="section-heading">
+
                 <div>
                     <h2>Financial Overview</h2>
-                    <p>Your farm's financial performance</p>
+                    <p>Your farm's financial performance.</p>
                 </div>
-                <span class="report-section-icon"><i class="fas fa-wallet"></i></span>
+
             </div>
 
-            <div class="stats-grid report-stats">
-                <div class="stat-card report-stat-income">
-                    <div class="stat-icon"><i class="fas fa-arrow-trend-up"></i></div>
+            <section class="stats-grid report-stats">
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-arrow-trend-up"></i>
+                    </div>
                     <div>
                         <p>Total Income</p>
-                        <h3 id="reportIncome">UGX 0</h3>
+                        <h2 id="reportIncome">UGX 0</h2>
                         <small>Money received</small>
                     </div>
                 </div>
 
-                <div class="stat-card report-stat-expense">
-                    <div class="stat-icon"><i class="fas fa-arrow-trend-down"></i></div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-arrow-trend-down"></i>
+                    </div>
                     <div>
                         <p>Total Expenses</p>
-                        <h3 id="reportExpenses">UGX 0</h3>
+                        <h2 id="reportExpenses">UGX 0</h2>
                         <small>Money spent</small>
                     </div>
                 </div>
 
-                <div class="stat-card report-stat-profit">
-                    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
                     <div>
                         <p>Net Profit / Loss</p>
-                        <h3 id="reportProfit">UGX 0</h3>
+                        <h2 id="reportProfit">UGX 0</h2>
                         <small>Income minus expenses</small>
                     </div>
                 </div>
 
-                <div class="stat-card report-stat-transactions">
-                    <div class="stat-icon"><i class="fas fa-receipt"></i></div>
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-receipt"></i>
+                    </div>
                     <div>
                         <p>Transactions</p>
-                        <h3 id="reportTransactions">0</h3>
+                        <h2 id="reportTransactions">0</h2>
                         <small>Recorded transactions</small>
                     </div>
                 </div>
-            </div>
 
-            <!-- OPERATIONAL OVERVIEW -->
-            <div class="report-section-heading">
+            </section>
+
+            <!-- FARM OPERATIONS -->
+            <div class="section-heading">
+
                 <div>
                     <h2>Farm Operations</h2>
-                    <p>Overview of registered farm resources</p>
+                    <p>Overview of registered farm resources.</p>
                 </div>
-                <span class="report-section-icon"><i class="fas fa-leaf"></i></span>
+
             </div>
 
-            <div class="stats-grid report-stats">
+            <section class="stats-grid report-stats">
+
                 <div class="stat-card">
-                    <div class="stat-icon"><i class="fas fa-seedling"></i></div>
+                    <div class="stat-icon green">
+                        <i class="fas fa-seedling"></i>
+                    </div>
                     <div>
                         <p>Registered Crops</p>
-                        <h3 id="reportCrops">0</h3>
+                        <h2 id="reportCrops">0</h2>
                         <small>Crop records</small>
                     </div>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon"><i class="fas fa-cow"></i></div>
+                    <div class="stat-icon orange">
+                        <i class="fas fa-cow"></i>
+                    </div>
                     <div>
                         <p>Total Livestock</p>
-                        <h3 id="reportLivestock">0</h3>
+                        <h2 id="reportLivestock">0</h2>
                         <small>Livestock records</small>
                     </div>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon"><i class="fas fa-boxes-stacked"></i></div>
+                    <div class="stat-icon blue">
+                        <i class="fas fa-boxes-stacked"></i>
+                    </div>
                     <div>
                         <p>Inventory Items</p>
-                        <h3 id="reportInventory">0</h3>
+                        <h2 id="reportInventory">0</h2>
                         <small>Stock records</small>
                     </div>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-icon purple">
+                        <i class="fas fa-users"></i>
+                    </div>
                     <div>
                         <p>Total Workers</p>
-                        <h3 id="reportWorkers">0</h3>
+                        <h2 id="reportWorkers">0</h2>
                         <small>Worker records</small>
                     </div>
                 </div>
-            </div>
+
+            </section>
 
             <!-- FINANCIAL BREAKDOWN -->
-            <section class="content-card report-table-card">
-                <div class="card-header">
+            <section class="content-panel report-table-card">
+
+                <div class="panel-heading">
                     <div>
-                        <h3><i class="fas fa-chart-bar"></i> Financial Breakdown</h3>
+                        <h2>
+                            <i class="fas fa-chart-bar"></i>
+                            Financial Breakdown
+                        </h2>
                         <p>Summary of income and expenses for the selected period.</p>
                     </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="data-table">
+                <div class="table-wrapper">
+
+                    <table>
                         <thead>
                             <tr>
                                 <th>Transaction Type</th>
@@ -256,26 +390,36 @@
                                 <th>Total Amount</th>
                             </tr>
                         </thead>
+
                         <tbody id="financialReportTable">
                             <tr>
-                                <td colspan="3">Generate a report to view results.</td>
+                                <td colspan="3" class="empty-state">
+                                    Generate a report to view results.
+                                </td>
                             </tr>
                         </tbody>
                     </table>
+
                 </div>
+
             </section>
 
             <!-- CATEGORY BREAKDOWN -->
-            <section class="content-card report-table-card">
-                <div class="card-header">
+            <section class="content-panel report-table-card">
+
+                <div class="panel-heading">
                     <div>
-                        <h3><i class="fas fa-layer-group"></i> Category Breakdown</h3>
+                        <h2>
+                            <i class="fas fa-layer-group"></i>
+                            Category Breakdown
+                        </h2>
                         <p>Understand how money moves across farm categories.</p>
                     </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="data-table">
+                <div class="table-wrapper">
+
+                    <table>
                         <thead>
                             <tr>
                                 <th>Category</th>
@@ -284,43 +428,61 @@
                                 <th>Total Amount</th>
                             </tr>
                         </thead>
+
                         <tbody id="categoryReportTable">
                             <tr>
-                                <td colspan="4">Generate a report to view results.</td>
+                                <td colspan="4" class="empty-state">
+                                    Generate a report to view results.
+                                </td>
                             </tr>
                         </tbody>
                     </table>
+
                 </div>
+
             </section>
 
-            <!-- EXPORT -->
-            <section class="content-card report-export-card">
+            <!-- EXPORT REPORT -->
+            <section class="content-panel report-export-card">
+
                 <div class="report-export-icon">
                     <i class="fas fa-file-csv"></i>
                 </div>
+
                 <div class="report-export-info">
-                    <h3>Export Report</h3>
+                    <h2>Export Report</h2>
                     <p>Download your report data as a CSV file for record keeping.</p>
                 </div>
-                <button type="button" class="btn btn-primary" id="exportReport">
+
+                <button type="button"
+                        class="btn-primary"
+                        id="exportReport">
                     <i class="fas fa-download"></i>
                     Export CSV
                 </button>
+
             </section>
 
-        </section>
+            <div id="dashboardMessage" class="dashboard-message"></div>
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                © 2026 RAYP Farm Management System. All rights reserved.
+            </footer>
+
+        </div>
+
     </main>
+
 </div>
 
+<!-- SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-client.js"></script>
 <script src="./auth-guard.js"></script>
 <script src="./dashboard.js"></script>
 <script src="./logout.js"></script>
 <script src="./reports.js?v=10"></script>
-<script>
-    alert("REPORTS HTML IS RUNNING!");
-</script>
+
 </body>
 </html>
-```
