@@ -9,7 +9,44 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="auth-page">
+<style>
+    ```css
+/* Full-page background image */
+body {
+  background:
+    linear-gradient(
+      rgba(8, 11, 20, 0.88),
+      rgba(8, 11, 20, 0.94)
+    ),
+    url("Gemini_Generated_Image_76cc11431fcb4b69.jpeg") center center / cover fixed no-repeat;
 
+  background-color: var(--bg);
+  background-attachment: fixed;
+}
+
+/* Keep sections transparent so the background is visible */
+.section-block {
+  background-color: transparent;
+}
+
+/* Improve readability of cards */
+.stat-card,
+.skill-card,
+.project-card,
+.contact-card,
+.contact-form {
+  background: rgba(17, 24, 42, 0.82);
+  backdrop-filter: blur(12px);
+}
+
+/* Mobile background support */
+@media (max-width: 760px) {
+  body {
+    background-attachment: scroll;
+  }
+}
+```
+</style>
     <main class="auth-container">
 
         <div class="auth-brand">
