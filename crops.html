@@ -1,242 +1,250 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Manage crop production, planting and harvesting records.">
+    <meta name="description" content="Crop Management - Farm Management System">
+    <title>Crop Management | Farm Management System</title>
 
-    <title>Crop Management | RAYP Farm</title>
+    <script>
+        document.documentElement.classList.add("auth-checking");
+    </script>
 
-    <link rel="icon" href="logo.png">
-        <meta name="theme-color" content="#143628">
+    <meta name="theme-color" content="#143628">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="crops-page">
+<body class="dashboard-page">
 
 <div class="app-layout">
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
-        <div class="sidebar-brand">
-            <img src="logo.png" alt="RAYP Farm Logo">
-            <div>
-                <h2>RAYP Farm</h2>
-                <span>Management System</span>
-            </div>
-        </div>
+        <a href="dashboard.html" class="sidebar-brand">
+            <span class="brand-icon">F</span>
+            <span>
+                <strong>Farm Management</strong>
+                <small>MANAGEMENT SYSTEM</small>
+            </span>
+        </a>
 
         <div class="sidebar-label">MAIN MENU</div>
 
-        <nav class="nav-menu">
+        <nav class="sidebar-nav">
 
-            <a href="dashboard.html">
-                <i class="fas fa-house"></i>
-                <span>Dashboard</span>
+            <a href="dashboard.html" class="nav-link">
+                <span>▦</span> Dashboard
             </a>
 
-            <a href="finance.html">
-                <i class="fas fa-wallet"></i>
-                <span>Financial Management</span>
+            <a href="finance.html" class="nav-link">
+                <span>▤</span> Finance
             </a>
 
-            <a href="income.html">
-                <i class="fas fa-money-bill-trend-up"></i>
-                <span>Income</span>
+            <a href="crops.html" class="nav-link active">
+                <span>♧</span> Crop Management
             </a>
 
-            <a href="expenses.html">
-                <i class="fas fa-money-bill-transfer"></i>
-                <span>Expenses</span>
+            <a href="livestock.html" class="nav-link">
+                <span>♙</span> Livestock
             </a>
 
-            <a href="workers.html">
-                <i class="fas fa-users"></i>
-                <span>Workers</span>
+            <a href="inventory.html" class="nav-link">
+                <span>▣</span> Inventory
             </a>
 
-            <a href="inventory.html">
-                <i class="fas fa-boxes-stacked"></i>
-                <span>Inventory</span>
+            <a href="workers.html" class="nav-link">
+                <span>♧</span> Workers
             </a>
 
-            <a href="crops.html" class="active">
-                <i class="fas fa-seedling"></i>
-                <span>Crop Management</span>
+            <a href="assets.html" class="nav-link">
+                <span>▧</span> Farm Assets
             </a>
 
-            <a href="livestock.html">
-                <i class="fas fa-cow"></i>
-                <span>Livestock</span>
+            <a href="loans.html" class="nav-link">
+                <span>▤</span> Loans
             </a>
 
-            <a href="assets.html">
-                <i class="fas fa-tractor"></i>
-                <span>Farm Assets</span>
+            <a href="reports.html" class="nav-link">
+                <span>▥</span> Reports
             </a>
 
-            <a href="loans.html">
-                <i class="fas fa-hand-holding-dollar"></i>
-                <span>Loans</span>
+        </nav>
+
+        <div class="sidebar-label">ADMINISTRATION</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="staff.html" class="nav-link">
+                <span>♙</span> Staff &amp; Users
             </a>
 
-            <a href="reports.html">
-                <i class="fas fa-chart-pie"></i>
-                <span>Reports</span>
-            </a>
-
-            <a href="staff.html">
-                <i class="fas fa-user-shield"></i>
-                <span>Staff & Users</span>
-            </a>
-
-            <a href="settings.html">
-                <i class="fas fa-gear"></i>
-                <span>Settings</span>
+            <a href="settings.html" class="nav-link">
+                <span>⚙</span> Settings
             </a>
 
         </nav>
 
         <div class="sidebar-bottom">
-            <button type="button" id="logoutButton">
-                <i class="fas fa-right-from-bracket"></i>
-                <span>Logout</span>
+
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">U</div>
+
+                <div class="user-details">
+                    <strong id="userName">Loading...</strong>
+                    <small id="userRole">Farm member</small>
+                </div>
+            </div>
+
+            <button class="logout-button" id="logoutButton">
+                ↪ Logout
             </button>
+
         </div>
 
     </aside>
 
-    <!-- MOBILE OVERLAY -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- TOP BAR -->
-        <header class="top-bar">
+        <!-- TOPBAR -->
+        <header class="topbar">
 
-            <div class="top-bar-left">
+            <div class="topbar-left">
 
-                <button type="button"
-                        class="menu-toggle"
+                <button class="menu-toggle"
                         id="menuToggle"
                         aria-label="Toggle navigation">
-                    <i class="fas fa-bars"></i>
+                    ☰
                 </button>
 
                 <div>
-                    <h1>Crop Management</h1>
-                    <p>Manage planting, crop growth and harvesting.</p>
+                    <h2>Crop Management</h2>
+                    <p>Manage your crops, planting activities and harvests.</p>
                 </div>
 
             </div>
 
-            <div class="top-bar-right">
-
-                <div class="user-profile">
-                    <div class="user-avatar" id="userAvatar">R</div>
-
-                    <div class="user-details">
-                        <strong id="userName">Loading...</strong>
-                        <span id="userRole">Farm Member</span>
-                    </div>
-                </div>
-
+            <div class="topbar-right">
+                <span class="date-label" id="currentDate"></span>
+                <span class="status-pill">● System active</span>
             </div>
 
         </header>
 
-        <!-- PAGE CONTENT -->
-        <section class="page-content">
 
-            <!-- PAGE HEADING -->
-            <div class="page-heading">
+        <!-- CROPS CONTENT -->
+        <section class="dashboard-content">
+
+            <!-- PAGE WELCOME -->
+            <div class="farm-welcome">
 
                 <div>
-                    <h2>Crop Production</h2>
-                    <p>Monitor crops from planting to harvest.</p>
+                    <span class="eyebrow">FARM OPERATIONS</span>
+                    <h1>Crop Management</h1>
+                    <p>Monitor planting, crop growth and harvest progress.</p>
+                </div>
+
+                <div class="farm-type">
+                    <span>MODULE</span>
+                    <strong>Crop Production</strong>
+                </div>
+
+            </div>
+
+
+            <!-- SECTION HEADING -->
+            <div class="section-heading">
+
+                <div>
+                    <h3>Crop Overview</h3>
+                    <p>A summary of your farm's crop activities.</p>
                 </div>
 
                 <button type="button"
-                        class="btn-primary"
+                        class="primary-button"
                         id="openCropForm">
                     <i class="fas fa-plus"></i>
-                    Add Crop
+                    Add New Crop
                 </button>
 
             </div>
 
-            <!-- SUMMARY CARDS -->
-            <div class="dashboard-cards">
 
-                <div class="summary-card">
-                    <div class="summary-icon">
-                        <i class="fas fa-seedling"></i>
-                    </div>
-                    <div>
-                        <span>Total Crop Records</span>
-                        <h3 id="totalCrops">0</h3>
-                    </div>
-                </div>
+            <!-- CROP STATISTICS -->
+            <div class="stats-grid">
 
-                <div class="summary-card">
-                    <div class="summary-icon">
-                        <i class="fas fa-leaf"></i>
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Crops</span>
+                        <span class="stat-icon income-icon">♧</span>
                     </div>
-                    <div>
-                        <span>Growing Crops</span>
-                        <h3 id="growingCrops">0</h3>
-                    </div>
-                </div>
+                    <h2 id="totalCrops">0</h2>
+                    <small>Registered crop records</small>
+                </article>
 
-                <div class="summary-card">
-                    <div class="summary-icon">
-                        <i class="fas fa-wheat-awn"></i>
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Growing</span>
+                        <span class="stat-icon balance-icon">🌱</span>
                     </div>
-                    <div>
+                    <h2 id="growingCrops">0</h2>
+                    <small>Crops currently growing</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
                         <span>Ready for Harvest</span>
-                        <h3 id="readyCrops">0</h3>
+                        <span class="stat-icon expense-icon">🌾</span>
                     </div>
-                </div>
+                    <h2 id="readyCrops">0</h2>
+                    <small>Crops ready for harvesting</small>
+                </article>
 
-                <div class="summary-card">
-                    <div class="summary-icon">
-                        <i class="fas fa-check-circle"></i>
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Harvested</span>
+                        <span class="stat-icon transaction-icon">✓</span>
                     </div>
-                    <div>
-                        <span>Harvested Crops</span>
-                        <h3 id="harvestedCrops">0</h3>
-                    </div>
-                </div>
+                    <h2 id="harvestedCrops">0</h2>
+                    <small>Completed harvest records</small>
+                </article>
 
             </div>
 
+
             <!-- CROP FORM -->
-            <section class="content-card form-section"
+            <section class="content-panel"
                      id="cropFormSection"
                      hidden>
 
-                <div class="section-header">
+                <div class="panel-heading">
 
                     <div>
                         <h3 id="cropFormTitle">Register New Crop</h3>
-                        <p>Enter crop planting and production details.</p>
+                        <p>Enter the crop and planting information below.</p>
                     </div>
 
                     <button type="button"
+                            class="close-button"
                             id="closeCropForm"
-                            class="close-btn"
                             aria-label="Close form">
-                        <i class="fas fa-times"></i>
+                        &times;
                     </button>
 
                 </div>
+
 
                 <form id="cropForm">
 
@@ -256,31 +264,28 @@
                             <label for="cropVariety">Crop Variety</label>
                             <input type="text"
                                    id="cropVariety"
-                                   placeholder="e.g. Longe 5">
+                                   placeholder="Enter crop variety">
                         </div>
 
                         <div class="form-group">
-                            <label for="cropField">Field / Plot Name *</label>
+                            <label for="cropField">Field / Garden Name</label>
                             <input type="text"
                                    id="cropField"
-                                   placeholder="e.g. Field A"
-                                   required>
+                                   placeholder="e.g. Garden A">
                         </div>
 
                         <div class="form-group">
-                            <label for="cropArea">Farm Area *</label>
+                            <label for="cropArea">Cultivated Area</label>
                             <input type="number"
                                    id="cropArea"
                                    min="0"
                                    step="0.01"
-                                   placeholder="Enter area"
-                                   required>
+                                   placeholder="Enter area">
                         </div>
 
                         <div class="form-group">
-                            <label for="cropAreaUnit">Area Unit *</label>
-                            <select id="cropAreaUnit" required>
-                                <option value="">Select unit</option>
+                            <label for="cropAreaUnit">Area Unit</label>
+                            <select id="cropAreaUnit">
                                 <option value="Acres">Acres</option>
                                 <option value="Hectares">Hectares</option>
                                 <option value="Square Metres">Square Metres</option>
@@ -288,28 +293,23 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="cropPlantingDate">Planting Date *</label>
-                            <input type="date"
-                                   id="cropPlantingDate"
-                                   required>
+                            <label for="cropPlantingDate">Planting Date</label>
+                            <input type="date" id="cropPlantingDate">
                         </div>
 
                         <div class="form-group">
                             <label for="cropExpectedHarvest">Expected Harvest Date</label>
-                            <input type="date"
-                                   id="cropExpectedHarvest">
+                            <input type="date" id="cropExpectedHarvest">
                         </div>
 
                         <div class="form-group">
                             <label for="cropActualHarvest">Actual Harvest Date</label>
-                            <input type="date"
-                                   id="cropActualHarvest">
+                            <input type="date" id="cropActualHarvest">
                         </div>
 
                         <div class="form-group">
                             <label for="cropGrowthStage">Growth Stage *</label>
                             <select id="cropGrowthStage" required>
-                                <option value="">Select stage</option>
                                 <option value="Planted">Planted</option>
                                 <option value="Germinating">Germinating</option>
                                 <option value="Growing">Growing</option>
@@ -334,13 +334,12 @@
                                    id="cropActualYield"
                                    min="0"
                                    step="0.01"
-                                   placeholder="Harvested quantity">
+                                   placeholder="Actual quantity">
                         </div>
 
                         <div class="form-group">
                             <label for="cropYieldUnit">Yield Unit</label>
                             <select id="cropYieldUnit">
-                                <option value="">Select unit</option>
                                 <option value="Kilograms">Kilograms</option>
                                 <option value="Tonnes">Tonnes</option>
                                 <option value="Bags">Bags</option>
@@ -350,27 +349,28 @@
                         </div>
 
                         <div class="form-group full-width">
-                            <label for="cropNotes">Crop Notes</label>
+                            <label for="cropNotes">Additional Notes</label>
                             <textarea id="cropNotes"
-                                      rows="3"
-                                      placeholder="Fertilizer, irrigation, pest control and other notes..."></textarea>
+                                      rows="4"
+                                      placeholder="Enter additional crop information..."></textarea>
                         </div>
 
                     </div>
 
+
                     <div class="form-actions">
 
-                        <button type="button"
-                                id="resetCropForm"
-                                class="btn-secondary">
-                            Reset
-                        </button>
-
                         <button type="submit"
-                                id="saveCrop"
-                                class="btn-primary">
+                                class="primary-button"
+                                id="saveCrop">
                             <i class="fas fa-save"></i>
                             Save Crop
+                        </button>
+
+                        <button type="button"
+                                class="secondary-button"
+                                id="resetCropForm">
+                            Reset Form
                         </button>
 
                     </div>
@@ -379,26 +379,28 @@
 
             </section>
 
-            <!-- CROP RECORDS -->
-            <section class="content-card table-section">
 
-                <div class="section-header">
+            <!-- CROP RECORDS -->
+            <section class="content-panel">
+
+                <div class="panel-heading">
 
                     <div>
                         <h3>Crop Records</h3>
-                        <p>View and monitor all registered crops.</p>
+                        <p>View and manage all registered crops.</p>
                     </div>
 
                     <button type="button"
-                            id="exportCrops"
-                            class="btn-secondary">
-                        <i class="fas fa-file-export"></i>
+                            class="secondary-button"
+                            id="exportCrops">
+                        <i class="fas fa-download"></i>
                         Export
                     </button>
 
                 </div>
 
-                <!-- SEARCH AND FILTERS -->
+
+                <!-- SEARCH AND FILTER -->
                 <div class="table-toolbar">
 
                     <div class="search-box">
@@ -408,26 +410,30 @@
                                placeholder="Search crops...">
                     </div>
 
-                    <select id="cropStageFilter">
-                        <option value="">All Growth Stages</option>
-                        <option value="Planted">Planted</option>
-                        <option value="Germinating">Germinating</option>
-                        <option value="Growing">Growing</option>
-                        <option value="Flowering">Flowering</option>
-                        <option value="Ready for Harvest">Ready for Harvest</option>
-                        <option value="Harvested">Harvested</option>
-                    </select>
+                    <div class="filter-box">
+                        <select id="cropStageFilter">
+                            <option value="">All Growth Stages</option>
+                            <option value="Planted">Planted</option>
+                            <option value="Germinating">Germinating</option>
+                            <option value="Growing">Growing</option>
+                            <option value="Flowering">Flowering</option>
+                            <option value="Ready for Harvest">Ready for Harvest</option>
+                            <option value="Harvested">Harvested</option>
+                        </select>
+                    </div>
 
                 </div>
+
 
                 <!-- TABLE -->
                 <div class="table-wrapper">
 
-                    <table class="data-table">
+                    <table>
 
                         <thead>
                             <tr>
-                                <th>Crop</th>
+                                <th>Crop Name</th>
+                                <th>Variety</th>
                                 <th>Field</th>
                                 <th>Area</th>
                                 <th>Planting Date</th>
@@ -438,22 +444,32 @@
                         </thead>
 
                         <tbody id="cropTableBody">
+
                             <tr>
-                                <td colspan="7" class="empty-state">
+                                <td colspan="8" class="empty-state">
                                     Loading crop records...
                                 </td>
                             </tr>
+
                         </tbody>
 
                     </table>
 
                 </div>
 
+
                 <div class="table-footer">
-                    <span id="cropResults">0 crop records</span>
+                    <span id="cropResults">Loading records...</span>
                 </div>
 
             </section>
+
+
+            <!-- MESSAGE -->
+            <div id="cropMessage"
+                 class="dashboard-message"
+                 hidden>
+            </div>
 
         </section>
 
@@ -461,13 +477,18 @@
 
 </div>
 
+
+<!-- MOBILE SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
 <!-- SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-client.js"></script>
 <script src="./auth-guard.js"></script>
 <script src="./dashboard.js"></script>
 <script src="./logout.js"></script>
-<script src="./crops.js"></script>
+<script src="./crops.js?v=2"></script>
 
 </body>
 </html>
