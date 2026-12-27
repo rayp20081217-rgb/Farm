@@ -18,7 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let inventory = [];
     let workers = [];
 
-    // Stores readable category names against their database IDs.
     const categoryNames = new Map();
 
     let reportData = {
@@ -30,10 +29,12 @@ document.addEventListener("DOMContentLoaded", () => {
         financial: []
     };
 
-    const money = value =>
-        "UGX " + Number(value || 0).toLocaleString("en-UG", {
+    // FORMAT CURRENCY
+    function money(value) {
+        return "UGX " + Number(value || 0).toLocaleString("en-UG", {
             maximumFractionDigits: 2
         });
+    }
 
     function notify(message) {
         alert(message);
@@ -49,6 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
         })[char]);
     }
 
+    // DATE HELPERS
     function todayString() {
         const date = new Date();
         const offset = date.getTimezoneOffset();
@@ -60,6 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function setDefaultDates() {
         const today = todayString();
         const start = new Date();
+
         start.setDate(1);
 
         const offset = start.getTimezoneOffset();
@@ -77,6 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // GET CURRENT USER AND ACTIVE FARM
     async function getFarm() {
         if (!currentUser) {
             const {
@@ -85,6 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
             } = await db.auth.getUser();
 
             if (error) throw error;
+
             currentUser = user;
         }
 
@@ -109,6 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
         farmId = data.farm_id;
     }
 
+    // FETCH FARM RECORDS
     async function fetchTable(table, columns = "*") {
         const { data, error } = await db
             .from(table)
@@ -120,53 +126,47 @@ document.addEventListener("DOMContentLoaded", () => {
         return data || [];
     }
 
-    // Supports common category naming conventions.
-    function getCategoryLabel(category) {
-        return (
-            category.category_name ||
-            category.name ||
-            category.title ||
-            category.label ||
-            category.description ||
-            null
-        );
-    }
-
+    // LOAD CATEGORY NAMES USING THE EXACT DATABASE COLUMN
     async function loadCategories() {
-        const results = await Promise.allSettled([
-            fetchTable("income_categories"),
-            fetchTable("expense_categories")
-        ]);
+        categoryNames.clear();
 
-        results.forEach(result => {
-            if (result.status !== "fulfilled") {
-                console.warn(
-                    "Could not load a category table:",
-                    result.reason
-                );
-                return;
+        const tables = [
+            "income_categories",
+            "expense_categories"
+        ];
+
+        for (const table of tables) {
+            const { data, error } = await db
+                .from(table)
+                .select("id, category_name")
+                .eq("farm_id", farmId);
+
+            if (error) {
+                console.error(`Failed to load ${table}:`, error);
+                throw error;
             }
 
-            result.value.forEach(category => {
-                const label = getCategoryLabel(category);
-
-                if (category.id && label) {
+            (data || []).forEach(category => {
+                if (category.id && category.category_name) {
                     categoryNames.set(
                         String(category.id),
-                        String(label)
+                        category.category_name
                     );
                 }
             });
-        });
+        }
     }
 
     function getCategoryName(categoryId) {
-        if (!categoryId) return "Uncategorised";
+        if (!categoryId) {
+            return "Uncategorised";
+        }
 
         return categoryNames.get(String(categoryId)) ||
             "Uncategorised";
     }
 
+    // LOAD ALL MODULE DATA
     async function loadAllRecords() {
         const results = await Promise.all([
             fetchTable("transactions"),
@@ -185,6 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
         await loadCategories();
     }
 
+    // DATE RANGE
     function getDateRange() {
         const start = $("reportStartDate")?.value || "";
         const end = $("reportEndDate")?.value || "";
@@ -198,6 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return { start, end };
     }
 
+    // FILTER TRANSACTIONS
     function filterTransactions() {
         const { start, end } = getDateRange();
         const type = $("reportType")?.value || "all";
@@ -227,10 +229,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 ].includes(transaction.transaction_type);
             }
 
-            return matchesStart && matchesEnd && matchesType;
+            return matchesStart &&
+                matchesEnd &&
+                matchesType;
         });
     }
 
+    // CALCULATE FINANCIAL TOTALS
     function calculateFinancials(filtered) {
         const income = filtered
             .filter(t => t.transaction_type === "income")
@@ -258,6 +263,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return reportData;
     }
 
+    // UPDATE FINANCIAL CARDS
     function updateFinancialCards(data) {
         if ($("reportIncome")) {
             $("reportIncome").textContent = money(data.income);
@@ -279,6 +285,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // UPDATE OPERATIONAL CARDS
     function updateOperationalCards() {
         const { start, end } = getDateRange();
 
@@ -329,8 +336,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // FINANCIAL BREAKDOWN TABLE
     function renderFinancialTable(filtered) {
         const body = $("financialReportTable");
+
         if (!body) return;
 
         const income = filtered.filter(
@@ -351,6 +360,8 @@ document.addEventListener("DOMContentLoaded", () => {
             0
         );
 
+        const profit = incomeTotal - expenseTotal;
+
         reportData.financial = [
             {
                 type: "Income",
@@ -361,6 +372,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 type: "Expenses",
                 count: expenses.length,
                 amount: expenseTotal
+            },
+            {
+                type: "Net Profit / Loss",
+                count: 0,
+                amount: profit
             }
         ];
 
@@ -380,18 +396,15 @@ document.addEventListener("DOMContentLoaded", () => {
             <tr>
                 <td><strong>Net Profit / Loss</strong></td>
                 <td>—</td>
-                <td>
-                    <strong>
-                        ${money(incomeTotal - expenseTotal)}
-                    </strong>
-                </td>
+                <td><strong>${money(profit)}</strong></td>
             </tr>
         `;
     }
 
-    // Category names are now loaded from Supabase.
+    // CATEGORY BREAKDOWN TABLE
     function renderCategoryTable(filtered) {
         const body = $("categoryReportTable");
+
         if (!body) return;
 
         const groups = {};
@@ -459,6 +472,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("");
     }
 
+    // GENERATE REPORT
     async function generateReport() {
         try {
             const filtered = filterTransactions();
@@ -467,16 +481,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
             updateFinancialCards(financial);
             updateOperationalCards();
+
             renderFinancialTable(filtered);
             renderCategoryTable(filtered);
 
         } catch (error) {
+            console.error("Report generation error:", error);
+
             notify(
                 error.message || "Unable to generate report."
             );
         }
     }
 
+    // QUICK DATE FILTERS
     function applyQuickPeriod() {
         const period = $("reportQuickPeriod")?.value;
 
@@ -528,6 +546,7 @@ document.addEventListener("DOMContentLoaded", () => {
         generateReport();
     }
 
+    // CSV EXPORT
     function exportReport() {
         try {
             const filtered = filterTransactions();
@@ -583,12 +602,15 @@ document.addEventListener("DOMContentLoaded", () => {
             URL.revokeObjectURL(url);
 
         } catch (error) {
+            console.error("Report export error:", error);
+
             notify(
                 error.message || "Unable to export report."
             );
         }
     }
 
+    // EVENT LISTENERS
     $("generateReport")?.addEventListener(
         "click",
         generateReport
@@ -619,17 +641,21 @@ document.addEventListener("DOMContentLoaded", () => {
         generateReport
     );
 
+    // INITIALIZE REPORTS
     async function init() {
         try {
             setDefaultDates();
 
             await getFarm();
             await loadAllRecords();
+
             await generateReport();
+
+            console.log("Farm reports loaded successfully.");
 
         } catch (error) {
             console.error(
-                "Reports module error:",
+                "Reports module initialization error:",
                 error
             );
 
