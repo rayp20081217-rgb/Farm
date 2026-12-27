@@ -1,6 +1,6 @@
 /* ==========================================================================
-   FARM MANAGEMENT SYSTEM — Unified Design System v2 (Mobile-First)
-   Theme: Fertile Canopy (Deep Forest, Emerald, Harvest Gold & Warm Alabaster)
+   FARM MANAGEMENT SYSTEM — Unified Design System v2.5 (Glass Canopy)
+   Theme: Fertile Canopy over Landscape Photo (Frosted Glass + Aligned Tables)
    Covers: Auth, Farm Setup, Dashboard, Finance, Expenses, Crops, Livestock,
            Inventory, Workers, Reports, Staff & Settings
    Optimized for: Mobile (320px+), Tablet (640px–1023px), Desktop (1024px+)
@@ -24,37 +24,42 @@
 
   /* Semantic */
   --income-color:  #15803d;
-  --income-bg:     #dcfce7;
+  --income-bg:     rgba(220, 252, 231, 0.92);
   --expense-color: #b91c1c;
-  --expense-bg:    #fee2e2;
+  --expense-bg:    rgba(254, 226, 226, 0.92);
   --balance-color: #0369a1;
-  --balance-bg:    #e0f2fe;
+  --balance-bg:    rgba(224, 242, 254, 0.92);
   --warn-color:    #b45309;
-  --warn-bg:       #fef3c7;
+  --warn-bg:       rgba(254, 243, 199, 0.94);
 
-  /* Neutrals */
-  --bg-canvas:   #f5f7f3;
-  --bg-surface:  #ffffff;
-  --bg-subtle:   #eff3ee;
-  --border:      #dde4dc;
-  --border-dark: #c5d0c4;
-  --text-main:   #15221b;
-  --text-muted:  #56675e;
-  --text-light:  #7f9087;
+  /* Glass Surfaces & Neutrals */
+  --bg-canvas:         #eef3ee;
+  --bg-surface:        rgba(255, 255, 255, 0.84);
+  --bg-glass-subtle:   rgba(244, 248, 245, 0.72);
+  --bg-glass-strong:   rgba(255, 255, 255, 0.92);
+  --bg-sidebar-glass:  rgba(14, 46, 33, 0.84);
+  --border:            rgba(255, 255, 255, 0.62);
+  --border-dark:       rgba(13, 36, 27, 0.16);
+  --text-main:         #15221b;
+  --text-muted:        #4e6056;
+  --text-light:        #74867c;
 
   /* Layout & Spacing */
-  --sidebar-width: 260px;
-  --topbar-height: 64px;
+  --sidebar-width: 248px;
+  --topbar-height: 68px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
 
-  /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(13, 36, 27, 0.05);
-  --shadow-sm: 0 2px 8px rgba(13, 36, 27, 0.06);
-  --shadow-md: 0 8px 24px rgba(13, 36, 27, 0.09);
-  --shadow-lg: 0 18px 40px rgba(13, 36, 27, 0.16);
+  /* Blur & Elevation */
+  --blur-sm: blur(10px);
+  --blur-md: blur(16px);
+  --blur-lg: blur(22px);
+  --shadow-xs: 0 2px 6px rgba(10, 28, 20, 0.08);
+  --shadow-sm: 0 6px 18px rgba(10, 28, 20, 0.12);
+  --shadow-md: 0 12px 30px rgba(10, 28, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --shadow-lg: 0 22px 48px rgba(8, 24, 17, 0.28);
 
   /* Motion */
   --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -67,7 +72,7 @@
 }
 
 /* ==========================================================================
-   1. Reset & Base Typography
+   1. Reset, Base Typography & Picture Background
    ========================================================================== */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -85,13 +90,28 @@ html {
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
-  background-color: var(--bg-canvas);
+  background:
+    var(--forest-950)
+    url('/assets/farm-landscape-bg.jpg')
+    center / cover fixed no-repeat;
   color: var(--text-main);
   line-height: 1.55;
   min-height: 100vh;
   min-height: 100dvh;
+  position: relative;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Readability scrim over bright skies and sunlit hills */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(13, 36, 27, 0.16) 0%, rgba(13, 36, 27, 0.34) 100%);
+  pointer-events: none;
+  z-index: 0;
 }
 
 a {
@@ -114,13 +134,13 @@ h1, h2, h3, h4, h5 {
   line-height: 1.25;
 }
 
-/* Tabular numbers for UGX & stats */
+/* Tabular numbers for UGX, units & stats */
 .stat-card h2, .stat-card h3, .summary-card h2, .summary-card h3,
-.report-stats h2, .report-stats h3, table td, .currency-label {
+.report-stats h2, .report-stats h3, table th, table td, .currency-label,
+.alert-value, .progress-meta {
   font-variant-numeric: tabular-nums;
 }
 
-/* Hidden attribute enforcement */
 [hidden] {
   display: none !important;
 }
@@ -128,13 +148,15 @@ h1, h2, h3, h4, h5 {
 /* Scrollbars */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: var(--text-light); }
+::-webkit-scrollbar-thumb { background: rgba(13, 36, 27, 0.28); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(13, 36, 27, 0.45); }
 
 /* ==========================================================================
    2. Auth Pages (index.html, register.html, farm-setup.html)
    ========================================================================== */
 .auth-page, .login-page {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -142,9 +164,9 @@ h1, h2, h3, h4, h5 {
   justify-content: center;
   padding: max(1.25rem, var(--safe-top)) 1rem max(1.25rem, var(--safe-bottom));
   background:
-    radial-gradient(circle at 15% 20%, rgba(46, 161, 107, 0.24), transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(212, 154, 42, 0.18), transparent 45%),
-    linear-gradient(145deg, var(--forest-950) 0%, var(--forest-900) 55%, var(--forest-800) 100%);
+    radial-gradient(circle at 15% 20%, rgba(46, 161, 107, 0.26), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(212, 154, 42, 0.2), transparent 45%),
+    rgba(13, 36, 27, 0.52);
 }
 
 .auth-container, .login-container {
@@ -179,14 +201,16 @@ h1, h2, h3, h4, h5 {
 }
 
 .auth-brand h1 { color: #ffffff; font-size: 1.45rem; }
-.auth-brand p { color: rgba(255, 255, 255, 0.78); font-size: 0.9rem; margin-top: 0.3rem; }
+.auth-brand p { color: rgba(255, 255, 255, 0.82); font-size: 0.9rem; margin-top: 0.3rem; }
 
 .auth-card {
-  background: var(--bg-surface);
+  background: var(--bg-glass-strong);
+  backdrop-filter: var(--blur-lg);
+  -webkit-backdrop-filter: var(--blur-lg);
   border-radius: var(--radius-lg);
   padding: 1.5rem 1.25rem;
   box-shadow: var(--shadow-lg);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border);
 }
 
 .auth-heading {
@@ -204,7 +228,7 @@ h1, h2, h3, h4, h5 {
   margin-bottom: 1rem;
   background: var(--forest-50);
   color: var(--forest-800);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-dark);
 }
 
 .auth-switch, .register-link {
@@ -226,7 +250,7 @@ h1, h2, h3, h4, h5 {
 
 .auth-page footer, .login-page footer {
   text-align: center;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.72);
   font-size: 0.8rem;
 }
 
@@ -243,9 +267,11 @@ h1, h2, h3, h4, h5 {
 }
 
 /* ==========================================================================
-   3. App Shell (Mobile-First Slide-Out Drawer + Sticky Topbar)
+   3. App Shell (Glass Sidebar Drawer + Sticky Glass Topbar)
    ========================================================================== */
 .app-layout, .wrapper {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -253,11 +279,12 @@ h1, h2, h3, h4, h5 {
   width: 100%;
 }
 
-/* Sidebar: Off-canvas drawer by default on mobile */
 .sidebar {
   width: min(82vw, var(--sidebar-width));
-  background: linear-gradient(180deg, var(--forest-950) 0%, var(--forest-900) 100%);
-  color: rgba(255, 255, 255, 0.88);
+  background: linear-gradient(180deg, rgba(20, 58, 42, 0.88) 0%, rgba(11, 34, 24, 0.92) 100%);
+  backdrop-filter: var(--blur-lg);
+  -webkit-backdrop-filter: var(--blur-lg);
+  color: rgba(255, 255, 255, 0.9);
   display: flex;
   flex-direction: column;
   position: fixed;
@@ -267,7 +294,7 @@ h1, h2, h3, h4, h5 {
   z-index: 120;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
   transform: translateX(-100%);
   transition: transform var(--transition);
   padding-top: var(--safe-top);
@@ -285,7 +312,7 @@ h1, h2, h3, h4, h5 {
   align-items: center;
   gap: 0.75rem;
   padding: 1.15rem 1.2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
 
@@ -305,35 +332,35 @@ h1, h2, h3, h4, h5 {
   height: 40px;
   min-width: 40px;
   border-radius: 11px;
-  background: linear-gradient(135deg, var(--forest-500), var(--gold-500));
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
   font-weight: 800;
   font-size: 1.15rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   overflow: hidden;
 }
 
 .brand-info h2, .brand-info h3, .brand-info strong,
 .sidebar-brand h2, .sidebar .logo h1 {
   color: #ffffff;
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   display: block;
 }
 .brand-info span, .brand-info small,
 .sidebar-brand span, .sidebar-brand small,
 .sidebar .logo p {
-  color: rgba(255, 255, 255, 0.58);
-  font-size: 0.7rem;
-  letter-spacing: 0.07em;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .sidebar-nav, .nav-menu {
   flex: 1;
-  padding: 0.85rem 0.75rem;
+  padding: 0.85rem 0.7rem;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -344,13 +371,13 @@ h1, h2, h3, h4, h5 {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.5);
   padding: 0.75rem 0.75rem 0.3rem;
 }
 
 .sidebar-divider {
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.12);
   margin: 0.55rem 0.75rem;
 }
 
@@ -358,11 +385,11 @@ h1, h2, h3, h4, h5 {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 44px; /* Touch target */
-  padding: 0.65rem 0.85rem;
+  min-height: 42px;
+  padding: 0.6rem 0.85rem;
   border-radius: var(--radius-sm);
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
   font-weight: 500;
   transition: all var(--transition);
 }
@@ -370,25 +397,26 @@ h1, h2, h3, h4, h5 {
 .nav-link i, .sidebar-nav a i, .nav-menu a i {
   width: 20px;
   text-align: center;
-  font-size: 0.98rem;
-  opacity: 0.88;
+  font-size: 0.96rem;
+  opacity: 0.9;
 }
 
 .nav-link:hover, .sidebar-nav a:hover, .nav-menu a:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
 }
 
 .nav-link.active, .sidebar-nav a.active, .nav-menu a.active {
-  background: linear-gradient(90deg, var(--forest-600), var(--forest-700));
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(31, 111, 74, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .sidebar-bottom, .sidebar-footer {
   padding: 0.9rem 1rem 1.15rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
@@ -408,14 +436,14 @@ h1, h2, h3, h4, h5 {
   background: linear-gradient(135deg, var(--gold-500), var(--forest-500));
   color: #ffffff;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.user-details strong { display: block; font-size: 0.86rem; color: #ffffff; line-height: 1.2; }
-.user-details span, .user-details small { font-size: 0.74rem; color: rgba(255, 255, 255, 0.6); }
+.user-details strong { display: block; font-size: 0.84rem; color: #ffffff; line-height: 1.2; }
+.user-details span, .user-details small { font-size: 0.72rem; color: rgba(255, 255, 255, 0.65); }
 
 .logout-button, .logout-link {
   display: inline-flex;
@@ -423,26 +451,26 @@ h1, h2, h3, h4, h5 {
   justify-content: center;
   gap: 0.5rem;
   width: 100%;
-  min-height: 44px;
-  padding: 0.6rem 0.9rem;
+  min-height: 40px;
+  padding: 0.55rem 0.9rem;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   transition: all var(--transition);
 }
 .logout-button:hover, .logout-link:hover {
-  background: rgba(185, 28, 28, 0.28);
-  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(185, 28, 28, 0.34);
+  border-color: rgba(248, 113, 113, 0.5);
   color: #ffffff;
 }
 
 .sidebar-version {
   font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(255, 255, 255, 0.42);
   text-align: center;
 }
 
@@ -450,7 +478,7 @@ h1, h2, h3, h4, h5 {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(13, 36, 27, 0.5);
+  background: rgba(8, 24, 17, 0.48);
   backdrop-filter: blur(2px);
   z-index: 110;
 }
@@ -459,7 +487,7 @@ h1, h2, h3, h4, h5 {
   display: block;
 }
 
-/* Main Area (Full width on mobile) */
+/* Main Area */
 .main, .main-content {
   flex: 1;
   width: 100%;
@@ -469,11 +497,12 @@ h1, h2, h3, h4, h5 {
   min-height: 100vh;
 }
 
-/* Sticky Topbar */
+/* Sticky Glass Topbar */
 .topbar, .top-bar {
   min-height: var(--topbar-height);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px);
+  background: var(--bg-glass-subtle);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
   border-bottom: 1px solid var(--border);
   padding: 0.65rem 1rem;
   padding-top: max(0.65rem, var(--safe-top));
@@ -494,9 +523,7 @@ h1, h2, h3, h4, h5 {
   min-width: 0;
 }
 
-.topbar-left > div, .top-bar-left > div {
-  min-width: 0;
-}
+.topbar-left > div, .top-bar-left > div { min-width: 0; }
 
 .menu-toggle {
   display: inline-flex;
@@ -504,8 +531,8 @@ h1, h2, h3, h4, h5 {
   height: 42px;
   min-width: 42px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-surface);
+  border: 1px solid var(--border-dark);
+  background: var(--bg-glass-strong);
   color: var(--text-main);
   font-size: 1.15rem;
   align-items: center;
@@ -516,8 +543,8 @@ h1, h2, h3, h4, h5 {
 .page-title h1, .page-title h2,
 .topbar h1, .topbar h2,
 .top-bar h1, .top-bar h2 {
-  font-size: 1.08rem;
-  color: var(--text-main);
+  font-size: 1.02rem;
+  color: var(--forest-950);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -525,10 +552,9 @@ h1, h2, h3, h4, h5 {
 .topbar p, .top-bar p, .welcome-text {
   font-size: 0.78rem;
   color: var(--text-muted);
-  display: none; /* Hidden on narrow mobile to save space */
+  display: none;
 }
 
-/* Topbar user details compact on mobile */
 .top-bar .user-profile > div:last-child,
 .topbar .user-details {
   display: none;
@@ -537,13 +563,13 @@ h1, h2, h3, h4, h5 {
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.65rem;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
   border-radius: 99px;
-  background: var(--forest-100);
-  color: var(--forest-800);
-  font-size: 0.74rem;
-  font-weight: 600;
+  background: var(--income-bg);
+  color: var(--income-color);
+  font-size: 0.72rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -551,12 +577,12 @@ h1, h2, h3, h4, h5 {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.28rem 0.6rem;
+  padding: 0.28rem 0.65rem;
   border-radius: 99px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-dark);
   color: var(--text-muted);
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -573,28 +599,31 @@ h1, h2, h3, h4, h5 {
   gap: 1rem;
 }
 
-/* Farm Overview Banner */
+/* Farm Overview Glass Banner */
 .farm-welcome, .farm-info {
-  background: linear-gradient(125deg, var(--forest-900) 0%, var(--forest-700) 100%);
-  color: #ffffff;
-  border-radius: var(--radius-md);
-  padding: 1.2rem;
+  background: var(--bg-glass-subtle);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.3rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.85rem;
-  box-shadow: var(--shadow-sm);
+  gap: 0.75rem;
+  box-shadow: var(--shadow-md);
   position: relative;
   overflow: hidden;
 }
 .farm-welcome h1, .farm-welcome h2, .farm-info h1, .farm-info h2 {
-  color: #ffffff;
-  font-size: 1.25rem;
+  color: var(--forest-950);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
 }
 .farm-welcome p, .farm-info p {
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 0.86rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
   margin-top: 0.2rem;
 }
 .eyebrow {
@@ -602,13 +631,13 @@ h1, h2, h3, h4, h5 {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--gold-100);
+  color: var(--forest-700);
   display: block;
   margin-bottom: 0.2rem;
 }
 .farm-type {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-dark);
   border-radius: var(--radius-sm);
   padding: 0.5rem 0.85rem;
   width: 100%;
@@ -618,9 +647,9 @@ h1, h2, h3, h4, h5 {
   font-size: 0.66rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--text-muted);
 }
-.farm-type strong { color: #ffffff; font-size: 0.92rem; }
+.farm-type strong { color: var(--forest-950); font-size: 0.92rem; }
 
 /* Page Heading Row */
 .page-heading {
@@ -629,29 +658,31 @@ h1, h2, h3, h4, h5 {
   align-items: stretch;
   gap: 0.75rem;
 }
-.page-heading h1, .page-heading h2 { font-size: 1.25rem; }
+.page-heading h1, .page-heading h2 { font-size: 1.25rem; color: var(--forest-950); }
 .page-heading p { font-size: 0.84rem; color: var(--text-muted); }
 
 /* ==========================================================================
-   4. KPI / Stat Cards (1-col mobile -> 2-col tablet -> auto desktop)
+   4. Glass KPI / Stat Cards
    ========================================================================== */
 .stats-grid, .dashboard-cards, .cards, .report-stats {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.8rem;
+  gap: 0.85rem;
 }
 
 .stat-card, .summary-card,
 .report-stat-income, .report-stat-expense,
 .report-stat-profit, .report-stat-transactions {
-  background: var(--bg-surface);
+  background: var(--bg-glass-subtle);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1rem 1.1rem;
-  box-shadow: var(--shadow-xs);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 .stat-top {
@@ -664,24 +695,24 @@ h1, h2, h3, h4, h5 {
 .stat-info span, .stat-card p, .summary-card p {
   font-size: 0.82rem;
   color: var(--text-muted);
-  font-weight: 500;
+  font-weight: 600;
 }
 .stat-card h2, .stat-card h3, .summary-card h2, .summary-card h3 {
-  font-size: 1.38rem;
+  font-size: clamp(1.25rem, 1.9vw, 1.62rem);
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--forest-950);
   word-break: break-word;
 }
 
 .stat-icon, .summary-icon, .report-section-icon, .report-export-icon {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 99px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   background: var(--forest-100);
   color: var(--forest-700);
 }
@@ -691,23 +722,34 @@ h1, h2, h3, h4, h5 {
 .balance-icon, .report-stat-profit .stat-icon  { background: var(--balance-bg); color: var(--balance-color); }
 .transaction-icon, .report-stat-transactions .stat-icon { background: var(--gold-100); color: var(--gold-600); }
 
-.report-stat-income   { border-top: 3px solid var(--income-color); }
-.report-stat-expense  { border-top: 3px solid var(--expense-color); }
-.report-stat-profit   { border-top: 3px solid var(--balance-color); }
-.report-stat-transactions { border-top: 3px solid var(--gold-500); }
+.stat-trend {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.stat-trend.positive { color: var(--income-color); }
+.stat-trend.negative { color: var(--expense-color); }
+.stat-trend.neutral  { color: var(--text-muted); }
 
 /* ==========================================================================
-   5. Cards, Panels & Section Headers
+   5. Glass Cards, Panels & Split Grids
    ========================================================================== */
 .content-card, .content-panel, .form-section,
 .inventory-form-section, .table-section, .settings-card,
 .report-filter-card, .report-table-card, .report-export-card,
 .account-section {
-  background: var(--bg-surface);
+  background: var(--bg-glass-subtle);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1.1rem;
-  box-shadow: var(--shadow-xs);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow-md);
+}
+
+.dashboard-grid, .split-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
 }
 
 .card-header, .section-header, .section-heading,
@@ -717,15 +759,15 @@ h1, h2, h3, h4, h5 {
   justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
-  margin-bottom: 0.95rem;
+  margin-bottom: 0.85rem;
 }
 
 .card-header h2, .card-header h3,
 .section-header h2, .section-header h3,
 .section-heading h2, .section-heading h3,
 .panel-heading h2, .panel-heading h3 {
-  font-size: 1.02rem;
-  color: var(--text-main);
+  font-size: 1rem;
+  color: var(--forest-950);
 }
 
 .card-header p, .section-header p, .section-heading p {
@@ -735,7 +777,7 @@ h1, h2, h3, h4, h5 {
 }
 
 .view-link {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--forest-700);
   display: inline-flex;
@@ -743,531 +785,6 @@ h1, h2, h3, h4, h5 {
   gap: 0.3rem;
 }
 
-.report-export-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.85rem;
-}
-.report-export-info h3 { font-size: 1rem; }
-.report-export-info p { font-size: 0.84rem; color: var(--text-muted); }
-
 /* ==========================================================================
-   6. Touch-Friendly Forms, Inputs & Search (16px font prevents iOS zoom)
-   ========================================================================== */
-.form-grid, .report-filter-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.85rem;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin-bottom: 0.85rem;
-}
-.form-grid .form-group, .report-filter-grid .form-group { margin-bottom: 0; }
-.form-group.full-width { grid-column: 1 / -1; }
-
-label {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--text-main);
-}
-
-input[type="text"], input[type="email"], input[type="password"],
-input[type="number"], input[type="date"], input[type="tel"],
-input[type="search"], input[type="month"], select, textarea {
-  width: 100%;
-  min-height: 44px; /* Touch target */
-  padding: 0.65rem 0.85rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-dark);
-  background: var(--bg-surface);
-  color: var(--text-main);
-  font-size: 16px; /* Prevents iOS Safari auto;
-   }
-   /* =========================================
-   SHARED BUTTON STYLES
-========================================= */
-
-.btn,
-.settings-save-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 11px 18px;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    background: #176b43;
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background .2s ease, transform .2s ease;
-}
-
-.btn:hover,
-.settings-save-btn:hover {
-    background: #104f34;
-}
-
-.btn:active,
-.settings-save-btn:active {
-    transform: translateY(1px);
-}
-
-.btn:disabled,
-.settings-save-btn:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-    transform: none;
-}
-
-/* Button variations */
-
-.btn-secondary {
-    background: #ffffff;
-    color: #34443b;
-    border-color: #dfe7e1;
-}
-
-.btn-secondary:hover {
-    background: #f5f8f6;
-}
-
-.btn-danger {
-    background: #dc3545;
-    color: #ffffff;
-}
-
-.btn-danger:hover {
-    background: #b02a37;
-}
-
-.btn-success {
-    background: #198754;
-    color: #ffffff;
-}
-
-.btn-success:hover {
-    background: #146c43;
-}
-
-.btn-outline {
-    background: transparent;
-    color: #176b43;
-    border-color: #176b43;
-}
-
-.btn-outline:hover {
-    background: #eaf5ef;
-}
-
-.btn-small {
-    padding: 8px 12px;
-    font-size: 12px;
-}
-
-.btn-block {
-    width: 100%;
-}
-/* ==========================================================================
-   SHARED BUTTON SYSTEM
-   ========================================================================== */
-
-.btn,
-button.btn,
-.settings-save-btn,
-button[type="submit"] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0.65rem 1.1rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    background: var(--forest-700);
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 0.88rem;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: all var(--transition);
-}
-
-.btn:hover,
-.settings-save-btn:hover,
-button[type="submit"]:hover {
-    background: var(--forest-800);
-    color: #ffffff;
-    transform: translateY(-1px);
-}
-
-.btn:disabled,
-.settings-save-btn:disabled,
-button[type="submit"]:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-    transform: none;
-}
-
-/* Secondary button */
-.btn-secondary {
-    background: var(--bg-surface);
-    color: var(--text-main);
-    border-color: var(--border-dark);
-}
-
-.btn-secondary:hover {
-    background: var(--bg-subtle);
-    color: var(--text-main);
-}
-
-/* Success button */
-.btn-success {
-    background: var(--income-color);
-    color: #ffffff;
-}
-
-/* Danger button */
-.btn-danger {
-    background: var(--expense-color);
-    color: #ffffff;
-}
-
-/* Outline button */
-.btn-outline {
-    background: transparent;
-    color: var(--forest-700);
-    border-color: var(--forest-700);
-}
-
-.btn-outline:hover {
-    background: var(--forest-50);
-    color: var(--forest-800);
-}
-
-/* Small button */
-.btn-small {
-    min-height: 36px;
-    padding: 0.4rem 0.75rem;
-    font-size: 0.78rem;
-}
-
-/* Full-width button */
-.btn-block {
-    width: 100%;
-}
-
-/* Button groups */
-.button-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-}
-
-@media (max-width: 480px) {
-    .button-group .btn {
-        flex: 1 1 auto;
-    }
-}
-   ```css
-/* Full-page background image */
-body {
-  background:
-    linear-gradient(
-      rgba(8, 11, 20, 0.88),
-      rgba(8, 11, 20, 0.94)
-    ),
-    url("Gemini_Generated_Image_76cc11431fcb4b69.jpeg") center center / cover fixed no-repeat;
-
-  background-color: var(--bg);
-  background-attachment: fixed;
-}
-
-/* Keep sections transparent so the background is visible */
-.section-block {
-  background-color: transparent;
-}
-
-/* Improve readability of cards */
-.stat-card,
-.skill-card,
-.project-card,
-.contact-card,
-.contact-form {
-  background: rgba(17, 24, 42, 0.82);
-  backdrop-filter: blur(12px);
-}
-
-/* Mobile background support */
-@media (max-width: 760px) {
-  body {
-    background-attachment: scroll;
-  }
-}
-```css
-/* =========================================================
-   FARM MANAGEMENT — BACKGROUND IMAGE & GLASS UI
-   Image file must be in the same folder as style.css
-   ========================================================= */
-
-:root {
-  --glass-bg: rgba(255, 255, 255, 0.78);
-  --glass-bg-strong: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.65);
-  --glass-shadow: 0 12px 35px rgba(13, 36, 27, 0.12);
-}
-
-/* Main background image */
-body {
-  background-color: #e8eee7;
-  background-image:
-    linear-gradient(
-      rgba(13, 36, 27, 0.48),
-      rgba(13, 36, 27, 0.48)
-    ),
-    url("Élevages de caprins et fromages de chèvre Sénégal _ Facebook.jpeg");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  background-clip: border-box;
-}
-
-/* Keep the background visible behind the application */
-.app-layout,
-.wrapper,
-.main,
-.main-content {
-  background: transparent;
-}
-
-/* Glass cards and dashboard statistics */
-.stat-card,
-.summary-card,
-.report-stat-income,
-.report-stat-expense,
-.report-stat-profit,
-.report-stat-transactions,
-.content-card,
-.content-panel,
-.form-section,
-.inventory-form-section,
-.settings-card,
-.account-section,
-.report-filter-card,
-.report-table-card,
-.report-export-card,
-.table-section {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  transition:
-    background 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.25s ease;
-}
-
-/* Hover effect */
-.stat-card:hover,
-.summary-card:hover,
-.content-card:hover,
-.content-panel:hover,
-.settings-card:hover {
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 16px 38px rgba(13, 36, 27, 0.16);
-}
-
-/* Glass page heading */
-.page-heading {
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid var(--glass-border);
-  border-radius: 15px;
-  padding: 1.2rem;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: var(--shadow-sm);
-}
-
-/* Glass topbar */
-.topbar,
-.top-bar {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--glass-border);
-}
-
-/* Farm welcome banner */
-.farm-welcome,
-.farm-info {
-  background:
-    linear-gradient(
-      120deg,
-      rgba(13, 36, 27, 0.92),
-      rgba(31, 111, 74, 0.82)
-    );
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: var(--glass-shadow);
-}
-
-/* Table wrapper: allows horizontal scrolling on phones */
-.table-section,
-.table-container,
-.table-responsive,
-.table-wrapper {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  border-radius: 14px;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Tables */
-table {
-  width: 100%;
-  min-width: 680px;
-  border-collapse: separate;
-  border-spacing: 0;
-  background: rgba(255, 255, 255, 0.72);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-/* Table headings */
-table thead th {
-  background: rgba(20, 54, 40, 0.94);
-  color: #ffffff;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.045em;
-  padding: 0.95rem 1rem;
-  white-space: nowrap;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-/* Table body cells */
-table tbody td {
-  padding: 0.9rem 1rem;
-  color: var(--text-main);
-  font-size: 0.86rem;
-  vertical-align: middle;
-  border-bottom: 1px solid rgba(13, 36, 27, 0.09);
-}
-
-/* Alternating rows */
-table tbody tr:nth-child(even) {
-  background: rgba(230, 244, 236, 0.48);
-}
-
-table tbody tr:nth-child(odd) {
-  background: rgba(255, 255, 255, 0.65);
-}
-
-/* Row hover */
-table tbody tr:hover {
-  background: rgba(46, 161, 107, 0.13);
-}
-
-/* Last row */
-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-/* Keep important text readable */
-.stat-card h2,
-.stat-card h3,
-.summary-card h2,
-.summary-card h3,
-.content-card h2,
-.content-panel h2,
-.section-header h2,
-.card-header h2,
-table td,
-table th {
-  text-shadow: none;
-}
-
-/* Forms and inputs */
-input,
-select,
-textarea {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(125, 145, 130, 0.45);
-  backdrop-filter: blur(8px);
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--forest-600);
-  box-shadow: 0 0 0 3px rgba(46, 161, 107, 0.14);
-}
-
-/* Buttons */
-button,
-.btn,
-.button {
-  transition: all 0.22s ease;
-}
-
-button:hover,
-.btn:hover,
-.button:hover {
-  transform: translateY(-1px);
-}
-
-/* Mobile optimization */
-@media (max-width: 768px) {
-  body {
-    background-attachment: scroll;
-  }
-
-  .stat-card,
-  .summary-card,
-  .content-card,
-  .content-panel,
-  .form-section,
-  .settings-card,
-  .table-section {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  .page-heading {
-    padding: 1rem;
-  }
-
-  table {
-    min-width: 620px;
-  }
-}
-
-/* Respect reduced motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-```
+   6. Well-Aligned Glass Data Tables
+   ===============
