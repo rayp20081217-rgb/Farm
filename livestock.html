@@ -1,106 +1,115 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#146c43">
-    <meta name="description" content="Manage farm livestock records.">
+    <meta name="description" content="Manage and monitor livestock records in RAYP Farm.">
     <title>Livestock Management | RAYP Farm</title>
 
     <link rel="icon" href="logo.png">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
-<body>
+<body class="dashboard-page">
 
 <div class="app-layout">
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-        <div class="sidebar-brand">
-            <div class="brand-logo">R</div>
-            <div>
-                <h2>RAYP Farm</h2>
-                <small>Management System</small>
-            </div>
-        </div>
+
+        <a href="dashboard.html" class="sidebar-brand">
+            <span class="brand-icon">F</span>
+            <span>
+                <strong>Farm Management</strong>
+                <small>MANAGEMENT SYSTEM</small>
+            </span>
+        </a>
 
         <div class="sidebar-label">MAIN MENU</div>
 
         <nav class="sidebar-nav">
-            <a href="dashboard.html">
+
+            <a href="dashboard.html" class="nav-link">
                 <i class="fas fa-th-large"></i>
                 <span>Dashboard</span>
             </a>
 
-            <a href="finance.html">
+            <a href="finance.html" class="nav-link">
                 <i class="fas fa-wallet"></i>
-                <span>Financial Management</span>
+                <span>Finance</span>
             </a>
 
-            <a href="income.html">
+            <a href="income.html" class="nav-link">
                 <i class="fas fa-arrow-trend-up"></i>
                 <span>Income</span>
             </a>
 
-            <a href="expenses.html">
+            <a href="expenses.html" class="nav-link">
                 <i class="fas fa-arrow-trend-down"></i>
                 <span>Expenses</span>
             </a>
 
-            <a href="workers.html">
-                <i class="fas fa-users"></i>
-                <span>Workers</span>
-            </a>
-
-            <a href="inventory.html">
-                <i class="fas fa-boxes-stacked"></i>
-                <span>Inventory</span>
-            </a>
-
-            <a href="crops.html">
+            <a href="crops.html" class="nav-link">
                 <i class="fas fa-seedling"></i>
                 <span>Crop Management</span>
             </a>
 
-            <a href="livestock.html" class="active">
+            <a href="livestock.html" class="nav-link active">
                 <i class="fas fa-cow"></i>
                 <span>Livestock</span>
             </a>
 
-            <a href="assets.html">
+            <a href="inventory.html" class="nav-link">
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Inventory</span>
+            </a>
+
+            <a href="workers.html" class="nav-link">
+                <i class="fas fa-users"></i>
+                <span>Workers</span>
+            </a>
+
+            <a href="assets.html" class="nav-link">
                 <i class="fas fa-tractor"></i>
                 <span>Farm Assets</span>
             </a>
 
-            <a href="loans.html">
+            <a href="loans.html" class="nav-link">
                 <i class="fas fa-hand-holding-dollar"></i>
                 <span>Loans</span>
             </a>
 
-            <a href="reports.html">
+            <a href="reports.html" class="nav-link">
                 <i class="fas fa-chart-pie"></i>
                 <span>Reports</span>
             </a>
 
-            <a href="staff.html">
+        </nav>
+
+        <div class="sidebar-label">ADMINISTRATION</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="staff.html" class="nav-link">
                 <i class="fas fa-user-shield"></i>
-                <span>Staff & Users</span>
+                <span>Staff &amp; Users</span>
             </a>
 
-            <a href="settings.html">
+            <a href="settings.html" class="nav-link">
                 <i class="fas fa-gear"></i>
                 <span>Settings</span>
             </a>
+
         </nav>
 
         <div class="sidebar-bottom">
+
             <div class="user-profile">
                 <div class="user-avatar" id="userAvatar">U</div>
-                <div class="user-info">
+
+                <div class="user-details">
                     <strong id="userName">Loading...</strong>
                     <small id="userRole">Farm Member</small>
                 </div>
@@ -110,15 +119,21 @@
                 <i class="fas fa-right-from-bracket"></i>
                 <span>Logout</span>
             </button>
+
         </div>
+
     </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
         <!-- HEADER -->
         <header class="topbar">
+
             <div class="topbar-left">
+
                 <button type="button" id="menuToggle" class="menu-toggle">
                     <i class="fas fa-bars"></i>
                 </button>
@@ -127,32 +142,58 @@
                     <h2>Livestock Management</h2>
                     <p>Manage and monitor your farm animals.</p>
                 </div>
+
             </div>
 
             <div class="topbar-right">
-                <div class="farm-info">
-                    <i class="fas fa-house"></i>
-                    <span id="farmName">My Farm</span>
+
+                <div class="date-label">
+                    <i class="far fa-calendar"></i>
+                    <span id="currentDate">Loading date...</span>
+                </div>
+
+                <div class="status-pill">
+                    <span></span>
+                    System active
                 </div>
 
                 <div class="user-avatar top-avatar" id="topAvatar">U</div>
+
             </div>
+
         </header>
 
         <!-- PAGE CONTENT -->
-        <section class="page-content">
+        <section class="dashboard-content">
 
-            <div class="page-heading">
+            <!-- PAGE HEADING -->
+            <div class="section-heading">
+
                 <div>
                     <h1>Livestock Overview</h1>
-                    <p>Track animal populations, health and farm production.</p>
+                    <p>Track animal populations, health and farm records.</p>
                 </div>
 
-                <button type="button" class="btn btn-primary"
-                        id="openLivestockForm">
+                <button type="button" class="btn btn-primary" id="openLivestockForm">
                     <i class="fas fa-plus"></i>
                     Add Livestock
                 </button>
+
+            </div>
+
+            <!-- FARM BANNER -->
+            <div class="farm-welcome">
+
+                <div>
+                    <span class="welcome-label">FARM MANAGEMENT</span>
+                    <h2 id="farmName">My Farm</h2>
+                    <p id="farmLocation">Livestock and animal records</p>
+                </div>
+
+                <div class="welcome-icon">
+                    <i class="fas fa-cow"></i>
+                </div>
+
             </div>
 
             <!-- SUMMARY CARDS -->
@@ -183,7 +224,7 @@
                         <i class="fas fa-kiwi-bird"></i>
                     </div>
                     <div>
-                        <p>Goats & Sheep</p>
+                        <p>Goats &amp; Sheep</p>
                         <h3 id="totalSmallStock">0</h3>
                     </div>
                 </div>
@@ -226,18 +267,19 @@
             </div>
 
             <!-- LIVESTOCK FORM -->
-            <section class="content-card" id="livestockFormSection" hidden>
+            <section class="content-panel" id="livestockFormSection" hidden>
 
-                <div class="card-header">
+                <div class="panel-heading">
+
                     <div>
                         <h3 id="livestockFormTitle">Register Livestock</h3>
                         <p>Enter the animal or group details below.</p>
                     </div>
 
-                    <button type="button" id="closeLivestockForm"
-                            class="close-button">
+                    <button type="button" id="closeLivestockForm" class="close-button">
                         <i class="fas fa-times"></i>
                     </button>
+
                 </div>
 
                 <form id="livestockForm">
@@ -249,8 +291,7 @@
                         <div class="form-group">
                             <label for="animalName">Animal Name / Group Name *</label>
                             <input type="text" id="animalName"
-                                   placeholder="e.g. Dairy Cow 01"
-                                   required>
+                                   placeholder="e.g. Dairy Cow 01" required>
                         </div>
 
                         <div class="form-group">
@@ -269,14 +310,12 @@
 
                         <div class="form-group">
                             <label for="animalBreed">Breed</label>
-                            <input type="text" id="animalBreed"
-                                   placeholder="Enter breed">
+                            <input type="text" id="animalBreed" placeholder="Enter breed">
                         </div>
 
                         <div class="form-group">
                             <label for="animalTag">Animal Tag / Identification</label>
-                            <input type="text" id="animalTag"
-                                   placeholder="e.g. COW-001">
+                            <input type="text" id="animalTag" placeholder="e.g. COW-001">
                         </div>
 
                         <div class="form-group">
@@ -370,37 +409,40 @@
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary"
-                                id="saveLivestock">
+
+                        <button type="submit" class="btn btn-primary" id="saveLivestock">
                             <i class="fas fa-save"></i>
                             Save Livestock
                         </button>
 
-                        <button type="reset" class="btn btn-secondary"
-                                id="resetLivestockForm">
+                        <button type="reset" class="btn btn-secondary" id="resetLivestockForm">
                             Reset
                         </button>
+
                     </div>
 
                 </form>
+
             </section>
 
             <!-- LIVESTOCK TABLE -->
-            <section class="content-card">
+            <section class="content-panel">
 
-                <div class="card-header">
+                <div class="panel-heading">
+
                     <div>
                         <h3>Livestock Records</h3>
                         <p>View and manage registered animals.</p>
                     </div>
 
-                    <button type="button" class="btn btn-secondary"
-                            id="exportLivestock">
+                    <button type="button" class="btn btn-secondary" id="exportLivestock">
                         <i class="fas fa-file-export"></i>
                         Export
                     </button>
+
                 </div>
 
+                <!-- SEARCH AND FILTERS -->
                 <div class="table-toolbar">
 
                     <div class="search-box">
@@ -430,8 +472,11 @@
 
                 </div>
 
-                <div class="table-responsive">
+                <!-- TABLE -->
+                <div class="table-wrapper">
+
                     <table class="data-table">
+
                         <thead>
                             <tr>
                                 <th>Animal / Group</th>
@@ -450,7 +495,9 @@
                                 <td colspan="8">Loading livestock records...</td>
                             </tr>
                         </tbody>
+
                     </table>
+
                 </div>
 
                 <div class="table-footer">
@@ -466,32 +513,32 @@
 </div>
 
 <style>
-#livestockFormSection[hidden] {
-    display: none !important;
-}
+    #livestockFormSection[hidden] {
+        display: none !important;
+    }
 
-#livestockFormSection:not([hidden]) {
-    display: block !important;
-}
+    #livestockFormSection:not([hidden]) {
+        display: block !important;
+    }
 
-.full-width {
-    grid-column: 1 / -1;
-}
+    .full-width {
+        grid-column: 1 / -1;
+    }
 
-.close-button {
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-size: 18px;
-    padding: 8px;
-}
+    .close-button {
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-size: 18px;
+        padding: 8px;
+    }
 
-.form-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 20px;
-    flex-wrap: wrap;
-}
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
 </style>
 
 <!-- SCRIPTS -->
