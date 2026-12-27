@@ -1,8 +1,10 @@
+
 /* ==========================================================================
    FARM MANAGEMENT SYSTEM — Glass Canopy Design System (style.css)
-   Theme: Deep Forest, Emerald, Harvest Gold & Frosted Glass
-   Covers: Auth, Farm Setup, Dashboard, Finance, Expenses, Crops, Livestock,
-           Inventory, Workers, Reports, Staff & Settings
+   Matched to the RAYP Farm Frosted Glass Login & Dashboard Aesthetic
+   Theme: Deep Forest, Emerald Green (#1e824c), Warm Translucent Glass
+   Covers: Auth (Login/Register/Setup), Dashboard, Finance, Expenses, Crops,
+           Livestock, Inventory, Workers, Reports, Staff & Settings
    ========================================================================== */
 
 /* ==========================================================================
@@ -17,6 +19,8 @@
     --forest-700: #1f6f4a;
     --forest-600: #258558;
     --forest-500: #2ea16b;
+    --emerald-btn: #238652;
+    --emerald-btn-hover: #1b6d42;
     --forest-100: #e6f4ec;
     --forest-50:  #f2f9f5;
 
@@ -36,26 +40,28 @@
     --warn-bg:       #fef3c7;
 
     /* Neutrals */
-    --ink:         #1c2923;
-    --muted:       #56675e;
-    --text-light:  #7f9087;
-    --border:      rgba(13, 36, 27, 0.12);
-    --border-dark: rgba(13, 36, 27, 0.24);
+    --ink:        #16211c;
+    --ink-soft:   #2d3b34;
+    --muted:      #526259;
+    --text-light: #7c8d84;
+    --border:     rgba(255, 255, 255, 0.55);
+    --border-subtle: rgba(13, 36, 27, 0.12);
 
-    /* Glass Surfaces */
-    --glass-bg:        rgba(255, 255, 255, 0.78);
-    --glass-bg-strong: rgba(255, 255, 255, 0.92);
-    --glass-border:    rgba(255, 255, 255, 0.65);
-    --glass-shadow:    0 12px 35px rgba(13, 36, 27, 0.12);
-    --shadow-lg:       0 20px 50px rgba(13, 36, 27, 0.22);
+    /* Frosted Glass Surfaces (matched to screenshot) */
+    --glass-login:     rgba(255, 255, 255, 0.34);
+    --glass-bg:        rgba(255, 255, 255, 0.72);
+    --glass-bg-strong: rgba(255, 255, 255, 0.90);
+    --glass-border:    rgba(255, 255, 255, 0.55);
+    --glass-shadow:    0 18px 45px rgba(10, 25, 18, 0.28);
+    --card-shadow:     0 10px 30px rgba(13, 36, 27, 0.12);
 
     /* Layout & Sizing */
     --sidebar-width: 260px;
-    --topbar-height: 70px;
-    --radius-sm: 8px;
+    --topbar-height: 68px;
+    --radius-sm: 10px;
     --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
 
     /* Motion */
     --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -86,9 +92,9 @@ body {
     color: var(--ink);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
     line-height: 1.55;
-    background-color: #e8eee7;
+    background-color: #d8e1d9;
     background-image:
-        linear-gradient(rgba(13, 36, 27, 0.48), rgba(13, 36, 27, 0.48)),
+        linear-gradient(rgba(13, 36, 27, 0.25), rgba(13, 36, 27, 0.35)),
         url("assets/farm-bg.jpg");
     background-position: center;
     background-size: cover;
@@ -135,7 +141,7 @@ h1, h2, h3, h4, h5 {
     display: none !important;
 }
 
-/* Tabular numbers for currency (UGX) and metrics */
+/* Tabular numbers for UGX & stats */
 .stat-card h2,
 .stat-card h3,
 .summary-card h2,
@@ -147,14 +153,15 @@ table td,
     font-variant-numeric: tabular-nums;
 }
 
-/* Custom Scrollbars */
+/* Scrollbars */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(13, 36, 27, 0.25); border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(13, 36, 27, 0.4); }
+::-webkit-scrollbar-thumb:hover { background: rgba(13, 36, 27, 0.42); }
 
 /* ==========================================================================
-   3. AUTH PAGES (index.html, register.html, farm-setup.html)
+   3. AUTH PAGES — FROSTED GLASS LOGIN / REGISTER / FARM SETUP
+   (Matched to RAYP Farm screenshot)
    ========================================================================== */
 
 .auth-page,
@@ -164,89 +171,229 @@ table td,
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem 1rem;
-    background:
-        radial-gradient(circle at 15% 20%, rgba(46, 161, 107, 0.28), transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(212, 154, 42, 0.2), transparent 45%),
-        linear-gradient(145deg, var(--forest-950) 0%, var(--forest-900) 55%, var(--forest-800) 100%);
+    padding: 24px 16px;
+    background-color: #2b3a32;
+    background-image:
+        linear-gradient(rgba(13, 36, 27, 0.20), rgba(13, 36, 27, 0.30)),
+        url("assets/farm-bg.jpg");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
 }
 
 .auth-container,
 .login-container {
     width: 100%;
-    max-width: 440px;
+    max-width: 420px;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    align-items: center;
+    gap: 0;
+}
+
+/* Frosted Glass Card wrapping brand + form (matches screenshot) */
+.auth-card {
+    width: 100%;
+    padding: 36px 28px 28px;
+    border-radius: var(--radius-xl);
+    background: var(--glass-login);
+    backdrop-filter: blur(22px) saturate(130%);
+    -webkit-backdrop-filter: blur(22px) saturate(130%);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: var(--glass-shadow);
+    color: var(--ink);
 }
 
 .auth-brand {
     text-align: center;
+    margin-bottom: 24px;
     color: #ffffff;
 }
 
 .auth-brand .brand-logo,
 .auth-brand .brand-icon,
 .auth-brand .logo {
-    width: 60px;
-    height: 60px;
-    margin: 0 auto 0.85rem;
-    border-radius: 16px;
-    background: linear-gradient(135deg, var(--forest-500), var(--gold-500));
-    color: #ffffff;
-    font-size: 1.6rem;
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--forest-700);
+    font-size: 1.75rem;
     font-weight: 800;
     display: grid;
     place-items: center;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    border: 4px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     overflow: hidden;
 }
 
-.auth-brand h1 { color: #ffffff; font-size: 1.65rem; }
-.auth-brand p { color: rgba(255, 255, 255, 0.8); font-size: 0.92rem; margin-top: 0.35rem; }
+.auth-brand .brand-logo img,
+.auth-brand .brand-icon img,
+.auth-brand .logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 
-.auth-card {
-    background: var(--glass-bg-strong);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-xl);
-    padding: 2rem;
-    box-shadow: var(--shadow-lg);
+.auth-brand h1 {
+    color: #ffffff;
+    font-size: 1.45rem;
+    font-weight: 700;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+}
+
+.auth-brand p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.88rem;
+    margin-top: 4px;
 }
 
 .auth-heading {
-    margin-bottom: 1.5rem;
-    text-align: center;
+    margin-bottom: 20px;
+    text-align: left;
 }
 
-.auth-heading h2 { font-size: 1.35rem; margin-bottom: 0.3rem; }
-.auth-heading p { color: var(--muted); font-size: 0.9rem; }
+.auth-heading h2 {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: #0e1612;
+    margin-bottom: 6px;
+}
+
+.auth-heading p {
+    color: #1f2b25;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+/* Glass Inputs inside Auth Card */
+.auth-card .form-group {
+    position: relative;
+    margin-bottom: 14px;
+}
+
+.auth-card input:not([type="checkbox"]):not([type="radio"]) {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.35);
+    color: #111b16;
+    font-size: 0.95rem;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+}
+
+.auth-card input::placeholder {
+    color: #2c3832;
+    opacity: 0.85;
+}
+
+.auth-card input:focus {
+    outline: none;
+    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.58);
+    box-shadow: 0 0 0 3px rgba(35, 134, 82, 0.22);
+}
+
+/* Remember Me & Forgot Password Row */
+.auth-options,
+.form-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 12px 0 20px;
+    font-size: 0.88rem;
+}
+
+.remember-me {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #16211c;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.remember-me input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--emerald-btn);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.forgot-link {
+    color: var(--forest-700);
+    font-weight: 600;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+/* Primary Emerald Login Button */
+.auth-card button[type="submit"],
+.auth-card .btn-primary,
+.auth-card .login-btn {
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 10px;
+    background: var(--emerald-btn);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 6px 18px rgba(27, 109, 66, 0.35);
+    transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.auth-card button[type="submit"]:hover,
+.auth-card .btn-primary:hover,
+.auth-card .login-btn:hover {
+    background: var(--emerald-btn-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(27, 109, 66, 0.42);
+}
 
 .auth-message,
 .dashboard-message {
-    padding: 0.75rem 1rem;
+    padding: 10px 14px;
     border-radius: var(--radius-sm);
     font-size: 0.88rem;
     font-weight: 500;
-    margin-bottom: 1rem;
-    background: var(--forest-50);
-    color: var(--forest-800);
-    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--forest-900);
+    border: 1px solid rgba(255, 255, 255, 0.65);
 }
 
 .auth-switch,
 .register-link {
-    margin-top: 1.25rem;
+    margin-top: 22px;
     text-align: center;
     font-size: 0.9rem;
-    color: var(--muted);
+    color: #1c2822;
 }
 
 .auth-switch a,
 .register-link a {
-    font-weight: 600;
+    font-weight: 700;
     color: var(--forest-700);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.auth-footer {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #1c2822;
 }
 
 .auth-checking {
@@ -256,7 +403,7 @@ table td,
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(13, 36, 27, 0.92);
+    background: rgba(13, 36, 27, 0.9);
     color: #ffffff;
     font-weight: 600;
 }
@@ -304,11 +451,11 @@ table td,
     height: 100dvh;
     overflow-y: auto;
     overflow-x: hidden;
-    background: rgba(13, 36, 27, 0.94);
+    background: rgba(13, 36, 27, 0.92);
     color: rgba(255, 255, 255, 0.88);
-    border-right: 1px solid rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     transition: transform 0.28s var(--transition);
 }
 
@@ -324,16 +471,17 @@ table td,
 .sidebar-brand .brand-icon,
 .sidebar-brand .brand-logo,
 .sidebar-brand .logo {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    border-radius: 11px;
-    background: linear-gradient(135deg, var(--forest-500), var(--gold-500));
-    color: #ffffff;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--forest-700);
     font-weight: 800;
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     display: grid;
     place-items: center;
+    border: 2px solid rgba(255, 255, 255, 0.85);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     overflow: hidden;
 }
@@ -349,7 +497,7 @@ table td,
 .brand-info p,
 .sidebar-version {
     font-size: 0.72rem;
-    color: rgba(255, 255, 255, 0.55);
+    color: rgba(255, 255, 255, 0.58);
 }
 
 .sidebar-nav,
@@ -387,7 +535,7 @@ table td,
     min-height: 42px;
     padding: 10px 14px;
     border-radius: var(--radius-sm);
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.82);
     font-size: 0.88rem;
     font-weight: 600;
     transition: background var(--transition), color var(--transition), transform var(--transition);
@@ -405,9 +553,9 @@ table td,
 .sidebar-nav a.active,
 .nav-menu a.active,
 .nav-link.active {
-    background: var(--forest-700);
+    background: var(--emerald-btn);
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 
 .sidebar-nav i,
@@ -441,7 +589,7 @@ table td,
     height: 38px;
     border-radius: 50%;
     object-fit: cover;
-    background: var(--forest-600);
+    background: var(--emerald-btn);
     color: #ffffff;
     display: grid;
     place-items: center;
@@ -464,7 +612,7 @@ table td,
 
 .user-info p,
 .user-details p {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.62);
     font-size: 0.72rem;
     white-space: nowrap;
     overflow: hidden;
@@ -478,7 +626,7 @@ table td,
     justify-content: center;
     gap: 8px;
     padding: 9px 14px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: var(--radius-sm);
     background: rgba(255, 255, 255, 0.08);
     color: #ffffff;
@@ -559,7 +707,7 @@ table td,
     height: 40px;
     border: 0;
     border-radius: 10px;
-    background: var(--forest-700);
+    background: var(--emerald-btn);
     color: #ffffff;
     font-size: 1.1rem;
 }
@@ -579,9 +727,9 @@ table td,
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-lg);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--card-shadow);
 }
 
 .eyebrow {
@@ -589,7 +737,7 @@ table td,
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: var(--forest-700);
+    color: var(--emerald-btn);
     margin-bottom: 4px;
 }
 
@@ -602,13 +750,13 @@ table td,
     gap: 16px;
     margin-bottom: 22px;
     padding: 24px 26px;
-    background: linear-gradient(120deg, rgba(13, 36, 27, 0.94), rgba(31, 111, 74, 0.86));
+    background: linear-gradient(120deg, rgba(13, 36, 27, 0.92), rgba(35, 134, 82, 0.84));
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: var(--radius-lg);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--card-shadow);
 }
 
 .farm-welcome h1,
@@ -620,14 +768,14 @@ table td,
 
 .farm-welcome p,
 .farm-info p {
-    color: rgba(255, 255, 255, 0.82);
+    color: rgba(255, 255, 255, 0.85);
 }
 
 .farm-type {
     padding: 6px 14px;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     color: #ffffff;
     font-size: 0.78rem;
     font-weight: 700;
@@ -666,9 +814,9 @@ table td,
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-lg);
-    box-shadow: var(--glass-shadow);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
 }
 
@@ -678,7 +826,7 @@ table td,
 .content-panel:hover,
 .settings-card:hover {
     background: var(--glass-bg-strong);
-    box-shadow: 0 16px 38px rgba(13, 36, 27, 0.16);
+    box-shadow: 0 16px 36px rgba(13, 36, 27, 0.16);
 }
 
 .stat-card {
@@ -729,7 +877,7 @@ table td,
     height: 44px;
     border-radius: var(--radius-md);
     background: var(--forest-100);
-    color: var(--forest-700);
+    color: var(--emerald-btn);
     font-size: 1.15rem;
 }
 
@@ -754,169 +902,11 @@ table td,
 .view-link {
     font-size: 0.82rem;
     font-weight: 700;
-    color: var(--forest-700);
+    color: var(--emerald-btn);
 }
 
 .status-pill {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
-    border-radius: 99px;
-    background: var(--forest-100);
-    color: var(--forest-800);
-    font-size: 0.72rem;
-    font-weight: 700;
-    white-space: nowrap;
+    padding: 4px;
 }
-
-.report-export-card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-
-.report-export-info {
-    flex: 1;
-    min-width: 200px;
-}
-
-.accounts-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-/* ==========================================================================
-   6. FORMS & INPUTS
-   ========================================================================== */
-
-.form-grid,
-.report-filter-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-.form-group.full-width {
-    grid-column: 1 / -1;
-}
-
-label {
-    color: var(--ink);
-    font-size: 0.82rem;
-    font-weight: 700;
-}
-
-input:not([type="checkbox"]):not([type="radio"]),
-select,
-textarea {
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 1px solid rgba(125, 145, 130, 0.45);
-    border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.9);
-    color: var(--ink);
-    font-size: 0.92rem;
-    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
-}
-
-textarea {
-    min-height: 110px;
-    resize: vertical;
-    line-height: 1.55;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-    outline: none;
-    border-color: var(--forest-600);
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(46, 161, 107, 0.18);
-}
-
-input:disabled,
-select:disabled,
-textarea:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
-
-input[type="checkbox"],
-input[type="radio"] {
-    accent-color: var(--forest-600);
-}
-
-.form-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 18px;
-}
-
-/* ==========================================================================
-   7. BUTTONS
-   ========================================================================== */
-
-.btn,
-.btn-primary,
-.btn-secondary,
-.btn-danger,
-button[type="submit"] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 42px;
-    padding: 9px 18px;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    font-size: 0.86rem;
-    font-weight: 700;
-    text-align: center;
-    transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
-}
-
-.btn,
-.btn-primary,
-button[type="submit"] {
-    background: var(--forest-700);
-    color: #ffffff;
-}
-
-.btn:hover,
-.btn-primary:hover,
-button[type="submit"]:hover {
-    background: var(--forest-800);
-    box-shadow: 0 6px 16px rgba(13, 36, 27, 0.2);
-    transform: translateY(-1px);
-}
-
-.btn-secondary {
-    background: #edf4ef;
-    color: var(--forest-800);
-    border-color: var(--border);
-}
-
-.btn-secondary:hover {
-    background: #dfece3;
-    color: var(--forest-950);
-}
-
-.btn-danger {
-    background: #dc3545;
-    color: #ffffff;
-}
-
-.btn-danger:hover {
-    background: #
