@@ -1,3 +1,4 @@
+alert("RAYP REPORTS JAVASCRIPT IS LOADING!");
 console.log("RAYP FARM REPORTS JS IS LOADING!");
 document.addEventListener("DOMContentLoaded", () => {
     const db = window.farmSupabase;
