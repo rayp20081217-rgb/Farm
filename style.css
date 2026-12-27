@@ -876,3 +876,106 @@ input[type="search"], input[type="month"], select, textarea {
 .btn-block {
     width: 100%;
 }
+/* ==========================================================================
+   SHARED BUTTON SYSTEM
+   ========================================================================== */
+
+.btn,
+button.btn,
+.settings-save-btn,
+button[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0.65rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--forest-700);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.btn:hover,
+.settings-save-btn:hover,
+button[type="submit"]:hover {
+    background: var(--forest-800);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn:disabled,
+.settings-save-btn:disabled,
+button[type="submit"]:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Secondary button */
+.btn-secondary {
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border-color: var(--border-dark);
+}
+
+.btn-secondary:hover {
+    background: var(--bg-subtle);
+    color: var(--text-main);
+}
+
+/* Success button */
+.btn-success {
+    background: var(--income-color);
+    color: #ffffff;
+}
+
+/* Danger button */
+.btn-danger {
+    background: var(--expense-color);
+    color: #ffffff;
+}
+
+/* Outline button */
+.btn-outline {
+    background: transparent;
+    color: var(--forest-700);
+    border-color: var(--forest-700);
+}
+
+.btn-outline:hover {
+    background: var(--forest-50);
+    color: var(--forest-800);
+}
+
+/* Small button */
+.btn-small {
+    min-height: 36px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.78rem;
+}
+
+/* Full-width button */
+.btn-block {
+    width: 100%;
+}
+
+/* Button groups */
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+@media (max-width: 480px) {
+    .button-group .btn {
+        flex: 1 1 auto;
+    }
+}
