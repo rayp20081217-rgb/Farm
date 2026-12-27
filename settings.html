@@ -1,121 +1,477 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings | RAYP Farm</title>
- <body style="
-    background-image: url('Download free image of photo of soil bag laying on the ground_ about garden soil bag, garden, potted plant, leaf, and tree 12581670.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-">
-    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#146c43">
+    <title>Settings | Farm Management System</title>
+
+    <link rel="stylesheet" href="./style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        [hidden] { display: none !important; }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .settings-card {
+            background: #fff;
+            border: 1px solid #e6ece8;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(20,60,40,.04);
+            min-width: 0;
+        }
+
+        .settings-card.full-width { grid-column: 1 / -1; }
+
+        .settings-card-header {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 22px;
+        }
+
+        .settings-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #eaf5ef;
+            color: #176b43;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .settings-card-header h3 {
+            margin: 0 0 5px;
+            color: #1c2923;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .settings-card-header p {
+            margin: 0;
+            color: #718078;
+            font-size: 12px;
+        }
+
+        .settings-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .settings-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .settings-field.full { grid-column: 1 / -1; }
+
+        .settings-field label {
+            color: #34443b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .settings-field input,
+        .settings-field select,
+        .settings-field textarea {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 12px 13px;
+            border: 1px solid #dfe7e1;
+            border-radius: 9px;
+            background: #fff;
+            color: #1c2923;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .settings-field input:focus,
+        .settings-field select:focus,
+        .settings-field textarea:focus {
+            border-color: #176b43;
+            box-shadow: 0 0 0 3px rgba(23,107,67,.09);
+        }
+
+        .settings-field textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .settings-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        .settings-save-btn {
+            border: none;
+            border-radius: 9px;
+            padding: 12px 19px;
+            background: #176b43;
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .settings-save-btn:hover { background: #104f34; }
+        .settings-save-btn:disabled { opacity: .65; cursor: not-allowed; }
+
+        .account-info {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .account-item {
+            min-width: 0;
+            padding: 17px;
+            background: #f5f8f6;
+            border: 1px solid #e6ece8;
+            border-radius: 11px;
+        }
+
+        .account-item span {
+            display: block;
+            margin-bottom: 8px;
+            color: #718078;
+            font-size: 11px;
+        }
+
+        .account-item strong {
+            display: block;
+            color: #1c2923;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .settings-note {
+            margin-top: 18px;
+            padding: 13px 15px;
+            background: #f5f8f6;
+            border-radius: 9px;
+            color: #718078;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .settings-message {
+            padding: 13px 16px;
+            margin-bottom: 20px;
+            border-radius: 9px;
+            font-size: 13px;
+        }
+
+        .settings-message.success {
+            background: #eaf5ef;
+            color: #146c43;
+        }
+
+        .settings-message.error {
+            background: #fff0ef;
+            color: #b42318;
+        }
+
+        @media (max-width: 850px) {
+            .settings-grid { grid-template-columns: 1fr; }
+            .settings-card.full-width { grid-column: auto; }
+        }
+
+        @media (max-width: 600px) {
+            .settings-card { padding: 17px; }
+            .settings-form-grid { grid-template-columns: 1fr; }
+            .settings-field.full { grid-column: auto; }
+            .account-info { grid-template-columns: 1fr; }
+            .settings-actions { justify-content: stretch; }
+            .settings-save-btn { width: 100%; }
+        }
+    </style>
 </head>
 
-<body>
+<body class="dashboard-page auth-checking">
 
-<div class="wrapper">
+<div class="app-layout">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
 
-        <div class="logo">
-            <h1>RAYP</h1>
-            <p>Farm Management System</p>
-        </div>
+        <a href="dashboard.html" class="sidebar-brand">
+            <span class="brand-icon">F</span>
+            <span>
+                <strong>Farm Management</strong>
+                <small>MANAGEMENT SYSTEM</small>
+            </span>
+        </a>
 
-        <nav class="nav-menu">
+        <div class="sidebar-section-label">MAIN MENU</div>
 
-            <a href="dashboard.html">🏠 Dashboard</a>
-            <a href="income.html">💰 Income</a>
-            <a href="expenses.html">💸 Expenses</a>
-            <a href="workers.html">👨‍🌾 Workers</a>
-            <a href="inventory.html">📦 Inventory</a>
-            <a href="crops.html">🌱 Crops</a>
-            <a href="reports.html">📊 Reports</a>
-            <a href="settings.html" class="active">⚙️ Settings</a>
-
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link"><span class="nav-icon">▦</span><span>Dashboard</span></a>
+            <a href="finance.html" class="nav-link"><span class="nav-icon">▤</span><span>Financial Management</span></a>
+            <a href="income.html" class="nav-link"><span class="nav-icon">↗</span><span>Income</span></a>
+            <a href="expenses.html" class="nav-link"><span class="nav-icon">↙</span><span>Expenses</span></a>
+            <a href="crops.html" class="nav-link"><span class="nav-icon">♧</span><span>Crop Management</span></a>
+            <a href="livestock.html" class="nav-link"><span class="nav-icon">♙</span><span>Livestock</span></a>
+            <a href="inventory.html" class="nav-link"><span class="nav-icon">▣</span><span>Inventory</span></a>
+            <a href="workers.html" class="nav-link"><span class="nav-icon">♧</span><span>Workers</span></a>
+            <a href="assets.html" class="nav-link"><span class="nav-icon">▰</span><span>Farm Assets</span></a>
+            <a href="loans.html" class="nav-link"><span class="nav-icon">▥</span><span>Loans</span></a>
+            <a href="reports.html" class="nav-link"><span class="nav-icon">▧</span><span>Reports</span></a>
         </nav>
 
-        <div class="sidebar-footer">
-            <button class="btn-danger" onclick="logout()">
-                🚪 Logout
+        <div class="sidebar-section-label">ADMINISTRATION</div>
+
+        <nav class="sidebar-nav">
+            <a href="staff.html" class="nav-link"><span class="nav-icon">♙</span><span>Staff &amp; Users</span></a>
+            <a href="settings.html" class="nav-link active"><span class="nav-icon">⚙</span><span>Settings</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-details">
+                    <strong id="userName">Loading...</strong>
+                    <small id="userRole">User</small>
+                </div>
+            </div>
+
+            <button type="button" class="logout-button" id="logoutButton">
+                <span>↪</span> Logout
             </button>
         </div>
 
     </aside>
 
-    <!-- Main Content -->
-    <main class="main">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-        <!-- Header -->
-        <div class="top-bar">
+    <main class="main-content">
 
-            <h2>⚙️ User Management</h2>
-
-            <div class="user-profile">
-                <img id="userPhoto"
-                     src="images/default-profile.png"
-                     alt="Profile Photo">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle" id="menuToggle">☰</button>
+                <div>
+                    <h1>Settings</h1>
+                    <p>Manage your farm and system preferences.</p>
+                </div>
             </div>
 
-        </div>
+            <div class="topbar-right">
+                <div class="date-label" id="currentDate"></div>
+                <div class="status-pill"><span></span> Administration</div>
+            </div>
+        </header>
 
-        <!-- Create Account -->
-        <div class="settings-card">
+        <section class="dashboard-content">
 
-            <h3>Create New Account</h3>
+            <div class="farm-welcome">
+                <div>
+                    <span class="welcome-label">FARM CONFIGURATION</span>
+                    <h2 id="farmName">Your Farm</h2>
+                    <p id="farmLocation">Manage your farm information and preferences.</p>
+                </div>
+                <div class="welcome-icon">⚙</div>
+            </div>
 
-            <div class="account-section">
+            <div class="section-heading">
+                <div>
+                    <h2>System Settings</h2>
+                    <p>Configure your farm information and operating preferences.</p>
+                </div>
+            </div>
 
-                <input type="text" id="fullName" placeholder="Full Name" required>
+            <div id="settingsMessage" class="settings-message" role="status" aria-live="polite" hidden></div>
 
-                <input type="text" id="username" placeholder="Username" required>
+            <div class="settings-grid">
 
-                <input type="password" id="password" placeholder="Password" required>
+                <section class="settings-card">
 
-                <select id="role">
-                    <option value="Admin">Admin</option>
-                    <option value="Cashier">Cashier</option>
-                </select>
+                    <div class="settings-card-header">
+                        <div class="settings-icon">⌂</div>
+                        <div>
+                            <h3>Farm Information</h3>
+                            <p>Manage your farm's basic information.</p>
+                        </div>
+                    </div>
 
-                <label>Profile Picture</label>
-                <input type="file" id="profilePhoto" accept="image/*">
+                    <form id="farmSettingsForm">
+                        <div class="settings-form-grid">
 
-                <img id="previewImage"
-                     src=""
-                     alt="Preview"
-                     style="width:120px;height:120px;border-radius:50%;display:none;object-fit:cover;margin-top:10px;">
+                            <div class="settings-field full">
+                                <label for="settingsFarmName">Farm Name *</label>
+                                <input type="text" id="settingsFarmName" placeholder="Enter farm name" required>
+                            </div>
 
-                <button onclick="saveAccount()">
-                    💾 Save Account
-                </button>
+                            <div class="settings-field">
+                                <label for="settingsFarmType">Farm Type</label>
+                                <select id="settingsFarmType">
+                                    <option value="">Select farm type</option>
+                                    <option value="Crop Farming">Crop Farming</option>
+                                    <option value="Livestock Farming">Livestock Farming</option>
+                                    <option value="Mixed Farming">Mixed Farming</option>
+                                    <option value="Poultry Farming">Poultry Farming</option>
+                                    <option value="Dairy Farming">Dairy Farming</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="settingsCountry">Country</label>
+                                <input type="text" id="settingsCountry" placeholder="Uganda">
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="settingsLocation">Location</label>
+                                <input type="text" id="settingsLocation" placeholder="Enter farm location">
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="settingsDistrict">District</label>
+                                <input type="text" id="settingsDistrict" placeholder="Enter district">
+                            </div>
+
+                            <div class="settings-field full">
+                                <label for="settingsDescription">Farm Description</label>
+                                <textarea id="settingsDescription" placeholder="Describe your farm..."></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="settings-actions">
+                            <button type="submit" class="settings-save-btn" id="saveFarmSettings">
+                                Save Farm Information
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="settings-card">
+
+                    <div class="settings-card-header">
+                        <div class="settings-icon">⚙</div>
+                        <div>
+                            <h3>System Preferences</h3>
+                            <p>Configure currency, timezone and financial year.</p>
+                        </div>
+                    </div>
+
+                    <form id="systemSettingsForm">
+                        <div class="settings-form-grid">
+
+                            <div class="settings-field full">
+                                <label for="settingsCurrency">Farm Currency</label>
+                                <select id="settingsCurrency" required>
+                                    <option value="UGX">UGX - Ugandan Shilling</option>
+                                    <option value="USD">USD - US Dollar</option>
+                                    <option value="KES">KES - Kenyan Shilling</option>
+                                    <option value="TZS">TZS - Tanzanian Shilling</option>
+                                </select>
+                            </div>
+
+                            <div class="settings-field full">
+                                <label for="settingsTimezone">Timezone</label>
+                                <select id="settingsTimezone" required>
+                                    <option value="Africa/Kampala">East Africa Time - Kampala</option>
+                                    <option value="Africa/Nairobi">East Africa Time - Nairobi</option>
+                                    <option value="Africa/Dar_es_Salaam">East Africa Time - Dar es Salaam</option>
+                                    <option value="UTC">Coordinated Universal Time (UTC)</option>
+                                </select>
+                            </div>
+
+                            <div class="settings-field full">
+                                <label for="settingsFinancialYearStart">Financial Year Start</label>
+                                <input type="date" id="settingsFinancialYearStart">
+                            </div>
+
+                            <div class="settings-field full">
+                                <label for="settingsDateFormat">Date Display Format</label>
+                                <select id="settingsDateFormat">
+                                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="settings-actions">
+                            <button type="submit" class="settings-save-btn" id="saveSystemSettings">
+                                Save System Settings
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="settings-note">
+                        Currency and timezone settings apply to this farm.
+                        Date display preference is saved in this browser.
+                    </div>
+                </section>
+
+                <section class="settings-card full-width">
+
+                    <div class="settings-card-header">
+                        <div class="settings-icon">♙</div>
+                        <div>
+                            <h3>Account Information</h3>
+                            <p>Information about the currently signed-in account.</p>
+                        </div>
+                    </div>
+
+                    <div class="account-info">
+                        <div class="account-item">
+                            <span>Full Name</span>
+                            <strong id="settingsUserName">Loading...</strong>
+                        </div>
+
+                        <div class="account-item">
+                            <span>Email Address</span>
+                            <strong id="settingsUserEmail">Loading...</strong>
+                        </div>
+
+                        <div class="account-item">
+                            <span>Farm Role</span>
+                            <strong id="settingsUserRole">Loading...</strong>
+                        </div>
+                    </div>
+
+                    <div class="settings-note">
+                        Staff access and farm permissions are managed through the Staff &amp; Users module.
+                    </div>
+                </section>
 
             </div>
 
-        </div>
+            <footer class="dashboard-footer">
+                Farm Management System <span>•</span> Settings
+            </footer>
 
-        <!-- Saved Accounts -->
-        <div class="accounts-list">
-
-            <h3>Saved Accounts</h3>
-
-            <div id="accountsList">
-                <!-- Dynamic accounts appear here -->
-            </div>
-
-        </div>
+        </section>
 
     </main>
 
 </div>
 
-<script src="settings.js"></script>
-<script src="auth.js"></script>
-<script src="profile.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-client.js"></script>
+<script src="./auth-guard.js"></script>
+<script src="./dashboard.js"></script>
+<script src="./logout.js"></script>
+<script src="./settings.js"></script>
 
 </body>
 </html>
