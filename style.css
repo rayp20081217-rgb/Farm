@@ -1014,4 +1014,260 @@ body {
     background-attachment: scroll;
   }
 }
+```css
+/* =========================================================
+   FARM MANAGEMENT — BACKGROUND IMAGE & GLASS UI
+   Image file must be in the same folder as style.css
+   ========================================================= */
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-shadow: 0 12px 35px rgba(13, 36, 27, 0.12);
+}
+
+/* Main background image */
+body {
+  background-color: #e8eee7;
+  background-image:
+    linear-gradient(
+      rgba(13, 36, 27, 0.48),
+      rgba(13, 36, 27, 0.48)
+    ),
+    url("Élevages de caprins et fromages de chèvre Sénégal _ Facebook.jpeg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-clip: border-box;
+}
+
+/* Keep the background visible behind the application */
+.app-layout,
+.wrapper,
+.main,
+.main-content {
+  background: transparent;
+}
+
+/* Glass cards and dashboard statistics */
+.stat-card,
+.summary-card,
+.report-stat-income,
+.report-stat-expense,
+.report-stat-profit,
+.report-stat-transactions,
+.content-card,
+.content-panel,
+.form-section,
+.inventory-form-section,
+.settings-card,
+.account-section,
+.report-filter-card,
+.report-table-card,
+.report-export-card,
+.table-section {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    background 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* Hover effect */
+.stat-card:hover,
+.summary-card:hover,
+.content-card:hover,
+.content-panel:hover,
+.settings-card:hover {
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 16px 38px rgba(13, 36, 27, 0.16);
+}
+
+/* Glass page heading */
+.page-heading {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--glass-border);
+  border-radius: 15px;
+  padding: 1.2rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Glass topbar */
+.topbar,
+.top-bar {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* Farm welcome banner */
+.farm-welcome,
+.farm-info {
+  background:
+    linear-gradient(
+      120deg,
+      rgba(13, 36, 27, 0.92),
+      rgba(31, 111, 74, 0.82)
+    );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Table wrapper: allows horizontal scrolling on phones */
+.table-section,
+.table-container,
+.table-responsive,
+.table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 14px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Table headings */
+table thead th {
+  background: rgba(20, 54, 40, 0.94);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  padding: 0.95rem 1rem;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Table body cells */
+table tbody td {
+  padding: 0.9rem 1rem;
+  color: var(--text-main);
+  font-size: 0.86rem;
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(13, 36, 27, 0.09);
+}
+
+/* Alternating rows */
+table tbody tr:nth-child(even) {
+  background: rgba(230, 244, 236, 0.48);
+}
+
+table tbody tr:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+/* Row hover */
+table tbody tr:hover {
+  background: rgba(46, 161, 107, 0.13);
+}
+
+/* Last row */
+table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Keep important text readable */
+.stat-card h2,
+.stat-card h3,
+.summary-card h2,
+.summary-card h3,
+.content-card h2,
+.content-panel h2,
+.section-header h2,
+.card-header h2,
+table td,
+table th {
+  text-shadow: none;
+}
+
+/* Forms and inputs */
+input,
+select,
+textarea {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(125, 145, 130, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--forest-600);
+  box-shadow: 0 0 0 3px rgba(46, 161, 107, 0.14);
+}
+
+/* Buttons */
+button,
+.btn,
+.button {
+  transition: all 0.22s ease;
+}
+
+button:hover,
+.btn:hover,
+.button:hover {
+  transform: translateY(-1px);
+}
+
+/* Mobile optimization */
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .stat-card,
+  .summary-card,
+  .content-card,
+  .content-panel,
+  .form-section,
+  .settings-card,
+  .table-section {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .page-heading {
+    padding: 1rem;
+  }
+
+  table {
+    min-width: 620px;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 ```
