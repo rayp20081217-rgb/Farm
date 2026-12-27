@@ -1,13 +1,15 @@
 
 /* ==========================================================
    RAYP FARM MANAGEMENT SYSTEM
-   Premium Forest Glass UI — Complete Stylesheet
-   Responsive • Modern • Professional
+   PREMIUM GOAT FARMING GLASS DESIGN
+   Background: Élevages de caprins et fromages de chèvre Sénégal
    ========================================================== */
 
-/* ===================== 1. ROOT ===================== */
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* ==========================================================
+   1. ROOT VARIABLES
+   ========================================================== */
 
 :root {
     --forest-950: #0b2118;
@@ -48,14 +50,19 @@
     --radius-lg: 20px;
     --radius-xl: 26px;
 
-    --shadow-sm: 0 3px 12px rgba(20, 55, 35, .05);
-    --shadow-md: 0 10px 30px rgba(20, 55, 35, .08);
-    --shadow-lg: 0 20px 55px rgba(20, 55, 35, .13);
+    --shadow-sm: 0 3px 12px rgba(20,55,35,.05);
+    --shadow-md: 0 10px 30px rgba(20,55,35,.08);
+    --shadow-lg: 0 20px 55px rgba(20,55,35,.13);
 
     --transition: .25s ease;
+
+    --farm-background:
+        url("Élevages de caprins et fromages de chèvre Sénégal _ Facebook.jpeg");
 }
 
-/* ===================== 2. RESET ===================== */
+/* ==========================================================
+   2. RESET
+   ========================================================== */
 
 * {
     margin: 0;
@@ -70,11 +77,17 @@ html {
 
 body {
     font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
     color: var(--ink);
     font-size: 14px;
     line-height: 1.6;
     min-height: 100vh;
+
+    background:
+        linear-gradient(
+            rgba(242,248,243,.88),
+            rgba(242,248,243,.94)
+        ),
+        var(--farm-background) center center / cover fixed no-repeat;
 }
 
 button,
@@ -102,26 +115,13 @@ img {
     display: none !important;
 }
 
-/* ===================== 3. BACKGROUND ===================== */
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-        radial-gradient(circle at 85% 10%,
-        rgba(49, 153, 102, .07), transparent 30%),
-        radial-gradient(circle at 5% 90%,
-        rgba(214, 169, 76, .06), transparent 30%);
-}
-
-/* ===================== 4. MAIN LAYOUT ===================== */
+/* ==========================================================
+   3. MAIN LAYOUT
+   ========================================================== */
 
 .app-layout {
     display: grid;
-    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-columns: var(--sidebar-width) minmax(0,1fr);
     min-height: 100vh;
 }
 
@@ -135,15 +135,19 @@ body::before {
     margin: 0 auto;
 }
 
-/* ===================== 5. SIDEBAR ===================== */
+/* ==========================================================
+   4. SIDEBAR
+   ========================================================== */
 
 .sidebar {
     background:
-        linear-gradient(165deg,
-        var(--forest-900),
-        var(--forest-950));
+        linear-gradient(
+            165deg,
+            rgba(18,53,38,.97),
+            rgba(11,33,24,.99)
+        );
 
-    color: var(--white);
+    color: white;
     min-height: 100vh;
     padding: 25px 17px;
 
@@ -154,7 +158,6 @@ body::before {
 
     display: flex;
     flex-direction: column;
-
     z-index: 100;
 }
 
@@ -183,9 +186,11 @@ body::before {
     display: grid;
     place-items: center;
 
-    background: linear-gradient(135deg,
+    background: linear-gradient(
+        135deg,
         var(--forest-500),
-        var(--forest-700));
+        var(--forest-700)
+    );
 
     color: white;
     font-size: 22px;
@@ -195,7 +200,7 @@ body::before {
 }
 
 .sidebar-brand h2 {
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Manrope',sans-serif;
     font-size: 19px;
     font-weight: 800;
     letter-spacing: -.5px;
@@ -257,9 +262,12 @@ body::before {
 .sidebar-nav a.active,
 .sidebar-menu a.active {
     color: white;
-    background: linear-gradient(100deg,
+
+    background: linear-gradient(
+        100deg,
         rgba(49,153,102,.95),
-        rgba(40,128,82,.75));
+        rgba(40,128,82,.75)
+    );
 
     box-shadow: 0 5px 15px rgba(0,0,0,.12);
 }
@@ -282,6 +290,7 @@ body::before {
 
     padding: 13px 10px;
     background: rgba(255,255,255,.07);
+
     border: 1px solid rgba(255,255,255,.08);
     border-radius: 13px;
 }
@@ -306,7 +315,9 @@ body::before {
     font-size: 10px;
 }
 
-/* ===================== 6. TOPBAR ===================== */
+/* ==========================================================
+   5. TOPBAR
+   ========================================================== */
 
 .topbar {
     display: flex;
@@ -317,8 +328,8 @@ body::before {
 }
 
 .page-heading h1 {
-    font-family: 'Manrope', sans-serif;
-    font-size: clamp(22px, 3vw, 29px);
+    font-family: 'Manrope',sans-serif;
+    font-size: clamp(22px,3vw,29px);
     font-weight: 800;
     letter-spacing: -1px;
 }
@@ -378,19 +389,21 @@ body::before {
     font-size: 12px;
 }
 
-/* ===================== 7. DASHBOARD CARDS ===================== */
+/* ==========================================================
+   6. DASHBOARD STATISTICS
+   ========================================================== */
 
 .stats-grid,
 .dashboard-stats {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 18px;
     margin-bottom: 25px;
 }
 
 .stat-card,
 .dashboard-card {
-    background: rgba(255,255,255,.92);
+    background: rgba(255,255,255,.94);
     border: 1px solid rgba(225,237,228,.9);
     border-radius: var(--radius-lg);
     padding: 21px;
@@ -423,11 +436,14 @@ body::before {
 .stat-icon {
     width: 44px;
     height: 44px;
+
     display: grid;
     place-items: center;
+
     border-radius: 13px;
     font-size: 19px;
     margin-bottom: 17px;
+
     background: var(--green-light);
     color: var(--green);
 }
@@ -439,7 +455,7 @@ body::before {
 }
 
 .stat-card h2 {
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Manrope',sans-serif;
     font-size: 27px;
     font-weight: 800;
     margin: 5px 0;
@@ -459,18 +475,21 @@ body::before {
     color: var(--danger);
 }
 
-/* ===================== 8. CONTENT PANELS ===================== */
+/* ==========================================================
+   7. PANELS AND CARDS
+   ========================================================== */
 
 .panel,
 .content-card,
 .chart-card,
 .table-card {
-    background: white;
+    background: rgba(255,255,255,.96);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     padding: 23px;
     box-shadow: var(--shadow-sm);
     margin-bottom: 22px;
+    backdrop-filter: blur(8px);
 }
 
 .panel-header,
@@ -484,7 +503,7 @@ body::before {
 
 .panel-header h2,
 .card-header h2 {
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Manrope',sans-serif;
     font-size: 16px;
     font-weight: 800;
 }
@@ -495,7 +514,9 @@ body::before {
     color: var(--muted);
 }
 
-/* ===================== 9. BUTTONS ===================== */
+/* ==========================================================
+   8. BUTTONS
+   ========================================================== */
 
 .btn,
 button.primary-btn,
@@ -511,9 +532,12 @@ button.danger-btn {
 
 .btn-primary,
 .primary-btn {
-    background: linear-gradient(135deg,
+    background: linear-gradient(
+        135deg,
         var(--forest-600),
-        var(--forest-800));
+        var(--forest-800)
+    );
+
     color: white;
     box-shadow: 0 5px 12px rgba(20,108,67,.16);
 }
@@ -552,10 +576,12 @@ button.danger-btn {
     color: var(--green);
 }
 
-/* ===================== 10. FORMS ===================== */
+/* ==========================================================
+   9. FORMS
+   ========================================================== */
 
 .form-section {
-    background: white;
+    background: rgba(255,255,255,.97);
     padding: 25px;
     border-radius: var(--radius-lg);
     border: 1px solid var(--line);
@@ -565,7 +591,7 @@ button.danger-btn {
 
 .form-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 17px;
 }
 
@@ -590,8 +616,10 @@ textarea {
     padding: 12px 14px;
     border: 1px solid #dfe9e2;
     border-radius: 10px;
+
     background: #fbfdfb;
     color: var(--ink);
+
     outline: none;
     font-size: 13px;
     transition: var(--transition);
@@ -622,7 +650,9 @@ textarea {
     margin-top: 20px;
 }
 
-/* ===================== 11. TABLES ===================== */
+/* ==========================================================
+   10. TABLES
+   ========================================================== */
 
 .table-container {
     width: 100%;
@@ -669,7 +699,9 @@ tbody tr:last-child td {
     border-bottom: none;
 }
 
-/* ===================== 12. STATUS BADGES ===================== */
+/* ==========================================================
+   11. STATUS BADGES
+   ========================================================== */
 
 .status,
 .badge {
@@ -706,7 +738,9 @@ tbody tr:last-child td {
     color: #377ab8;
 }
 
-/* ===================== 13. SEARCH & FILTERS ===================== */
+/* ==========================================================
+   12. SEARCH AND FILTERS
+   ========================================================== */
 
 .table-toolbar,
 .filter-bar {
@@ -737,19 +771,25 @@ tbody tr:last-child td {
     color: var(--muted);
 }
 
-/* ===================== 14. LOGIN PAGE ===================== */
+/* ==========================================================
+   13. LOGIN PAGE
+   ========================================================== */
 
 .login-page {
     min-height: 100vh;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     padding: 25px;
 
     background:
-        linear-gradient(rgba(8,35,22,.68), rgba(8,35,22,.82)),
-        url('images/farm-background.jpg') center/cover no-repeat,
-        linear-gradient(135deg, #123526, #288052);
+        linear-gradient(
+            rgba(8,35,22,.52),
+            rgba(8,35,22,.78)
+        ),
+        var(--farm-background) center center / cover no-repeat fixed;
 }
 
 .login-container {
@@ -758,6 +798,7 @@ tbody tr:last-child td {
     padding: 38px;
 
     background: rgba(255,255,255,.96);
+
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
 
@@ -769,21 +810,25 @@ tbody tr:last-child td {
 .login-logo {
     width: 60px;
     height: 60px;
+
     display: grid;
     place-items: center;
+
     border-radius: 17px;
     margin: 0 auto 20px;
 
-    background: linear-gradient(135deg,
+    background: linear-gradient(
+        135deg,
         var(--forest-500),
-        var(--forest-900));
+        var(--forest-900)
+    );
 
     color: white;
     font-size: 27px;
 }
 
 .login-container h1 {
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Manrope',sans-serif;
     font-size: 25px;
     font-weight: 800;
     text-align: center;
@@ -817,7 +862,9 @@ tbody tr:last-child td {
     font-weight: 800;
 }
 
-/* ===================== 15. CHECKBOXES ===================== */
+/* ==========================================================
+   14. CHECKBOXES
+   ========================================================== */
 
 .checkbox-group {
     display: flex;
@@ -832,7 +879,9 @@ input[type="checkbox"] {
     accent-color: var(--green);
 }
 
-/* ===================== 16. NOTIFICATIONS ===================== */
+/* ==========================================================
+   15. NOTIFICATIONS
+   ========================================================== */
 
 .notification-list {
     display: flex;
@@ -852,15 +901,19 @@ input[type="checkbox"] {
 .notification-icon {
     width: 37px;
     height: 37px;
+
     display: grid;
     place-items: center;
+
     border-radius: 11px;
     background: var(--green-light);
     color: var(--green);
     flex-shrink: 0;
 }
 
-/* ===================== 17. ACTION BUTTONS ===================== */
+/* ==========================================================
+   16. ACTION BUTTONS
+   ========================================================== */
 
 .action-buttons {
     display: flex;
@@ -881,7 +934,9 @@ input[type="checkbox"] {
     color: white;
 }
 
-/* ===================== 18. MODALS ===================== */
+/* ==========================================================
+   17. MODALS
+   ========================================================== */
 
 .modal,
 .modal-overlay {
@@ -894,6 +949,7 @@ input[type="checkbox"] {
     justify-content: center;
 
     padding: 20px;
+
     background: rgba(8,30,19,.55);
     backdrop-filter: blur(5px);
 }
@@ -917,7 +973,9 @@ input[type="checkbox"] {
     margin-bottom: 22px;
 }
 
-/* ===================== 19. EMPTY STATES ===================== */
+/* ==========================================================
+   18. EMPTY STATES
+   ========================================================== */
 
 .empty-state {
     text-align: center;
@@ -936,7 +994,9 @@ input[type="checkbox"] {
     margin-bottom: 6px;
 }
 
-/* ===================== 20. MOBILE MENU ===================== */
+/* ==========================================================
+   19. MOBILE MENU
+   ========================================================== */
 
 .menu-toggle {
     display: none;
@@ -953,12 +1013,14 @@ input[type="checkbox"] {
     display: none;
 }
 
-/* ===================== 21. RESPONSIVE ===================== */
+/* ==========================================================
+   20. RESPONSIVE DESIGN
+   ========================================================== */
 
 @media (max-width: 1100px) {
     .stats-grid,
     .dashboard-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2,minmax(0,1fr));
     }
 
     .main-content {
@@ -975,8 +1037,10 @@ input[type="checkbox"] {
         position: fixed;
         left: -280px;
         top: 0;
+
         width: 260px;
         height: 100dvh;
+
         transition: left .3s ease;
         z-index: 1001;
     }
@@ -1034,7 +1098,7 @@ input[type="checkbox"] {
 @media (max-width: 480px) {
     .stats-grid,
     .dashboard-stats {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2,minmax(0,1fr));
         gap: 10px;
     }
 
@@ -1042,95 +1106,4 @@ input[type="checkbox"] {
         padding: 14px;
     }
 
-    .stat-card h2 {
-        font-size: 21px;
-    }
-
-    .stat-card h3 {
-        font-size: 11px;
-    }
-
-    .topbar-actions {
-        gap: 7px;
-    }
-
-    .page-heading p {
-        font-size: 11px;
-    }
-
-    .table-toolbar {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .search-box {
-        max-width: none;
-    }
-
-    .form-actions {
-        flex-direction: column;
-    }
-
-    .form-actions button {
-        width: 100%;
-    }
-
-    .panel-header {
-        align-items: flex-start;
-    }
-}
-
-/* ===================== 22. SCROLLBARS ===================== */
-
-::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
-}
-
-::-webkit-scrollbar-track {
-    background: #edf3ee;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #b8cfc0;
-    border-radius: 20px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: var(--forest-500);
-}
-
-/* ===================== 23. PRINT ===================== */
-
-@media print {
-    .sidebar,
-    .topbar-actions,
-    .menu-toggle,
-    .btn,
-    button,
-    .filter-bar,
-    .table-toolbar {
-        display: none !important;
-    }
-
-    .app-layout {
-        display: block;
-    }
-
-    .main-content {
-        padding: 0;
-    }
-
-    body {
-        background: white;
-    }
-
-    .panel,
-    .table-card,
-    .stat-card {
-        box-shadow: none;
-        break-inside: avoid;
-    }
-}
-
-/* ===================== END OF STYLESHEET ===================== */
+    .stat-card
