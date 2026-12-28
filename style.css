@@ -1,7 +1,7 @@
 /* ==========================================================
 KAMULUNDA FARM MANAGEMENT SYSTEM
 PREMIUM AGRICULTURAL GLASSMORPHISM DESIGN
-Background: Goat Farming Landscape
+PART 1 OF 2
 ========================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
@@ -710,7 +710,11 @@ display: flex;
 justify-content: flex-end;
 gap: 10px;
 margin-top: 20px;
-}
+}/* ==========================================================
+KAMULUNDA FARM MANAGEMENT SYSTEM
+PREMIUM AGRICULTURAL GLASSMORPHISM DESIGN
+PART 2 OF 2
+========================================================== */
 
 /* ==========================================================
 10. TABLES
@@ -1257,4 +1261,178 @@ opacity: 1;
 .sidebar-overlay.active {
     display: block;
     position: fixed;
-  }
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 1000;
+}
+
+.menu-toggle {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.main-content {
+    padding: 18px;
+}
+
+.topbar {
+    gap: 12px;
+    margin-bottom: 23px;
+}
+
+.page-heading h1 {
+    font-size: 21px;
+}
+
+.page-heading p {
+    font-size: 11px;
+}
+
+.profile-button span {
+    display: none;
+}
+
+.form-grid {
+    grid-template-columns: 1fr;
+}
+
+.panel,
+.content-card,
+.chart-card,
+.table-card {
+    padding: 17px;
+}
+
+.login-container {
+    padding: 28px 22px;
+}
+
+}
+
+/* ==========================================================
+25. SMALL MOBILE DEVICES
+========================================================== */
+
+@media (max-width: 480px) {
+
+.stats-grid,
+.dashboard-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+}
+
+.stat-card {
+    padding: 14px;
+    border-radius: 15px;
+}
+
+.stat-card h2 {
+    font-size: 21px;
+}
+
+.stat-card h3 {
+    font-size: 10px;
+}
+
+.stat-icon {
+    width: 37px;
+    height: 37px;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.main-content {
+    padding: 13px;
+}
+
+.topbar {
+    gap: 8px;
+}
+
+.topbar-actions {
+    gap: 7px;
+}
+
+.notification-btn {
+    width: 37px;
+    height: 37px;
+}
+
+.profile-button img {
+    width: 34px;
+    height: 34px;
+}
+
+.page-heading h1 {
+    font-size: 18px;
+}
+
+.panel-header h2,
+.card-header h2 {
+    font-size: 14px;
+}
+
+.panel,
+.content-card,
+.chart-card,
+.table-card {
+    padding: 13px;
+}
+
+.form-section {
+    padding: 17px;
+}
+
+.form-actions {
+    flex-wrap: wrap;
+}
+
+.form-actions button {
+    flex: 1;
+}
+
+.table-toolbar,
+.filter-bar {
+    align-items: stretch;
+}
+
+.search-box {
+    max-width: 100%;
+}
+
+.login-page {
+    padding: 15px;
+}
+
+.login-container {
+    padding: 25px 18px;
+}
+
+}
+
+/* ==========================================================
+26. ACCESSIBILITY AND MOTION
+========================================================== */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+outline: 3px solid rgba(49,153,102,.35);
+outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+*,
+*::before,
+*::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+}
+
+}
