@@ -4,27 +4,156 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Manage farm income records in RAYP Farm Management System.">
+    <meta name="theme-color" content="#143628">
+
     <title>Income Management | Farm Management System</title>
 
     <script>
         document.documentElement.classList.add("auth-checking");
     </script>
 
-    <meta name="theme-color" content="#143628">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* INCOME PAGE ENHANCEMENTS */
+
+        .income-page .dashboard-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .income-page .farm-welcome {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .income-page .farm-welcome::after {
+            content: "\f155";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 8%;
+            bottom: -35px;
+            font-size: 150px;
+            opacity: 0.07;
+            pointer-events: none;
+        }
+
+        .income-page .income-icon {
+            color: #168653;
+            background: rgba(22, 134, 83, 0.12);
+        }
+
+        .income-page .balance-icon {
+            color: #2878b9;
+            background: rgba(40, 120, 185, 0.12);
+        }
+
+        .income-page .transaction-icon {
+            color: #9564c7;
+            background: rgba(149, 100, 199, 0.12);
+        }
+
+        .income-page .content-panel {
+            min-width: 0;
+        }
+
+        .income-page .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .income-page .form-group {
+            min-width: 0;
+        }
+
+        .income-page .form-group input {
+            width: 100%;
+        }
+
+        .income-page .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        .income-page .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .income-page table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+        }
+
+        .income-page .empty-state {
+            text-align: center;
+            padding: 28px 15px;
+            color: var(--muted, #718078);
+        }
+
+        .income-page .currency-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: rgba(20, 108, 67, 0.10);
+            color: var(--forest-700, #1f6f4a);
+        }
+
+        .income-page .table-toolbar {
+            margin-bottom: 18px;
+        }
+
+        .income-page .search-box {
+            max-width: 380px;
+            width: 100%;
+        }
+
+        @media (max-width: 900px) {
+            .income-page .form-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .income-page .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .income-page .form-actions {
+                justify-content: stretch;
+            }
+
+            .income-page .form-actions button {
+                width: 100%;
+            }
+
+            .income-page .topbar-right {
+                display: none;
+            }
+        }
+    </style>
 </head>
 
-<body class="dashboard-page">
+<body class="dashboard-page income-page">
 
 <div class="app-layout">
 
@@ -44,47 +173,48 @@
         <nav class="sidebar-nav">
 
             <a href="dashboard.html" class="nav-link">
-                <span>▦</span> Dashboard
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
             </a>
 
             <a href="finance.html" class="nav-link">
-                <span>▤</span> Finance
+                <i class="fas fa-wallet"></i>
+                <span>Finance</span>
             </a>
 
-            <a href="income.html" class="nav-link active">
-                <span>↗</span> Income
+            <a href="income.html" class="nav-link active" aria-current="page">
+                <i class="fas fa-arrow-trend-up"></i>
+                <span>Income</span>
             </a>
 
             <a href="expenses.html" class="nav-link">
-                <span>↘</span> Expenses
+                <i class="fas fa-arrow-trend-down"></i>
+                <span>Expenses</span>
             </a>
 
             <a href="crops.html" class="nav-link">
-                <span>♧</span> Crop Management
+                <i class="fas fa-seedling"></i>
+                <span>Crop Management</span>
             </a>
 
             <a href="livestock.html" class="nav-link">
-                <span>♙</span> Livestock
+                <i class="fas fa-cow"></i>
+                <span>Livestock</span>
             </a>
 
             <a href="inventory.html" class="nav-link">
-                <span>▣</span> Inventory
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Inventory</span>
             </a>
 
             <a href="workers.html" class="nav-link">
-                <span>♧</span> Workers
-            </a>
-
-            <a href="assets.html" class="nav-link">
-                <span>▧</span> Farm Assets
-            </a>
-
-            <a href="loans.html" class="nav-link">
-                <span>▤</span> Loans
+                <i class="fas fa-users"></i>
+                <span>Workers</span>
             </a>
 
             <a href="reports.html" class="nav-link">
-                <span>▥</span> Reports
+                <i class="fas fa-chart-column"></i>
+                <span>Reports</span>
             </a>
 
         </nav>
@@ -94,15 +224,18 @@
         <nav class="sidebar-nav">
 
             <a href="staff.html" class="nav-link">
-                <span>♙</span> Staff &amp; Users
+                <i class="fas fa-user-shield"></i>
+                <span>Staff &amp; Users</span>
             </a>
 
             <a href="settings.html" class="nav-link">
-                <span>⚙</span> Settings
+                <i class="fas fa-gear"></i>
+                <span>Settings</span>
             </a>
 
         </nav>
 
+        <!-- USER PROFILE -->
         <div class="sidebar-bottom">
 
             <div class="user-profile">
@@ -115,7 +248,8 @@
             </div>
 
             <button class="logout-button" id="logoutButton" type="button">
-                ↪ Logout
+                <i class="fas fa-right-from-bracket"></i>
+                Logout
             </button>
 
         </div>
@@ -133,8 +267,9 @@
 
                 <button class="menu-toggle"
                         id="menuToggle"
+                        type="button"
                         aria-label="Toggle navigation">
-                    ☰
+                    <i class="fas fa-bars"></i>
                 </button>
 
                 <div>
@@ -146,7 +281,10 @@
 
             <div class="topbar-right">
                 <span class="date-label" id="currentDate"></span>
-                <span class="status-pill">● System active</span>
+                <span class="status-pill">
+                    <i class="fas fa-circle"></i>
+                    System active
+                </span>
             </div>
 
         </header>
@@ -172,7 +310,7 @@
             </div>
 
 
-            <!-- SUMMARY -->
+            <!-- SECTION HEADING -->
             <div class="section-heading">
 
                 <div>
@@ -185,13 +323,16 @@
             </div>
 
 
+            <!-- INCOME STATISTICS -->
             <div class="stats-grid">
 
                 <article class="stat-card">
 
                     <div class="stat-top">
                         <span>Total Income</span>
-                        <span class="stat-icon income-icon">↗</span>
+                        <span class="stat-icon income-icon">
+                            <i class="fas fa-arrow-trend-up"></i>
+                        </span>
                     </div>
 
                     <h2 id="incomeTotal">UGX 0</h2>
@@ -204,7 +345,9 @@
 
                     <div class="stat-top">
                         <span>This Month</span>
-                        <span class="stat-icon balance-icon">▦</span>
+                        <span class="stat-icon balance-icon">
+                            <i class="fas fa-calendar-days"></i>
+                        </span>
                     </div>
 
                     <h2 id="monthlyIncome">UGX 0</h2>
@@ -217,7 +360,9 @@
 
                     <div class="stat-top">
                         <span>Income Records</span>
-                        <span class="stat-icon transaction-icon">▤</span>
+                        <span class="stat-icon transaction-icon">
+                            <i class="fas fa-receipt"></i>
+                        </span>
                     </div>
 
                     <h2 id="incomeCount">0</h2>
@@ -228,7 +373,7 @@
             </div>
 
 
-            <!-- ADD INCOME -->
+            <!-- ADD INCOME FORM -->
             <section class="content-panel">
 
                 <div class="panel-heading">
@@ -250,6 +395,7 @@
                     <div class="form-grid">
 
                         <div class="form-group">
+
                             <label for="source">Income Source *</label>
 
                             <input type="text"
@@ -257,10 +403,12 @@
                                    placeholder="e.g. Coffee Sales"
                                    maxlength="150"
                                    required>
+
                         </div>
 
 
                         <div class="form-group">
+
                             <label for="amount">Amount (UGX) *</label>
 
                             <input type="number"
@@ -269,15 +417,18 @@
                                    min="1"
                                    step="0.01"
                                    required>
+
                         </div>
 
 
                         <div class="form-group">
+
                             <label for="date">Income Date *</label>
 
                             <input type="date"
                                    id="date"
                                    required>
+
                         </div>
 
                     </div>
@@ -307,7 +458,11 @@
                 <div class="panel-heading">
 
                     <div>
-                        <h3>Income Records</h3>
+                        <h3>
+                            <i class="fas fa-list"></i>
+                            Income Records
+                        </h3>
+
                         <p>View and manage your recorded income.</p>
                     </div>
 
@@ -318,12 +473,14 @@
                 <div class="table-toolbar">
 
                     <div class="search-box">
+
                         <i class="fas fa-search"></i>
 
                         <input type="search"
                                id="searchIncome"
                                placeholder="Search income records..."
                                aria-label="Search income records">
+
                     </div>
 
                 </div>
@@ -363,6 +520,8 @@
             <!-- MESSAGE -->
             <div id="incomeMessage"
                  class="dashboard-message"
+                 role="status"
+                 aria-live="polite"
                  hidden>
             </div>
 
