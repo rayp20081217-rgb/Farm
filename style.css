@@ -2233,3 +2233,104 @@ body {
     }
 }
 
+/* =====================================================
+   RESET & EXPORT CSV BUTTONS
+   ===================================================== */
+
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    min-height: 44px;
+    padding: 11px 19px;
+
+    border: 1px solid rgba(31, 111, 74, 0.25);
+    border-radius: 10px;
+
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--forest-800);
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.secondary-button i {
+    font-size: 13px;
+}
+
+/* Hover effect */
+.secondary-button:hover {
+    background: var(--forest-700);
+    color: #ffffff;
+    border-color: var(--forest-700);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(20, 80, 50, 0.15);
+}
+
+/* Click effect */
+.secondary-button:active {
+    transform: translateY(0);
+}
+
+/* Reset button */
+#resetExpense {
+    background: rgba(255, 255, 255, 0.85);
+    color: #64766b;
+    border-color: rgba(120, 140, 125, 0.3);
+}
+
+#resetExpense:hover {
+    background: #64766b;
+    color: #ffffff;
+    border-color: #64766b;
+}
+
+/* Export CSV button */
+#exportExpenses {
+    background: rgba(31, 111, 74, 0.10);
+    color: var(--forest-800);
+    border-color: rgba(31, 111, 74, 0.25);
+}
+
+#exportExpenses:hover {
+    background: var(--forest-700);
+    color: #ffffff;
+}
+
+/* Form button spacing */
+.form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Mobile button layout */
+@media (max-width: 600px) {
+    .form-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .form-actions button,
+    #exportExpenses {
+        width: 100%;
+        min-height: 46px;
+    }
+
+    .panel-heading {
+        flex-wrap: wrap;
+    }
+
+    .panel-heading #exportExpenses {
+        width: 100%;
+    }
+}
