@@ -1612,3 +1612,38 @@ textarea {
 .table-wrapper {
     background: rgba(255, 255, 255, 0.50) !important;
 }
+/* FIX MOBILE SIDEBAR LINKS AND CLICKABLE AREA */
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        position: fixed !important;
+        z-index: 1200 !important;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 260px !important;
+        max-width: 85vw;
+        pointer-events: auto !important;
+        overflow-y: auto;
+    }
+
+    .sidebar-overlay {
+        position: fixed !important;
+        z-index: 1100 !important;
+    }
+
+    .sidebar-nav,
+    .sidebar-nav a,
+    .sidebar-brand,
+    .sidebar-footer,
+    .sidebar-footer button {
+        position: relative;
+        z-index: 1201;
+        pointer-events: auto !important;
+    }
+
+    .sidebar-nav a {
+        cursor: pointer;
+    }
+}
