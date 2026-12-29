@@ -2,6 +2,10 @@
 document.addEventListener("DOMContentLoaded", async () => {
     "use strict";
 
+    // ==========================================
+    // 1. INITIALIZATION
+    // ==========================================
+
     const supabase = window.farmSupabase;
 
     if (!supabase) {
@@ -36,14 +40,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error(message);
     }
 
-    // ====================================
-    // 1. AUTHENTICATION
-    // ====================================
+    // ==========================================
+    // 2. AUTHENTICATION
+    // ==========================================
 
-    const { data: sessionData, error: sessionError } =
-        await supabase.auth.getSession();
+    const {
+        data: sessionData,
+        error: sessionError
+    } = await supabase.auth.getSession();
 
-    if (sessionError || !sessionData.session) {
+    if (sessionError || !sessionData?.session) {
         window.location.replace("./index.html");
         return;
     }
@@ -52,19 +58,24 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     window.farmCurrentUser = user;
 
-    // ====================================
-    // 2. USER PROFILE
-    // ====================================
+    // ==========================================
+    // 3. USER PROFILE
+    // ==========================================
 
-    const { data: profile, error: profileError } =
-        await supabase
-            .from("profiles")
-            .select("full_name,email")
-            .eq("id", user.id)
-            .maybeSingle();
+    const {
+        data: profile,
+        error: profileError
+    } = await supabase
+        .from("profiles")
+        .select("full_name,email")
+        .eq("id", user.id)
+        .maybeSingle();
 
     if (profileError) {
-        console.error("Profile loading error:", profileError.message);
+        console.error(
+            "Profile loading error:",
+            profileError.message
+        );
     }
 
     const fullName =
@@ -81,7 +92,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         .join("")
         .toUpperCase();
 
-    // Dashboard profile elements
     if ($("userName")) {
         $("userName").textContent = fullName;
     }
@@ -90,24 +100,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         $("userAvatar").textContent = initials;
     }
 
-    // Income and other module profile image
     if ($("userPhoto")) {
         $("userPhoto").alt = fullName;
         $("userPhoto").title = fullName;
     }
 
-    // ====================================
-    // 3. FARM MEMBERSHIP
-    // ====================================
+    // ==========================================
+    // 4. FARM MEMBERSHIP
+    // ==========================================
 
-    const { data: membership, error: memberError } =
-        await supabase
-            .from("farm_members")
-            .select("farm_id,role,status")
-            .eq("user_id", user.id)
-            .eq("status", "active")
-            .limit(1)
-            .maybeSingle();
+    const {
+        data: membership,
+        error: memberError
+    } = await supabase
+        .from("farm_members")
+        .select("farm_id,role,status")
+        .eq("user_id", user.id)
+        .eq("status", "active")
+        .limit(1)
+        .maybeSingle();
 
     if (memberError) {
         showError(
@@ -135,16 +146,20 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     window.farmCurrentMembership = membership;
 
-    // ====================================
-    // 4. FARM INFORMATION
-    // ====================================
+    // ==========================================
+    // 5. FARM INFORMATION
+    // ==========================================
 
-    const { data: farm, error: farmError } =
-        await supabase
-            .from("farms")
-            .select("farm_name,location,district,country,currency")
-            .eq("id", farmId)
-            .single();
+    const {
+        data: farm,
+        error: farmError
+    } = await supabase
+        .from("farms")
+        .select(
+            "farm_name,location,district,country,currency"
+        )
+        .eq("id", farmId)
+        .single();
 
     if (farmError || !farm) {
         showError("Unable to load farm information.");
@@ -165,9 +180,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         ].filter(Boolean).join(", ");
     }
 
-    // ====================================
-    // 5. DASHBOARD-ONLY CONTENT
-    // ====================================
+    // ==========================================
+    // 6. DASHBOARD FINANCIAL SUMMARY
+    // ==========================================
 
     const isDashboard =
         $("totalIncome") &&
@@ -177,13 +192,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (isDashboard) {
 
-        const { data: summaryData, error: summaryError } =
-            await supabase.rpc(
-                "get_farm_dashboard_summary",
-                {
-                    p_farm_id: farmId
-                }
-            );
+        const {
+            data: summaryData,
+            error: summaryError
+        } = await supabase.rpc(
+            "get_farm_dashboard_summary",
+            {
+                p_farm_id: farmId
+            }
+        );
 
         if (summaryError) {
             showError(
@@ -198,17 +215,28 @@ document.addEventListener("DOMContentLoaded", async () => {
             : summaryData;
 
         if (!summary) {
-            showError("No dashboard summary is available.");
+            showError(
+                "No dashboard summary is available."
+            );
             return;
         }
 
-        const income = Number(summary.total_income) || 0;
-        const expenses = Number(summary.total_expenses) || 0;
+        const income =
+            Number(summary.total_income) || 0;
+
+        const expenses =
+            Number(summary.total_expenses) || 0;
+
         const balance = income - expenses;
 
-        $("totalIncome").textContent = formatMoney(income);
-        $("totalExpenses").textContent = formatMoney(expenses);
-        $("netBalance").textContent = formatMoney(balance);
+        $("totalIncome").textContent =
+            formatMoney(income);
+
+        $("totalExpenses").textContent =
+            formatMoney(expenses);
+
+        $("netBalance").textContent =
+            formatMoney(balance);
 
         $("totalTransactions").textContent =
             Number(summary.transaction_count) || 0;
@@ -218,12 +246,19 @@ document.addEventListener("DOMContentLoaded", async () => {
             balance < 0
         );
 
-        // Recent transactions
-        const transactions = summary.recent_transactions || [];
+        // ======================================
+        // RECENT TRANSACTIONS
+        // ======================================
+
+        const transactions =
+            summary.recent_transactions || [];
+
         const tbody = $("recentTransactions");
 
         if (tbody) {
+
             if (!transactions.length) {
+
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="4" class="empty-state">
@@ -231,39 +266,58 @@ document.addEventListener("DOMContentLoaded", async () => {
                         </td>
                     </tr>
                 `;
+
             } else {
-                tbody.innerHTML = transactions.map(transaction => {
-                    const isIncome =
-                        transaction.transaction_type === "income";
 
-                    const date = new Date(
-                        transaction.transaction_date + "T00:00:00"
-                    );
+                tbody.innerHTML = transactions
+                    .map(transaction => {
 
-                    return `
-                        <tr>
-                            <td>${escapeHTML(
-                                date.toLocaleDateString("en-UG")
-                            )}</td>
+                        const isIncome =
+                            transaction.transaction_type === "income";
 
-                            <td>${escapeHTML(
-                                transaction.description || "No description"
-                            )}</td>
+                        const date = new Date(
+                            transaction.transaction_date +
+                            "T00:00:00"
+                        );
 
-                            <td>${isIncome ? "Income" : "Expense"}</td>
+                        return `
+                            <tr>
+                                <td>
+                                    ${escapeHTML(
+                                        date.toLocaleDateString("en-UG")
+                                    )}
+                                </td>
 
-                            <td class="${
-                                isIncome ? "income-text" : "expense-text"
-                            }">
-                                ${isIncome ? "+" : "-"}${escapeHTML(
-                                    formatMoney(transaction.amount)
-                                )}
-                            </td>
-                        </tr>
-                    `;
-                }).join("");
+                                <td>
+                                    ${escapeHTML(
+                                        transaction.description ||
+                                        "No description"
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${isIncome ? "Income" : "Expense"}
+                                </td>
+
+                                <td class="${
+                                    isIncome
+                                        ? "income-text"
+                                        : "expense-text"
+                                }">
+                                    ${isIncome ? "+" : "-"}${escapeHTML(
+                                        formatMoney(transaction.amount)
+                                    )}
+                                </td>
+                            </tr>
+                        `;
+
+                    }).join("");
             }
         }
+
+        // ======================================
+        // CURRENT DATE
+        // ======================================
 
         if ($("currentDate")) {
             $("currentDate").textContent =
@@ -275,52 +329,112 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    // ====================================
-    // 6. MOBILE NAVIGATION
-    // ====================================
+    // ==========================================
+    // 7. MOBILE SIDEBAR NAVIGATION
+    // ==========================================
 
     const menuToggle = $("menuToggle");
     const sidebar = $("sidebar");
     const overlay = $("sidebarOverlay");
 
-    if (menuToggle && sidebar && overlay) {
+    if (menuToggle && sidebar) {
 
-        function closeSidebar() {
-            sidebar.classList.remove("open");
-            overlay.classList.remove("show");
+        function openSidebar() {
+
+            sidebar.classList.add("open");
+
+            if (overlay) {
+                overlay.classList.add("show");
+            }
+
+            menuToggle.setAttribute(
+                "aria-expanded",
+                "true"
+            );
+
+            document.body.classList.add(
+                "sidebar-open"
+            );
         }
 
-        menuToggle.addEventListener("click", () => {
-            sidebar.classList.toggle("open");
-            overlay.classList.toggle("show");
+        function closeSidebar() {
+
+            sidebar.classList.remove("open");
+
+            if (overlay) {
+                overlay.classList.remove("show");
+            }
+
+            menuToggle.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+
+            document.body.classList.remove(
+                "sidebar-open"
+            );
+        }
+
+        function toggleSidebar() {
+
+            if (sidebar.classList.contains("open")) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        }
+
+        // Menu button
+        menuToggle.addEventListener(
+            "click",
+            toggleSidebar
+        );
+
+        // Overlay
+        if (overlay) {
+            overlay.addEventListener(
+                "click",
+                closeSidebar
+            );
+        }
+
+        // Navigation links
+        sidebar.querySelectorAll("a").forEach(link => {
+
+            link.addEventListener("click", () => {
+
+                if (window.innerWidth <= 768) {
+                    closeSidebar();
+                }
+
+            });
+
         });
 
-        overlay.addEventListener("click", closeSidebar);
+        // Escape key
+        document.addEventListener("keydown", event => {
 
-        sidebar.querySelectorAll(".nav-link").forEach(link => {
-            link.addEventListener("click", closeSidebar);
+            if (
+                event.key === "Escape" &&
+                sidebar.classList.contains("open")
+            ) {
+                closeSidebar();
+            }
+
+        });
+
+        // Desktop resizing
+        window.addEventListener("resize", () => {
+
+            if (window.innerWidth > 768) {
+                closeSidebar();
+            }
+
         });
     }
 
     console.log(
-        "Farm shared profile and page initialization completed."
+        "Farm dashboard and shared initialization completed."
     );
-    /* AUTO-CLOSE MOBILE NAVIGATION AFTER LINK SELECTION */
 
-document.addEventListener("DOMContentLoaded", function () {
-    const sidebar = document.getElementById("sidebar");
-    const menuToggle = document.getElementById("menuToggle");
-    const sidebarOverlay = document.getElementById("sidebarOverlay");
-
-    if (!sidebar || !menuToggle) return;
-
-    sidebar.querySelectorAll(".sidebar-nav a").forEach(function (link) {
-        link.addEventListener("click", function () {
-            if (window.innerWidth <= 768) {
-                // Use the existing menu toggle logic.
-                menuToggle.click();
-            }
-        });
-    });
-});
 });
