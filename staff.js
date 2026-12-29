@@ -1,19 +1,38 @@
 
+/* ==========================================================================
+   RAYP FARM MANAGEMENT SYSTEM
+   STAFF & USERS MANAGEMENT
+   PART 1 OF 2
+   ========================================================================== */
+
 document.addEventListener("DOMContentLoaded", async () => {
+    "use strict";
+
     const db = window.farmSupabase;
 
     if (!db) {
-        alert("Database connection unavailable. Check supabase-client.js.");
+        console.error("Farm Supabase client unavailable.");
+        alert("Database connection unavailable. Please refresh.");
         return;
     }
 
     const $ = id => document.getElementById(id);
 
-    const elements = {
-        total: $("totalStaff"),
-        active: $("activeStaff"),
-        inactive: $("inactiveStaff"),
+    const el = {
+        menuToggle: $("menuToggle"),
+        sidebar: $("sidebar"),
+        sidebarOverlay: $("sidebarOverlay"),
 
+        farmName: $("farmName"),
+        currentDate: $("currentDate"),
+
+        userAvatar: $("userAvatar"),
+        userName: $("userName"),
+        userRole: $("userRole"),
+
+        openForm: $("openStaffForm"),
+        closeForm: $("closeStaffForm"),
+        resetForm: $("resetStaffForm"),
         formSection: $("staffFormSection"),
         form: $("staffForm"),
         formTitle: $("staffFormTitle"),
@@ -24,149 +43,307 @@ document.addEventListener("DOMContentLoaded", async () => {
         phone: $("staffPhone"),
         role: $("staffRole"),
         status: $("staffStatus"),
-
         save: $("saveStaff"),
-        reset: $("resetStaffForm"),
-        close: $("closeStaffForm"),
-        open: $("openStaffForm"),
+
+        total: $("totalStaff"),
+        active: $("activeStaff"),
+        inactive: $("inactiveStaff"),
 
         search: $("staffSearch"),
-        filter: $("staffStatusFilter"),
-        export: $("exportStaff"),
-
+        statusFilter: $("staffStatusFilter"),
         table: $("staffTableBody"),
-        results: $("staffResults")
+        results: $("staffResults"),
+        exportButton: $("exportStaff"),
+
+        message: $("dashboardMessage")
     };
 
-    let currentUser = window.farmCurrentUser || null;
+    let currentUser = null;
     let currentFarmId = null;
-    let currentFarmRole = null;
+    let currentMembership = null;
     let staffRecords = [];
+    let isOwner = false;
+    let saving = false;
 
-    const escapeHTML = value =>
-        String(value ?? "").replace(/[&<>"']/g, char => ({
+    const allowedRoles = [
+        "admin",
+        "manager",
+        "accountant",
+        "worker",
+        "viewer"
+    ];
+
+    const allowedStatuses = [
+        "active",
+        "inactive",
+        "pending"
+    ];
+
+    /* ==========================================================
+       GENERAL HELPERS
+       ========================================================== */
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
             "'": "&#039;"
         })[char]);
+    }
 
-    const notify = message => alert(message);
+    function formatDate(value) {
+        if (!value) return "—";
 
-    function openForm() {
-        if (!elements.formSection) return;
+        const date = new Date(value);
 
-        elements.formSection.hidden = false;
-        elements.formSection.scrollIntoView({
+        if (Number.isNaN(date.getTime())) return "—";
+
+        return date.toLocaleDateString("en-UG", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    function capitalize(value) {
+        return String(value || "")
+            .replace(/[_-]/g, " ")
+            .replace(/\b\w/g, letter => letter.toUpperCase());
+    }
+
+    function notify(message, type = "success") {
+        if (!el.message) {
+            alert(message);
+            return;
+        }
+
+        el.message.textContent = message;
+        el.message.className = `dashboard-message ${type}`;
+        el.message.hidden = false;
+
+        clearTimeout(notify.timer);
+
+        notify.timer = setTimeout(() => {
+            el.message.hidden = true;
+        }, 5000);
+    }
+
+    function setSaving(state) {
+        saving = state;
+
+        if (el.save) {
+            el.save.disabled = state;
+            el.save.textContent = state
+                ? "Saving..."
+                : (el.recordId?.value ? "Update Staff" : "Save Staff");
+        }
+    }
+
+    function showForm() {
+        if (!el.formSection) return;
+
+        el.formSection.hidden = false;
+
+        el.formSection.scrollIntoView({
             behavior: "smooth",
             block: "start"
         });
     }
 
-    function closeForm() {
-        if (elements.formSection) {
-            elements.formSection.hidden = true;
+    function hideForm() {
+        if (el.formSection) {
+            el.formSection.hidden = true;
         }
 
         resetForm();
     }
 
     function resetForm() {
-        elements.form?.reset();
+        if (!el.form) return;
 
-        if (elements.recordId) {
-            elements.recordId.value = "";
+        el.form.reset();
+
+        if (el.recordId) el.recordId.value = "";
+        if (el.formTitle) {
+            el.formTitle.textContent = "Add New Staff Member";
         }
 
-        if (elements.formTitle) {
-            elements.formTitle.textContent = "Add Existing Staff";
-        }
+        if (el.save) el.save.textContent = "Save Staff";
 
-        if (elements.save) {
-            elements.save.textContent = "Add Staff";
-            elements.save.disabled = false;
-        }
+        if (el.status) el.status.value = "pending";
+        if (el.role) el.role.value = "worker";
 
-        if (elements.name) {
-            elements.name.readOnly = true;
-            elements.name.value = "";
-        }
-
-        if (elements.phone) {
-            elements.phone.readOnly = true;
-            elements.phone.value = "";
-        }
-
-        if (elements.email) {
-            elements.email.readOnly = false;
-            elements.email.value = "";
-        }
-
-        if (elements.status) {
-            elements.status.value = "active";
-        }
+        if (el.name) el.name.readOnly = false;
+        if (el.email) el.email.readOnly = false;
+        if (el.phone) el.phone.readOnly = false;
     }
 
+    function normalizeEmail(email) {
+        return String(email || "").trim().toLowerCase();
+    }
+
+    function getStaffName(record) {
+        return record.profile?.full_name || "Unnamed User";
+    }
+
+    function getStaffEmail(record) {
+        return record.profile?.email || "—";
+    }
+
+    function getStaffPhone(record) {
+        return record.profile?.phone || "—";
+    }
+
+    function getStatusClass(status) {
+        const value = String(status || "").toLowerCase();
+
+        if (value === "active") return "active";
+        if (value === "inactive") return "inactive";
+
+        return "pending";
+    }
+
+    function getErrorMessage(error) {
+        if (!error) return "An unexpected error occurred.";
+
+        if (typeof error === "string") return error;
+
+        return error.message ||
+            error.error_description ||
+            error.details ||
+            "An unexpected error occurred.";
+    }
+
+    /* ==========================================================
+       AUTHENTICATION AND FARM INITIALIZATION
+       ========================================================== */
+
     async function initialize() {
-        if (!currentUser) {
-            const { data, error } = await db.auth.getUser();
+        const {
+            data: { user },
+            error
+        } = await db.auth.getUser();
 
-            if (error || !data.user) {
-                notify("Please log in again.");
-                window.location.href = "index.html";
-                return false;
-            }
-
-            currentUser = data.user;
+        if (error || !user) {
+            notify("Please sign in to continue.", "error");
+            return;
         }
 
-        const { data: membership, error } = await db
+        currentUser = user;
+
+        const { data: membership, error: membershipError } = await db
             .from("farm_members")
-            .select("farm_id, role, status")
-            .eq("user_id", currentUser.id)
+            .select("id, farm_id, user_id, role, status, joined_at")
+            .eq("user_id", user.id)
             .eq("status", "active")
             .limit(1)
             .maybeSingle();
 
-        if (error || !membership) {
-            console.error("Farm membership error:", error);
-            notify("Could not find your active farm membership.");
-            return false;
+        if (membershipError) {
+            console.error("Membership error:", membershipError);
+            notify("Unable to load your farm membership.", "error");
+            return;
         }
 
+        if (!membership) {
+            notify("You do not have an active farm membership.", "error");
+            return;
+        }
+
+        currentMembership = membership;
         currentFarmId = membership.farm_id;
-        currentFarmRole = membership.role;
 
-        if (!["owner", "admin", "manager"].includes(currentFarmRole)) {
-            if (elements.open) elements.open.hidden = true;
-            notify("You have view-only access to staff records.");
+        isOwner = membership.role === "owner";
+
+        await loadCurrentProfile();
+        await loadFarmDetails();
+
+        if (el.userRole) {
+            el.userRole.textContent = capitalize(membership.role);
         }
 
-        return true;
+        if (el.openForm) {
+            el.openForm.hidden = !isOwner;
+        }
+
+        if (el.formSection && !isOwner) {
+            el.formSection.hidden = true;
+        }
+
+        await loadStaff();
     }
 
-    function updateStatistics() {
-        const total = staffRecords.length;
-        const active = staffRecords.filter(
-            member => member.status === "active"
-        ).length;
+    async function loadCurrentProfile() {
+        const { data, error } = await db
+            .from("profiles")
+            .select("full_name, email, phone")
+            .eq("id", currentUser.id)
+            .maybeSingle();
 
-        const inactive = staffRecords.filter(
-            member => member.status === "inactive"
-        ).length;
+        if (error) {
+            console.error("Profile error:", error);
+        }
 
-        if (elements.total) elements.total.textContent = total;
-        if (elements.active) elements.active.textContent = active;
-        if (elements.inactive) elements.inactive.textContent = inactive;
+        const name = data?.full_name ||
+            currentUser.user_metadata?.full_name ||
+            currentUser.email ||
+            "Farm User";
+
+        if (el.userName) {
+            el.userName.textContent = name;
+        }
+
+        if (el.userAvatar) {
+            el.userAvatar.textContent = name
+                .trim()
+                .charAt(0)
+                .toUpperCase();
+        }
     }
+
+    async function loadFarmDetails() {
+        const { data, error } = await db
+            .from("farms")
+            .select("name")
+            .eq("id", currentFarmId)
+            .maybeSingle();
+
+        if (error) {
+            console.error("Farm details error:", error);
+        }
+
+        if (el.farmName && data?.name) {
+            el.farmName.textContent = data.name;
+        }
+
+        if (el.currentDate) {
+            el.currentDate.textContent = new Date().toLocaleDateString(
+                "en-UG",
+                {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                }
+            );
+        }
+    }
+
+    /* ==========================================================
+       LOAD STAFF MEMBERS
+       ========================================================== */
 
     async function loadStaff() {
         if (!currentFarmId) return;
 
-        if (elements.table) {
-            elements.table.innerHTML =
-                `<tr><td colspan="7">Loading staff records...</td></tr>`;
+        if (el.table) {
+            el.table.innerHTML = `
+                <tr>
+                    <td colspan="6">Loading staff records...</td>
+                </tr>
+            `;
         }
 
         const { data: memberships, error } = await db
@@ -176,353 +353,543 @@ document.addEventListener("DOMContentLoaded", async () => {
             .order("joined_at", { ascending: false });
 
         if (error) {
-            console.error("Staff membership loading error:", error);
+            console.error("Staff loading error:", error);
+            notify("Unable to load staff records.", "error");
+            return;
+        }
 
-            if (elements.table) {
-                elements.table.innerHTML =
-                    `<tr><td colspan="7">Could not load staff records.</td></tr>`;
+        const memberList = memberships || [];
+        const userIds = [...new Set(
+            memberList.map(item => item.user_id)
+        )];
+
+        let profiles = [];
+
+        if (userIds.length > 0) {
+            const { data, error: profileError } = await db
+                .from("profiles")
+                .select("id, full_name, email, phone")
+                .in("id", userIds);
+
+            if (profileError) {
+                console.error("Profile loading error:", profileError);
+                notify(
+                    "Some staff profile details could not be retrieved.",
+                    "error"
+                );
+            } else {
+                profiles = data || [];
             }
-
-            return;
-        }
-
-        if (!memberships || memberships.length === 0) {
-            staffRecords = [];
-            updateStatistics();
-            renderStaff();
-            return;
-        }
-
-        const userIds = memberships.map(member => member.user_id);
-
-        const { data: profiles, error: profileError } = await db
-            .from("profiles")
-            .select("id, full_name, email, phone")
-            .in("id", userIds);
-
-        if (profileError) {
-            console.error("Staff profiles loading error:", profileError);
-            notify("Could not load staff profile information.");
-            return;
         }
 
         const profileMap = new Map(
-            (profiles || []).map(profile => [profile.id, profile])
+            profiles.map(profile => [profile.id, profile])
         );
 
-        staffRecords = memberships.map(member => {
-            const profile = profileMap.get(member.user_id) || {};
-
-            return {
-                ...member,
-                full_name: profile.full_name || "Unknown User",
-                email: profile.email || "",
-                phone: profile.phone || ""
-            };
-        });
+        staffRecords = memberList.map(member => ({
+            ...member,
+            profile: profileMap.get(member.user_id) || null
+        }));
 
         updateStatistics();
         renderStaff();
     }
 
+    /* ==========================================================
+       STATISTICS
+       ========================================================== */
+
+    function updateStatistics() {
+        const total = staffRecords.length;
+
+        const active = staffRecords.filter(
+            item => item.status === "active"
+        ).length;
+
+        const inactive = staffRecords.filter(
+            item => item.status === "inactive"
+        ).length;
+
+        if (el.total) el.total.textContent = total;
+        if (el.active) el.active.textContent = active;
+        if (el.inactive) el.inactive.textContent = inactive;
+    }
+
+    /* ==========================================================
+       RENDER STAFF TABLE
+       ========================================================== */
+
     function renderStaff() {
-        if (!elements.table) return;
+        if (!el.table) return;
 
-        const search = (elements.search?.value || "").toLowerCase().trim();
-        const statusFilter = elements.filter?.value || "";
+        const searchTerm = String(el.search?.value || "")
+            .trim()
+            .toLowerCase();
 
-        const filtered = staffRecords.filter(member => {
-            const matchesSearch = [
-                member.full_name,
-                member.email,
-                member.phone,
-                member.role
-            ].some(value =>
-                String(value || "").toLowerCase().includes(search)
-            );
+        const selectedStatus = el.statusFilter?.value || "";
+
+        const filtered = staffRecords.filter(record => {
+            const name = getStaffName(record).toLowerCase();
+            const email = getStaffEmail(record).toLowerCase();
+            const role = String(record.role || "").toLowerCase();
+            const phone = getStaffPhone(record).toLowerCase();
+
+            const matchesSearch =
+                !searchTerm ||
+                name.includes(searchTerm) ||
+                email.includes(searchTerm) ||
+                role.includes(searchTerm) ||
+                phone.includes(searchTerm);
 
             const matchesStatus =
-                !statusFilter || member.status === statusFilter;
+                !selectedStatus ||
+                record.status === selectedStatus;
 
             return matchesSearch && matchesStatus;
         });
 
-        if (elements.results) {
-            elements.results.textContent =
-                `${filtered.length} staff member(s)`;
+        if (el.results) {
+            el.results.textContent =
+                `Showing ${filtered.length} of ${staffRecords.length} staff members`;
         }
 
         if (filtered.length === 0) {
-            elements.table.innerHTML = `
+            el.table.innerHTML = `
                 <tr>
-                    <td colspan="7">No staff members found.</td>
+                    <td colspan="6" class="empty-state">
+                        No staff members found.
+                    </td>
                 </tr>
             `;
             return;
         }
 
-        elements.table.innerHTML = filtered.map(member => {
-            const actions = ["owner", "admin", "manager"].includes(currentFarmRole)
-                ? `
-                    <button
-                        type="button"
-                        class="btn btn-sm"
-                        data-action="edit"
-                        data-id="${escapeHTML(member.id)}">
-                        Edit
-                    </button>
-                `
-                : "";
+        el.table.innerHTML = filtered.map(record => {
+            const name = getStaffName(record);
+            const email = getStaffEmail(record);
+            const phone = getStaffPhone(record);
+
+            const isCurrentUser = record.user_id === currentUser.id;
+            const isTargetOwner = record.role === "owner";
+
+            const canEdit =
+                isOwner &&
+                !isCurrentUser &&
+                !isTargetOwner;
 
             return `
                 <tr>
-                    <td>${escapeHTML(member.full_name)}</td>
-                    <td>${escapeHTML(member.email)}</td>
-                    <td>${escapeHTML(member.phone || "—")}</td>
-                    <td>${escapeHTML(member.role)}</td>
                     <td>
-                        <span class="status-badge">
-                            ${escapeHTML(member.status)}
+                        <div class="staff-person">
+                            <div class="staff-avatar">
+                                ${escapeHTML(name.charAt(0).toUpperCase())}
+                            </div>
+
+                            <div>
+                                <strong>${escapeHTML(name)}</strong>
+                                ${isCurrentUser ? "<small>You</small>" : ""}
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>${escapeHTML(email)}</td>
+                    <td>${escapeHTML(phone)}</td>
+
+                    <td>
+                        <span class="role-badge">
+                            ${escapeHTML(capitalize(record.role))}
                         </span>
                     </td>
+
                     <td>
-                        ${member.joined_at
-                            ? escapeHTML(new Date(member.joined_at).toLocaleDateString())
-                            : "—"}
+                        <span class="status-badge ${getStatusClass(record.status)}">
+                            ${escapeHTML(capitalize(record.status))}
+                        </span>
                     </td>
-                    <td>${actions}</td>
+
+                    <td>
+                        <div class="table-actions">
+                            ${canEdit ? `
+                                <button
+                                    type="button"
+                                    class="btn-secondary btn-sm"
+                                    data-action="edit"
+                                    data-id="${escapeHTML(record.id)}">
+                                    Edit
+                                </button>
+                            ` : `
+                                <span class="text-muted">
+                                    ${isTargetOwner ? "Owner" : "—"}
+                                </span>
+                            `}
+                        </div>
+                    </td>
                 </tr>
             `;
         }).join("");
     }
 
-    async function findProfileByEmail(email) {
-        const normalizedEmail = email.trim().toLowerCase();
+    /* ==========================================================
+       ADD STAFF / INVITE USER
+       ========================================================== */
 
-        const { data, error } = await db
-            .from("profiles")
-            .select("id, full_name, email, phone")
-            .ilike("email", normalizedEmail)
-            .limit(1)
-            .maybeSingle();
+    async function addStaff(payload) {
+        const { data, error } = await db.functions.invoke(
+            "manage-farm-staff",
+            {
+                body: {
+                    action: "add_or_invite",
+                    farm_id: currentFarmId,
+                    full_name: payload.full_name,
+                    email: payload.email,
+                    phone: payload.phone,
+                    role: payload.role,
+                    status: payload.status
+                }
+            }
+        );
 
         if (error) {
-            console.error("Profile lookup error:", error);
-            throw new Error("Could not check the user's profile.");
+            let message = getErrorMessage(error);
+
+            if (error.context &&
+                typeof error.context.json === "function") {
+                try {
+                    const details = await error.context.json();
+
+                    message =
+                        details.message ||
+                        details.error ||
+                        message;
+                } catch {
+                    // Keep original message.
+                }
+            }
+
+            throw new Error(message);
+        }
+
+        if (data?.error) {
+            throw new Error(data.error);
         }
 
         return data;
     }
 
-    async function handleSubmit(event) {
+    /* ==========================================================
+       UPDATE STAFF ROLE / STATUS
+       ========================================================== */
+
+    async function updateStaff(recordId, payload) {
+        const { data, error } = await db.functions.invoke(
+            "manage-farm-staff",
+            {
+                body: {
+                    action: "update",
+                    farm_id: currentFarmId,
+                    membership_id: recordId,
+                    role: payload.role,
+                    status: payload.status
+                }
+            }
+        );
+
+        if (error) {
+            let message = getErrorMessage(error);
+
+            if (error.context &&
+                typeof error.context.json === "function") {
+                try {
+                    const details = await error.context.json();
+
+                    message =
+                        details.message ||
+                        details.error ||
+                        message;
+                } catch {
+                    // Keep original message.
+                }
+            }
+
+            throw new Error(message);
+        }
+
+        if (data?.error) {
+            throw new Error(data.error);
+        }
+
+        return data;
+    }
+
+    /* ==========================================================
+       FORM SUBMISSION
+       ========================================================== */
+
+    async function handleFormSubmit(event) {
         event.preventDefault();
 
-        if (!["owner", "admin", "manager"].includes(currentFarmRole)) {
-            notify("You are not authorized to manage staff.");
+        if (saving) return;
+
+        if (!isOwner) {
+            notify(
+                "Only the farm owner can manage staff members.",
+                "error"
+            );
             return;
         }
 
-        const recordId = elements.recordId?.value;
-        const role = elements.role?.value;
-        const status = elements.status?.value;
+        const recordId = el.recordId?.value.trim() || "";
 
-        if (!role) {
-            notify("Please select a staff role.");
+        const fullName = el.name?.value.trim() || "";
+        const email = normalizeEmail(el.email?.value);
+        const phone = el.phone?.value.trim() || "";
+        const role = el.role?.value || "";
+        const status = el.status?.value || "";
+
+        if (!recordId && !fullName) {
+            notify("Please enter the staff member's full name.", "error");
+            el.name?.focus();
             return;
         }
 
-        if (!elements.save) return;
+        if (!recordId && !email) {
+            notify("Please enter an email address.", "error");
+            el.email?.focus();
+            return;
+        }
 
-        const originalText = elements.save.textContent;
-        elements.save.disabled = true;
-        elements.save.textContent = "Saving...";
+        if (!recordId &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            notify("Please enter a valid email address.", "error");
+            el.email?.focus();
+            return;
+        }
+
+        if (!allowedRoles.includes(role)) {
+            notify("Please select a valid staff role.", "error");
+            return;
+        }
+
+        if (!allowedStatuses.includes(status)) {
+            notify("Please select a valid staff status.", "error");
+            return;
+        }
+
+        const duplicate = staffRecords.some(record =>
+            !recordId &&
+            normalizeEmail(record.profile?.email) === email
+        );
+
+        if (duplicate) {
+            notify(
+                "This email address already belongs to a member of this farm.",
+                "error"
+            );
+            return;
+        }
+
+        setSaving(true);
 
         try {
             if (recordId) {
-                // Update an existing farm membership.
-                const member = staffRecords.find(
-                    item => item.id === recordId
-                );
+                await updateStaff(recordId, {
+                    role,
+                    status
+                });
 
-                if (!member) {
-                    throw new Error("Staff record not found.");
-                }
-
-                const { error } = await db
-                    .from("farm_members")
-                    .update({
-                        role,
-                        status
-                    })
-                    .eq("id", recordId)
-                    .eq("farm_id", currentFarmId);
-
-                if (error) throw error;
-
-                notify("Staff details updated successfully.");
-
+                notify("Staff member updated successfully.");
             } else {
-                // Add an existing registered user.
-                const email = elements.email?.value.trim();
+                await addStaff({
+                    full_name: fullName,
+                    email,
+                    phone,
+                    role,
+                    status
+                });
 
-                if (!email) {
-                    throw new Error("Enter the registered user's email.");
-                }
-
-                const profile = await findProfileByEmail(email);
-
-                if (!profile) {
-                    throw new Error(
-                        "No visible registered profile was found for that email."
-                    );
-                }
-
-                const { error } = await db.rpc(
-                    "add_existing_farm_member",
-                    {
-                        p_farm_id: currentFarmId,
-                        p_email: email,
-                        p_role: role
-                    }
+                notify(
+                    "Staff invitation processed. New invitations remain pending until accepted."
                 );
-
-                if (error) throw error;
-
-                notify("Existing user added to your farm successfully.");
             }
 
-            closeForm();
+            hideForm();
             await loadStaff();
 
         } catch (error) {
             console.error("Staff save error:", error);
-            notify(error.message || "Could not save staff details.");
+
+            notify(getErrorMessage(error), "error");
 
         } finally {
-            elements.save.disabled = false;
-            elements.save.textContent = originalText;
+            setSaving(false);
         }
     }
 
-    function editStaff(memberId) {
-        const member = staffRecords.find(
-            item => item.id === memberId
+    /* ==========================================================
+       EDIT STAFF
+       ========================================================== */
+
+    function editStaff(recordId) {
+        if (!isOwner) return;
+
+        const record = staffRecords.find(
+            item => item.id === recordId
         );
 
-        if (!member) return;
-
-        if (member.role === "owner") {
-            notify("Owner membership cannot be edited here.");
+        if (!record) {
+            notify("Staff record not found.", "error");
             return;
         }
 
-        if (elements.recordId) {
-            elements.recordId.value = member.id;
+        if (
+            record.role === "owner" ||
+            record.user_id === currentUser.id
+        ) {
+            notify(
+                "You cannot edit the farm owner's or your own membership.",
+                "error"
+            );
+            return;
         }
 
-        if (elements.formTitle) {
-            elements.formTitle.textContent = "Edit Staff Member";
+        if (el.recordId) el.recordId.value = record.id;
+
+        if (el.name) {
+            el.name.value = record.profile?.full_name || "";
+            el.name.readOnly = true;
         }
 
-        if (elements.name) {
-            elements.name.value = member.full_name;
-            elements.name.readOnly = true;
+        if (el.email) {
+            el.email.value = record.profile?.email || "";
+            el.email.readOnly = true;
         }
 
-        if (elements.email) {
-            elements.email.value = member.email;
-            elements.email.readOnly = true;
+        if (el.phone) {
+            el.phone.value = record.profile?.phone || "";
+            el.phone.readOnly = true;
         }
 
-        if (elements.phone) {
-            elements.phone.value = member.phone;
-            elements.phone.readOnly = true;
+        if (el.role) el.role.value = record.role;
+        if (el.status) el.status.value = record.status;
+
+        if (el.formTitle) {
+            el.formTitle.textContent = "Edit Staff Member";
         }
 
-        if (elements.role) {
-            elements.role.value = member.role;
+        if (el.save) {
+            el.save.textContent = "Update Staff";
         }
 
-        if (elements.status) {
-            elements.status.value = member.status;
-        }
-
-        if (elements.save) {
-            elements.save.textContent = "Update Staff";
-        }
-
-        openForm();
+        showForm();
     }
+
+    /* ==========================================================
+       CSV EXPORT
+       ========================================================== */
 
     function exportStaff() {
         if (staffRecords.length === 0) {
-            notify("There are no staff records to export.");
+            notify("There are no staff records to export.", "error");
             return;
         }
 
-        const headers = [
-            "Full Name",
-            "Email",
-            "Phone",
-            "Role",
-            "Status",
-            "Joined"
+        const rows = [
+            [
+                "Full Name",
+                "Email",
+                "Phone",
+                "Role",
+                "Status",
+                "Joined"
+            ],
+            ...staffRecords.map(record => [
+                getStaffName(record),
+                record.profile?.email || "",
+                record.profile?.phone || "",
+                record.role,
+                record.status,
+                formatDate(record.joined_at)
+            ])
         ];
 
-        const rows = staffRecords.map(member => [
-            member.full_name,
-            member.email,
-            member.phone,
-            member.role,
-            member.status,
-            member.joined_at
-                ? new Date(member.joined_at).toLocaleDateString()
-                : ""
-        ]);
+        const csv = rows.map(row =>
+            row.map(value =>
+                `"${String(value ?? "").replace(/"/g, '""')}"`
+            ).join(",")
+        ).join("\n");
 
-        const csv = [headers, ...rows]
-            .map(row =>
-                row.map(value =>
-                    `"${String(value ?? "").replace(/"/g, '""')}"`
-                ).join(",")
-            )
-            .join("\n");
-
-        const blob = new Blob([csv], {
-            type: "text/csv;charset=utf-8;"
-        });
+        const blob = new Blob(
+            ["\uFEFF" + csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
 
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
 
         link.href = url;
-        link.download = "farm-staff.csv";
+        link.download = "farm-staff-records.csv";
+
+        document.body.appendChild(link);
         link.click();
+        link.remove();
 
         URL.revokeObjectURL(url);
+
+        notify("Staff records exported successfully.");
     }
 
-    // Event listeners
-    elements.form?.addEventListener("submit", handleSubmit);
+    /* ==========================================================
+       MOBILE SIDEBAR
+       ========================================================== */
 
-    elements.open?.addEventListener("click", () => {
-        resetForm();
+    function closeSidebar() {
+        el.sidebar?.classList.remove("open");
+        el.sidebarOverlay?.classList.remove("show");
 
-        if (elements.formTitle) {
-            elements.formTitle.textContent = "Add Existing Staff";
+        if (el.menuToggle) {
+            el.menuToggle.setAttribute("aria-expanded", "false");
         }
+    }
 
-        openForm();
+    function toggleSidebar() {
+        if (!el.sidebar) return;
+
+        const isOpen = el.sidebar.classList.toggle("open");
+
+        el.sidebarOverlay?.classList.toggle("show", isOpen);
+
+        if (el.menuToggle) {
+            el.menuToggle.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+        }
+    }
+
+    /* ==========================================================
+       EVENT LISTENERS
+       ========================================================== */
+
+    el.openForm?.addEventListener("click", () => {
+        if (!isOwner) return;
+
+        resetForm();
+        showForm();
     });
 
-    elements.close?.addEventListener("click", closeForm);
-    elements.reset?.addEventListener("click", resetForm);
+    el.closeForm?.addEventListener("click", hideForm);
 
-    elements.search?.addEventListener("input", renderStaff);
-    elements.filter?.addEventListener("change", renderStaff);
-    elements.export?.addEventListener("click", exportStaff);
+    el.resetForm?.addEventListener("click", resetForm);
 
-    elements.table?.addEventListener("click", event => {
+    el.form?.addEventListener("submit", handleFormSubmit);
+
+    el.search?.addEventListener("input", renderStaff);
+
+    el.statusFilter?.addEventListener("change", renderStaff);
+
+    el.exportButton?.addEventListener("click", exportStaff);
+
+    el.table?.addEventListener("click", event => {
         const button = event.target.closest("[data-action='edit']");
 
         if (!button) return;
@@ -530,11 +897,28 @@ document.addEventListener("DOMContentLoaded", async () => {
         editStaff(button.dataset.id);
     });
 
-    // Start module
-    const ready = await initialize();
+    el.menuToggle?.addEventListener("click", toggleSidebar);
 
-    if (ready) {
-        await loadStaff();
-        console.log("Farm Staff Management loaded successfully.");
+    el.sidebarOverlay?.addEventListener("click", closeSidebar);
+
+    el.sidebar?.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", closeSidebar);
+    });
+
+    /* ==========================================================
+       START APPLICATION
+       ========================================================== */
+
+    try {
+        await initialize();
+    } catch (error) {
+        console.error("Staff module initialization error:", error);
+
+        notify(
+            "The staff management page could not be initialized.",
+            "error"
+        );
     }
+
 });
+
