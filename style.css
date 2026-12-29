@@ -1437,11 +1437,11 @@ outline-offset: 3px;
 
 }
 /* ==========================================================
-   RAYP FARM MANAGEMENT SYSTEM
-   CLEAR FARM BACKGROUND — NO FOG EDITION
+   KAMULUNDA FARM MANAGEMENT SYSTEM
+   CLEAR PHOTO + MOBILE LAYOUT FIX
    ========================================================== */
 
-/* 1. KEEP THE FARM PHOTOGRAPH CLEAR */
+/* 1. CLEAR FARM BACKGROUND */
 html,
 body.dashboard-page {
     min-height: 100%;
@@ -1453,22 +1453,18 @@ body.dashboard-page {
     background-attachment: fixed !important;
 }
 
-/* 2. REMOVE FOG AND HEAVY OVERLAYS */
+/* 2. REMOVE FOG OVERLAYS */
 body.dashboard-page::before,
 body.dashboard-page::after,
 .app-layout::before,
 .app-layout::after,
 .main-content::before,
 .main-content::after {
-    content: none !important;
     display: none !important;
-    opacity: 0 !important;
-    background: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    content: none !important;
 }
 
-/* 3. REMOVE BLUR FROM MAIN LAYOUT */
+/* 3. REMOVE BLUR FROM MAIN CONTENT */
 .app-layout,
 .main-content,
 .dashboard-content,
@@ -1478,71 +1474,138 @@ body.dashboard-page::after,
     -webkit-backdrop-filter: none !important;
 }
 
-/* 4. CLEAR GLASS SIDEBAR */
-.sidebar {
-    background: rgba(13, 36, 27, 0.94) !important;
-    backdrop-filter: blur(4px) !important;
-    -webkit-backdrop-filter: blur(4px) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.13) !important;
-}
-
-/* 5. CLEAN TOPBAR */
-.topbar {
-    background: rgba(255, 255, 255, 0.88) !important;
-    backdrop-filter: blur(4px) !important;
-    -webkit-backdrop-filter: blur(4px) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
-}
-
-/* 6. TRANSPARENT GLASS PANELS */
+/* 4. MAKE PANELS MORE TRANSPARENT */
 .farm-welcome,
 .stat-card,
 .content-panel,
 .panel {
-    background: rgba(255, 255, 255, 0.76) !important;
-    backdrop-filter: blur(3px) !important;
-    -webkit-backdrop-filter: blur(3px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.55) !important;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.10) !important;
-}
-
-/* 7. KEEP TEXT CRISP */
-.farm-welcome *,
-.stat-card *,
-.content-panel *,
-.panel * {
-    text-shadow: none !important;
-}
-
-/* 8. CLEAN INPUT FIELDS */
-input,
-select,
-textarea {
-    background: rgba(255, 255, 255, 0.94) !important;
+    background: rgba(255, 255, 255, 0.48) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12) !important;
 }
 
-/* 9. TABLE BACKGROUND */
-.table-wrapper {
+/* 5. TOPBAR */
+.topbar {
     background: rgba(255, 255, 255, 0.65) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }
 
-/* 10. MOBILE BACKGROUND */
+/* 6. MOBILE LAYOUT */
 @media (max-width: 768px) {
-    html,
-    body.dashboard-page {
-        background-attachment: scroll !important;
+
+    .app-layout {
+        display: block !important;
+        width: 100% !important;
+        min-height: 100vh;
+    }
+
+    .main-content {
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 14px !important;
+    }
+
+    .dashboard-content,
+    .content-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .topbar {
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px !important;
+        margin-bottom: 18px;
+    }
+
+    .topbar-left {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .topbar-left > div {
+        min-width: 0;
+    }
+
+    .topbar-left h2 {
+        font-size: 19px !important;
+        margin: 0 0 4px !important;
+    }
+
+    .topbar-left p {
+        font-size: 12px !important;
+        margin: 0 !important;
+    }
+
+    .menu-toggle {
+        flex-shrink: 0;
+    }
+
+    .topbar-right {
+        display: none !important;
     }
 
     .farm-welcome,
     .stat-card,
     .content-panel,
     .panel {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        background: rgba(255, 255, 255, 0.88) !important;
+        background: rgba(255, 255, 255, 0.60) !important;
     }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+    }
+
+    .stat-card {
+        min-width: 0;
+    }
+
+    .stat-card h2 {
+        font-size: clamp(17px, 4vw, 25px) !important;
+        overflow-wrap: anywhere;
+    }
+
+    .sidebar {
+        position: fixed !important;
+        z-index: 1000;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 260px !important;
+        max-width: 85vw;
+        overflow-y: auto;
+    }
+}
+
+/* 7. VERY SMALL SCREENS */
+@media (max-width: 380px) {
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* 8. FORM AND TABLE READABILITY */
+input,
+select,
+textarea {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.table-wrapper {
+    background: rgba(255, 255, 255, 0.50) !important;
 }
