@@ -1,21 +1,401 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Farm Management System dashboard">
-    <title>Dashboard | Farm Management System</title>
+    <meta name="description" content="Kamulunda Farm Management System dashboard">
+    <meta name="theme-color" content="#123526">
+
+    <title>Dashboard | Kamulunda Farm Management System</title>
 
     <script>
         document.documentElement.classList.add("auth-checking");
     </script>
-    <meta name="theme-color" content="#143628">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        body.dashboard-page {
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(235,245,237,.30),
+                    rgba(244,248,242,.38)
+                ),
+                var(--farm-background) center center / cover fixed no-repeat;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.45);
+            z-index: 1000;
+        }
+
+        .auth-checking body {
+            visibility: hidden;
+        }
+
+        html:not(.auth-checking) body {
+            visibility: visible;
+        }
+
+        .dashboard-welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 27px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,.75);
+            border-radius: 20px;
+            background: rgba(255,255,255,.73);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .dashboard-welcome .eyebrow {
+            display: inline-block;
+            margin-bottom: 7px;
+            color: var(--forest-600);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.6px;
+        }
+
+        .dashboard-welcome h2 {
+            color: var(--forest-950);
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(23px, 3vw, 32px);
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .dashboard-welcome p {
+            margin-top: 5px;
+            color: #64766b;
+            font-size: 13px;
+        }
+
+        .farm-type {
+            flex-shrink: 0;
+            padding: 14px 19px;
+            border: 1px solid rgba(49,153,102,.15);
+            border-radius: 14px;
+            background: rgba(49,153,102,.09);
+        }
+
+        .farm-type span {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .farm-type strong {
+            display: block;
+            margin-top: 4px;
+            color: var(--forest-800);
+            font-size: 13px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 16px;
+        }
+
+        .section-heading h3 {
+            color: var(--forest-950);
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .currency-label {
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: rgba(49,153,102,.12);
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 13px;
+            color: #718078;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .stat-card .stat-icon {
+            width: 39px;
+            height: 39px;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .stat-card h2 {
+            overflow-wrap: anywhere;
+        }
+
+        .stat-card small {
+            font-size: 11px;
+        }
+
+        .income-icon {
+            background: #e7f6ed;
+            color: #21834c;
+        }
+
+        .expense-icon {
+            background: #fff0f0;
+            color: #c34343;
+        }
+
+        .balance-icon {
+            background: #fff7e5;
+            color: #b27a1f;
+        }
+
+        .transaction-icon {
+            background: #edf5ff;
+            color: #377ab8;
+        }
+
+        .dashboard-panel {
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,.78);
+            border-radius: var(--radius-lg);
+            padding: 23px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 22px;
+        }
+
+        .dashboard-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-panel-header h3 {
+            color: var(--forest-950);
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .dashboard-panel-header p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .view-link {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .view-link:hover {
+            color: var(--forest-500);
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+
+        .income-text {
+            color: #21834c !important;
+            font-weight: 800;
+        }
+
+        .expense-text {
+            color: #c34343 !important;
+            font-weight: 800;
+        }
+
+        .dashboard-message {
+            margin-top: 18px;
+            padding: 13px 16px;
+            border: 1px solid rgba(220,82,82,.2);
+            border-radius: 11px;
+            background: rgba(255,240,240,.92);
+            color: #b83232;
+            font-size: 12px;
+        }
+
+        .sidebar-brand .brand-icon {
+            width: 45px;
+            height: 45px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: linear-gradient(
+                135deg,
+                var(--forest-400),
+                var(--forest-700)
+            );
+            color: white;
+            font-size: 22px;
+            font-weight: 800;
+            box-shadow: 0 7px 20px rgba(0,0,0,.25);
+        }
+
+        .sidebar-brand strong {
+            display: block;
+            color: white;
+            font-family: 'Manrope', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .sidebar-brand small {
+            display: block;
+            color: #a6c3b1;
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+        }
+
+        .sidebar-section-title {
+            color: #83a493;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            padding: 14px 12px 10px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 13px 10px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.10);
+            border-radius: 13px;
+        }
+
+        .sidebar-user .user-avatar {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            color: white;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .sidebar-user strong {
+            display: block;
+            color: white;
+            font-size: 12px;
+        }
+
+        .sidebar-user small {
+            display: block;
+            color: #a8c4b2;
+            font-size: 10px;
+        }
+
+        .logout-button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 11px 13px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 10px;
+            background: rgba(255,255,255,.08);
+            color: #f2d9d9;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .25s ease;
+        }
+
+        .logout-button:hover {
+            background: rgba(220,82,82,.18);
+            color: white;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .topbar-left h1 {
+            color: var(--forest-950);
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(22px,3vw,29px);
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .topbar-left p {
+            color: #64766b;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .date-label {
+            color: #53685b;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-pill {
+            padding: 7px 12px;
+            border: 1px solid rgba(49,153,102,.18);
+            border-radius: 25px;
+            background: rgba(232,245,237,.88);
+            color: #21834c;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+    </style>
 </head>
 
 <body class="dashboard-page">
@@ -28,77 +408,92 @@
         <a href="dashboard.html" class="sidebar-brand">
             <span class="brand-icon">F</span>
             <span>
-                <strong>Farm Management</strong>
+                <strong>Kamulunda Farm</strong>
                 <small>MANAGEMENT SYSTEM</small>
             </span>
         </a>
 
-        <div class="sidebar-label">MAIN MENU</div>
+        <div class="sidebar-section-title">MAIN MENU</div>
 
         <nav class="sidebar-nav">
 
-            <a href="dashboard.html" class="nav-link active">
-                <span>▦</span> Dashboard
+            <a href="dashboard.html" class="active">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
             </a>
 
-            <a href="finance.html" class="nav-link">
-                <span>▤</span> Finance
+            <a href="finance.html">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Finance</span>
             </a>
 
-            <a href="crops.html" class="nav-link">
-                <span>♧</span> Crop Management
+            <a href="expenses.html">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                <span>Expenses</span>
             </a>
 
-            <a href="livestock.html" class="nav-link">
-                <span>♙</span> Livestock
+            <a href="crops.html">
+                <i class="fa-solid fa-seedling"></i>
+                <span>Crop Management</span>
             </a>
 
-            <a href="inventory.html" class="nav-link">
-                <span>▣</span> Inventory
+            <a href="livestock.html">
+                <i class="fa-solid fa-cow"></i>
+                <span>Livestock</span>
             </a>
 
-            <a href="workers.html" class="nav-link">
-                <span>♧</span> Workers
+            <a href="inventory.html">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span>Inventory</span>
             </a>
 
-            <a href="assets.html" class="nav-link">
-                <span>▧</span> Farm Assets
+            <a href="workers.html">
+                <i class="fa-solid fa-people-group"></i>
+                <span>Workers</span>
             </a>
 
-            <a href="loans.html" class="nav-link">
-                <span>▤</span> Loans
-            </a>
-
-            <a href="reports.html" class="nav-link">
-                <span>▥</span> Reports
+            <a href="reports.html">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Reports</span>
             </a>
 
         </nav>
 
-        <div class="sidebar-label">ADMINISTRATION</div>
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section-title">ADMINISTRATION</div>
 
         <nav class="sidebar-nav">
-            <a href="staff.html" class="nav-link">
-                <span>♙</span> Staff & Users
+
+            <a href="staff.html">
+                <i class="fa-solid fa-user-group"></i>
+                <span>Staff & Users</span>
             </a>
 
-            <a href="settings.html" class="nav-link">
-                <span>⚙</span> Settings
+            <a href="settings.html">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
             </a>
+
         </nav>
+        <div class="sidebar-footer">
 
-        <div class="sidebar-bottom">
-            <div class="user-profile">
+            <div class="sidebar-user">
+
                 <div class="user-avatar" id="userAvatar">U</div>
-                <div class="user-details">
+
+                <div>
                     <strong id="userName">Loading...</strong>
                     <small id="userRole">Farm member</small>
                 </div>
+
             </div>
 
-            <button class="logout-button" id="logoutButton">
-                ↪ Logout
+            <button class="logout-button" id="logoutButton" type="button">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                &nbsp; Logout
             </button>
+
         </div>
 
     </aside>
@@ -106,141 +501,277 @@
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <header class="topbar">
-            <div class="topbar-left">
-                <button class="menu-toggle" id="menuToggle"
-                    aria-label="Toggle navigation">☰</button>
+        <div class="content-wrapper">
 
-                <div>
-                    <h2>Dashboard</h2>
-                    <p>Welcome to your farm management overview.</p>
-                </div>
-            </div>
+            <!-- TOP BAR -->
+            <header class="topbar">
 
-            <div class="topbar-right">
-                <span class="date-label" id="currentDate"></span>
-                <span class="status-pill">● System active</span>
-            </div>
-        </header>
+                <div class="topbar-left">
 
-        <section class="dashboard-content">
+                    <button
+                        class="menu-toggle"
+                        id="menuToggle"
+                        type="button"
+                        aria-label="Toggle navigation"
+                        aria-controls="sidebar">
 
-            <!-- FARM HEADER -->
-            <div class="farm-welcome">
-                <div>
-                    <span class="eyebrow">FARM OVERVIEW</span>
-                    <h1 id="farmName">Loading farm...</h1>
-                    <p id="farmLocation">Loading farm information...</p>
-                </div>
+                        <i class="fa-solid fa-bars"></i>
 
-                <div class="farm-type">
-                    <span>FARM TYPE</span>
-                    <strong>Mixed Farming</strong>
-                </div>
-            </div>
+                    </button>
 
-            <!-- FINANCIAL CARDS -->
-            <div class="section-heading">
-                <div>
-                    <h3>Financial Overview</h3>
-                    <p>Your farm's financial performance</p>
+                    <div class="page-heading">
+
+                        <h1>Dashboard</h1>
+
+                        <p>
+                            Welcome to your farm management overview.
+                        </p>
+
+                    </div>
+
                 </div>
 
-                <span class="currency-label">UGX</span>
-            </div>
+                <div class="topbar-actions topbar-right">
 
-            <div class="stats-grid">
+                    <span class="date-label" id="currentDate"></span>
 
-                <article class="stat-card">
-                    <div class="stat-top">
-                        <span>Total Income</span>
-                        <span class="stat-icon income-icon">↗</span>
-                    </div>
-                    <h2 id="totalIncome">UGX 0</h2>
-                    <small>Recorded farm income</small>
-                </article>
+                    <span class="status-pill">
+                        <i class="fa-solid fa-circle"></i>
+                        System active
+                    </span>
 
-                <article class="stat-card">
-                    <div class="stat-top">
-                        <span>Total Expenses</span>
-                        <span class="stat-icon expense-icon">↘</span>
-                    </div>
-                    <h2 id="totalExpenses">UGX 0</h2>
-                    <small>Recorded farm expenses</small>
-                </article>
+                </div>
 
-                <article class="stat-card">
-                    <div class="stat-top">
-                        <span>Net Balance</span>
-                        <span class="stat-icon balance-icon">◈</span>
-                    </div>
-                    <h2 id="netBalance">UGX 0</h2>
-                    <small>Income minus expenses</small>
-                </article>
+            </header>
 
-                <article class="stat-card">
-                    <div class="stat-top">
-                        <span>Transactions</span>
-                        <span class="stat-icon transaction-icon">▤</span>
-                    </div>
-                    <h2 id="totalTransactions">0</h2>
-                    <small>Recorded transactions</small>
-                </article>
+            <!-- DASHBOARD CONTENT -->
+            <section class="dashboard-content">
 
-            </div>
+                <!-- FARM WELCOME -->
+                <section class="dashboard-welcome">
 
-            <!-- TRANSACTIONS -->
-            <section class="content-panel">
-
-                <div class="panel-heading">
                     <div>
-                        <h3>Recent Transactions</h3>
-                        <p>Your latest financial activities</p>
+
+                        <span class="eyebrow">
+                            FARM OVERVIEW
+                        </span>
+
+                        <h2 id="farmName">
+                            Loading farm...
+                        </h2>
+
+                        <p id="farmLocation">
+                            Loading farm information...
+                        </p>
+
                     </div>
 
-                    <a href="finance.html" class="view-link">
-                        View Finance →
-                    </a>
+                    <div class="farm-type">
+
+                        <span>FARM TYPE</span>
+
+                        <strong>Mixed Farming</strong>
+
+                    </div>
+
+                </section>
+
+                <!-- FINANCIAL OVERVIEW -->
+                <div class="section-heading">
+
+                    <div>
+
+                        <h3>Financial Overview</h3>
+
+                        <p>
+                            Your farm's financial performance
+                        </p>
+
+                    </div>
+
+                    <span class="currency-label">
+                        UGX
+                    </span>
+
                 </div>
 
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Description</th>
-                                <th>Type</th>
-                                <th>Amount</th>
-                            </tr>
-                        </thead>
+                <!-- STATISTICS -->
+                <section class="stats-grid">
 
-                        <tbody id="recentTransactions">
-                            <tr>
-                                <td colspan="4" class="empty-state">
-                                    Loading transactions...
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <!-- TOTAL INCOME -->
+                    <article class="stat-card">
+
+                        <div class="stat-top">
+
+                            <span>Total Income</span>
+
+                            <span class="stat-icon income-icon">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                            </span>
+
+                        </div>
+
+                        <h2 id="totalIncome">UGX 0</h2>
+
+                        <small>Recorded farm income</small>
+
+                    </article>
+
+                    <!-- TOTAL EXPENSES -->
+                    <article class="stat-card">
+
+                        <div class="stat-top">
+
+                            <span>Total Expenses</span>
+
+                            <span class="stat-icon expense-icon">
+                                <i class="fa-solid fa-arrow-trend-down"></i>
+                            </span>
+
+                        </div>
+
+                        <h2 id="totalExpenses">UGX 0</h2>
+
+                        <small>Recorded farm expenses</small>
+
+                    </article>
+
+                    <!-- NET BALANCE -->
+                    <article class="stat-card">
+
+                        <div class="stat-top">
+
+                            <span>Net Balance</span>
+
+                            <span class="stat-icon balance-icon">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                            </span>
+
+                        </div>
+
+                        <h2 id="netBalance">UGX 0</h2>
+
+                        <small>Income minus expenses</small>
+
+                    </article>
+
+                    <!-- TRANSACTIONS -->
+                    <article class="stat-card">
+
+                        <div class="stat-top">
+
+                            <span>Transactions</span>
+
+                            <span class="stat-icon transaction-icon">
+                                <i class="fa-solid fa-receipt"></i>
+                            </span>
+
+                        </div>
+
+                        <h2 id="totalTransactions">0</h2>
+
+                        <small>Recorded transactions</small>
+
+                    </article>
+
+                </section>
+                <!-- RECENT TRANSACTIONS -->
+                <section class="dashboard-panel">
+
+                    <div class="dashboard-panel-header">
+
+                        <div>
+
+                            <h3>Recent Transactions</h3>
+
+                            <p>
+                                Your latest financial activities
+                            </p>
+
+                        </div>
+
+                        <a href="finance.html" class="view-link">
+
+                            View Finance
+
+                            <i class="fa-solid fa-arrow-right"></i>
+
+                        </a>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="recentTransactions">
+
+                                <tr>
+
+                                    <td colspan="4" class="empty-state">
+
+                                        <i class="fa-solid fa-spinner fa-spin"></i>
+
+                                        <br>
+
+                                        Loading transactions...
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <!-- DASHBOARD MESSAGES -->
+                <div
+                    id="dashboardMessage"
+                    class="dashboard-message"
+                    role="status"
+                    aria-live="polite"
+                    hidden>
                 </div>
 
             </section>
 
-            <div id="dashboardMessage" class="dashboard-message"
-                hidden></div>
-
-        </section>
+        </div>
 
     </main>
 
 </div>
 
-<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<!-- MOBILE SIDEBAR OVERLAY -->
+<div
+    class="sidebar-overlay"
+    id="sidebarOverlay"
+    aria-hidden="true">
+</div>
 
+<!-- SUPABASE AND APPLICATION SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script src="./supabase-client.js"></script>
+
 <script src="./auth-guard.js"></script>
+
 <script src="./dashboard.js"></script>
+
 <script src="./logout.js"></script>
 
 </body>
