@@ -305,4 +305,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.log(
         "Farm shared profile and page initialization completed."
     );
+    /* AUTO-CLOSE MOBILE NAVIGATION AFTER LINK SELECTION */
+
+document.addEventListener("DOMContentLoaded", function () {
+    const sidebar = document.getElementById("sidebar");
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+    if (!sidebar || !menuToggle) return;
+
+    sidebar.querySelectorAll(".sidebar-nav a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            if (window.innerWidth <= 768) {
+                // Use the existing menu toggle logic.
+                menuToggle.click();
+            }
+        });
+    });
+});
 });
