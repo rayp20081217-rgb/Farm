@@ -3,14 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#123b29">
+    <meta name="theme-color" content="#174c32">
 
-    <meta name="description" content="Farm Management System — Manage livestock, finances, inventory and farm operations in one place.">
+    <meta name="description" content="Manage livestock, crops, finances and farm operations with the Farm Management System.">
 
-    <title>Farm Management System | Welcome</title>
+    <title>Farm Management System | Login</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
@@ -18,9 +19,8 @@
     <style>
         :root {
             --auth-green: #174c32;
-            --auth-green-light: #2d8054;
+            --auth-green-light: #318456;
             --auth-gold: #d5b46b;
-            --auth-white: #ffffff;
         }
 
         * {
@@ -31,16 +31,18 @@
             min-height: 100vh;
             margin: 0;
             font-family: 'DM Sans', sans-serif;
+            color: #ffffff;
+
+            /* Clear agricultural background */
             background:
                 linear-gradient(
-                    115deg,
-                    rgba(7, 28, 19, .82),
-                    rgba(9, 35, 23, .68),
-                    rgba(5, 18, 13, .88)
+                    120deg,
+                    rgba(7, 28, 19, 0.18),
+                    rgba(9, 35, 23, 0.12),
+                    rgba(5, 18, 13, 0.25)
                 ),
-                url("Élevages de caprins et fromages de chèvre Sénégal _ Facebook.jpeg")
+                url("Gemini_Generated_Image_76cc11431fcb4b69.jpeg")
                 center center / cover fixed no-repeat;
-            color: var(--auth-white);
         }
 
         .auth-container {
@@ -50,29 +52,14 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 45px 20px 25px;
-            position: relative;
-            isolation: isolate;
-        }
-
-        .auth-container::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            background:
-                radial-gradient(
-                    circle at 50% 45%,
-                    rgba(47, 119, 75, .17),
-                    transparent 55%
-                );
+            padding: 40px 20px 25px;
         }
 
         .auth-brand {
             text-align: center;
             max-width: 600px;
             margin-bottom: 30px;
-            animation: authFade .8s ease both;
+            animation: authFade .7s ease;
         }
 
         .brand-icon {
@@ -81,47 +68,52 @@
             margin: 0 auto 17px;
             display: grid;
             place-items: center;
-            border: 1px solid rgba(255,255,255,.35);
-            border-radius: 22px;
+            border: 1px solid rgba(255,255,255,.4);
+            border-radius: 21px;
             background: linear-gradient(
                 145deg,
-                #28784d,
+                #318456,
                 #123d29
             );
             color: white;
             font-size: 34px;
             font-weight: 800;
-            box-shadow: 0 12px 35px rgba(0,0,0,.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,.25);
         }
 
         .auth-brand h1 {
             font-size: clamp(25px, 5vw, 38px);
             font-weight: 800;
-            letter-spacing: -1.3px;
+            letter-spacing: -1.2px;
             margin: 0 0 9px;
-            color: #fff;
+            color: #ffffff;
+            text-shadow: 0 2px 12px rgba(0,0,0,.35);
         }
 
         .auth-brand p {
             font-size: 14px;
             line-height: 1.7;
-            color: rgba(255,255,255,.78);
+            color: #ffffff;
             margin: 0;
+            text-shadow: 0 2px 8px rgba(0,0,0,.5);
         }
 
         .auth-card {
             width: 100%;
             max-width: 440px;
             padding: 36px;
-            border: 1px solid rgba(255,255,255,.22);
-            border-radius: 25px;
-            background: rgba(255,255,255,.12);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            box-shadow:
-                0 25px 70px rgba(0,0,0,.32),
-                inset 0 1px 0 rgba(255,255,255,.13);
-            animation: authFade .9s ease both;
+
+            /* Transparent card without heavy fog */
+            background: rgba(12, 35, 23, 0.55);
+            border: 1px solid rgba(255,255,255,.3);
+            border-radius: 23px;
+
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+
+            box-shadow: 0 20px 55px rgba(0,0,0,.28);
+
+            animation: authFade .9s ease;
         }
 
         .auth-heading {
@@ -132,13 +124,13 @@
             font-size: 26px;
             font-weight: 800;
             letter-spacing: -.6px;
-            color: white;
+            color: #ffffff;
             margin: 0 0 8px;
         }
 
         .auth-heading p {
             font-size: 13px;
-            color: rgba(255,255,255,.72);
+            color: rgba(255,255,255,.85);
             margin: 0;
         }
 
@@ -149,7 +141,7 @@
             font-size: 13px;
             line-height: 1.5;
             background: rgba(255,255,255,.14);
-            border: 1px solid rgba(255,255,255,.2);
+            border: 1px solid rgba(255,255,255,.25);
             color: white;
         }
 
@@ -159,7 +151,7 @@
 
         .form-group label {
             display: block;
-            color: rgba(255,255,255,.9);
+            color: #ffffff;
             font-size: 13px;
             font-weight: 700;
             margin-bottom: 9px;
@@ -169,10 +161,10 @@
             width: 100%;
             height: 51px;
             padding: 0 15px;
-            border: 1px solid rgba(255,255,255,.2);
-            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 11px;
             outline: none;
-            background: rgba(255,255,255,.1);
+            background: rgba(255,255,255,.13);
             color: white;
             font-family: inherit;
             font-size: 14px;
@@ -180,13 +172,13 @@
         }
 
         .form-group input::placeholder {
-            color: rgba(255,255,255,.52);
+            color: rgba(255,255,255,.75);
         }
 
         .form-group input:focus {
-            border-color: #a9d9b8;
-            background: rgba(255,255,255,.16);
-            box-shadow: 0 0 0 4px rgba(116,190,140,.13);
+            border-color: #b7e4c5;
+            background: rgba(255,255,255,.19);
+            box-shadow: 0 0 0 4px rgba(116,190,140,.15);
         }
 
         .auth-card button[type="submit"] {
@@ -194,7 +186,7 @@
             min-height: 52px;
             margin-top: 5px;
             border: none;
-            border-radius: 12px;
+            border-radius: 11px;
             background: linear-gradient(
                 135deg,
                 #3b9862,
@@ -205,14 +197,14 @@
             font-size: 15px;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 9px 22px rgba(0,0,0,.2);
+            box-shadow: 0 8px 20px rgba(0,0,0,.22);
             transition: .25s ease;
         }
 
         .auth-card button[type="submit"]:hover {
             transform: translateY(-2px);
             filter: brightness(1.1);
-            box-shadow: 0 13px 28px rgba(0,0,0,.27);
+            box-shadow: 0 12px 25px rgba(0,0,0,.3);
         }
 
         .auth-card button:disabled {
@@ -224,7 +216,7 @@
         .auth-switch {
             margin: 24px 0 0;
             text-align: center;
-            color: rgba(255,255,255,.73);
+            color: rgba(255,255,255,.9);
             font-size: 13px;
         }
 
@@ -245,9 +237,10 @@
 
         .auth-container footer {
             margin-top: 28px;
-            color: rgba(255,255,255,.62);
+            color: #ffffff;
             font-size: 12px;
             text-align: center;
+            text-shadow: 0 2px 8px rgba(0,0,0,.5);
         }
 
         [hidden] {
@@ -257,8 +250,9 @@
         @keyframes authFade {
             from {
                 opacity: 0;
-                transform: translateY(18px);
+                transform: translateY(16px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -271,11 +265,7 @@
             }
 
             .auth-container {
-                padding: 35px 17px 22px;
-            }
-
-            .auth-brand {
-                margin-bottom: 25px;
+                padding: 30px 17px 22px;
             }
 
             .brand-icon {
@@ -287,7 +277,7 @@
 
             .auth-card {
                 padding: 27px 22px;
-                border-radius: 20px;
+                border-radius: 19px;
             }
 
             .auth-heading h2 {
@@ -325,6 +315,7 @@
 
             <div class="auth-heading">
                 <h2 id="authTitle">Welcome back</h2>
+
                 <p id="authDescription">
                     Sign in to access your farm.
                 </p>
