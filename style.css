@@ -1578,16 +1578,19 @@ body.dashboard-page::after,
         overflow-wrap: anywhere;
     }
 
+/* MOBILE SIDEBAR — PRESERVE ORIGINAL TOGGLE BEHAVIOUR */
+@media (max-width: 768px) {
     .sidebar {
-        position: fixed !important;
         z-index: 1000;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        width: 260px !important;
         max-width: 85vw;
         overflow-y: auto;
+        /* Let the original stylesheet control its position and animation. */
     }
+
+    .sidebar-overlay {
+        z-index: 999;
+    }
+}
 }
 
 /* 7. VERY SMALL SCREENS */
