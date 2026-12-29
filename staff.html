@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -134,7 +135,8 @@
                 <button type="button"
                         class="menu-toggle"
                         id="menuToggle"
-                        aria-label="Open navigation">
+                        aria-label="Open navigation"
+                        aria-expanded="false">
                     <i class="fas fa-bars"></i>
                 </button>
 
@@ -163,7 +165,7 @@
 
         <div class="dashboard-content">
 
-            <!-- FARM WELCOME -->
+            <!-- WELCOME -->
             <section class="farm-welcome">
 
                 <div>
@@ -183,7 +185,7 @@
 
                 <div>
                     <h2>Staff Management</h2>
-                    <p>View and manage your registered farm members.</p>
+                    <p>Invite new users and manage registered farm members.</p>
                 </div>
 
                 <button type="button"
@@ -225,15 +227,15 @@
                         <i class="fas fa-user-clock"></i>
                     </div>
                     <div>
-                        <p>Inactive Members</p>
+                        <p>Inactive / Pending</p>
                         <h2 id="inactiveStaff">0</h2>
-                        <small>Inactive or pending members</small>
+                        <small>Inactive or awaiting activation</small>
                     </div>
                 </div>
 
             </section>
 
-            <!-- STAFF FORM -->
+            <!-- ADD / EDIT STAFF FORM -->
             <section class="content-panel" id="staffFormSection" hidden>
 
                 <div class="panel-heading">
@@ -243,7 +245,7 @@
                             <i class="fas fa-user-plus"></i>
                             Add Staff Member
                         </h2>
-                        <p>Enter the staff member's account details and farm role.</p>
+                        <p>Enter account details and assign a farm role.</p>
                     </div>
 
                     <button type="button"
@@ -267,6 +269,7 @@
                                    id="staffName"
                                    required
                                    maxlength="100"
+                                   autocomplete="name"
                                    placeholder="Enter full name">
                         </div>
 
@@ -276,6 +279,7 @@
                                    id="staffEmail"
                                    required
                                    maxlength="150"
+                                   autocomplete="email"
                                    placeholder="Enter email address">
                         </div>
 
@@ -284,6 +288,7 @@
                             <input type="tel"
                                    id="staffPhone"
                                    maxlength="30"
+                                   autocomplete="tel"
                                    placeholder="Enter phone number">
                         </div>
 
@@ -300,11 +305,11 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="staffStatus">Status *</label>
+                            <label for="staffStatus">Membership Status *</label>
                             <select id="staffStatus" required>
+                                <option value="pending" selected>Pending</option>
                                 <option value="active">Active</option>
                                 <option value="inactive">Inactive</option>
-                                <option value="pending">Pending</option>
                             </select>
                         </div>
 
@@ -322,8 +327,8 @@
                         <button type="submit"
                                 class="btn-primary"
                                 id="saveStaff">
-                            <i class="fas fa-save"></i>
-                            Save Staff Member
+                            <i class="fas fa-paper-plane"></i>
+                            Add / Invite Member
                         </button>
 
                     </div>
@@ -332,7 +337,7 @@
 
             </section>
 
-            <!-- STAFF TABLE -->
+            <!-- FARM MEMBERS TABLE -->
             <section class="content-panel">
 
                 <div class="panel-heading">
@@ -342,7 +347,7 @@
                             <i class="fas fa-users"></i>
                             Farm Members
                         </h2>
-                        <p>View and manage registered farm members and their roles.</p>
+                        <p>View registered members, roles and membership status.</p>
                     </div>
 
                     <button type="button"
@@ -361,9 +366,11 @@
 
                         <input type="search"
                                id="staffSearch"
-                               placeholder="Search by name or email...">
+                               placeholder="Search by name, email or role..."
+                               aria-label="Search farm members">
 
-                        <select id="staffStatusFilter">
+                        <select id="staffStatusFilter"
+                                aria-label="Filter by membership status">
                             <option value="">All Statuses</option>
                             <option value="active">Active</option>
                             <option value="inactive">Inactive</option>
@@ -394,7 +401,7 @@
                         <tbody id="staffTableBody">
                             <tr>
                                 <td colspan="7" class="empty-state">
-                                    Loading staff members...
+                                    Loading farm members...
                                 </td>
                             </tr>
                         </tbody>
@@ -409,7 +416,13 @@
 
             </section>
 
-            <div id="dashboardMessage" class="dashboard-message"></div>
+            <!-- NOTIFICATIONS -->
+            <div id="dashboardMessage"
+                 class="dashboard-message"
+                 role="status"
+                 aria-live="polite"
+                 hidden>
+            </div>
 
             <!-- FOOTER -->
             <footer class="dashboard-footer">
@@ -428,7 +441,7 @@
 <script src="./auth-guard.js"></script>
 <script src="./dashboard.js"></script>
 <script src="./logout.js"></script>
-<script src="./staff.js?v=2"></script>
+<script src="./staff.js?v=3"></script>
 
 </body>
 </html>
