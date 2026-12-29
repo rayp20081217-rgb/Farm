@@ -1,73 +1,348 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#176b43">
-    <title>Farm Management System | Login</title>
+    <meta name="theme-color" content="#123b29">
+
+    <meta name="description" content="Farm Management System — Manage livestock, finances, inventory and farm operations in one place.">
+
+    <title>Farm Management System | Welcome</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        :root {
+            --auth-green: #174c32;
+            --auth-green-light: #2d8054;
+            --auth-gold: #d5b46b;
+            --auth-white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body.auth-page {
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'DM Sans', sans-serif;
+            background:
+                linear-gradient(
+                    115deg,
+                    rgba(7, 28, 19, .82),
+                    rgba(9, 35, 23, .68),
+                    rgba(5, 18, 13, .88)
+                ),
+                url("Gemini_Generated_Image_76cc11431fcb4b69.jpeg")
+                center center / cover fixed no-repeat;
+            color: var(--auth-white);
+        }
+
+        .auth-container {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 45px 20px 25px;
+            position: relative;
+            isolation: isolate;
+        }
+
+        .auth-container::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(
+                    circle at 50% 45%,
+                    rgba(47, 119, 75, .17),
+                    transparent 55%
+                );
+        }
+
+        .auth-brand {
+            text-align: center;
+            max-width: 600px;
+            margin-bottom: 30px;
+            animation: authFade .8s ease both;
+        }
+
+        .brand-icon {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 17px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 22px;
+            background: linear-gradient(
+                145deg,
+                #28784d,
+                #123d29
+            );
+            color: white;
+            font-size: 34px;
+            font-weight: 800;
+            box-shadow: 0 12px 35px rgba(0,0,0,.3);
+        }
+
+        .auth-brand h1 {
+            font-size: clamp(25px, 5vw, 38px);
+            font-weight: 800;
+            letter-spacing: -1.3px;
+            margin: 0 0 9px;
+            color: #fff;
+        }
+
+        .auth-brand p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: rgba(255,255,255,.78);
+            margin: 0;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 36px;
+            border: 1px solid rgba(255,255,255,.22);
+            border-radius: 25px;
+            background: rgba(255,255,255,.12);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            box-shadow:
+                0 25px 70px rgba(0,0,0,.32),
+                inset 0 1px 0 rgba(255,255,255,.13);
+            animation: authFade .9s ease both;
+        }
+
+        .auth-heading {
+            margin-bottom: 27px;
+        }
+
+        .auth-heading h2 {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -.6px;
+            color: white;
+            margin: 0 0 8px;
+        }
+
+        .auth-heading p {
+            font-size: 13px;
+            color: rgba(255,255,255,.72);
+            margin: 0;
+        }
+
+        .auth-message {
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            line-height: 1.5;
+            background: rgba(255,255,255,.14);
+            border: 1px solid rgba(255,255,255,.2);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255,255,255,.9);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 51px;
+            padding: 0 15px;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 12px;
+            outline: none;
+            background: rgba(255,255,255,.1);
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            transition: .25s ease;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255,255,255,.52);
+        }
+
+        .form-group input:focus {
+            border-color: #a9d9b8;
+            background: rgba(255,255,255,.16);
+            box-shadow: 0 0 0 4px rgba(116,190,140,.13);
+        }
+
+        .auth-card button[type="submit"] {
+            width: 100%;
+            min-height: 52px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(
+                135deg,
+                #3b9862,
+                #17613c
+            );
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 9px 22px rgba(0,0,0,.2);
+            transition: .25s ease;
+        }
+
+        .auth-card button[type="submit"]:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            box-shadow: 0 13px 28px rgba(0,0,0,.27);
+        }
+
+        .auth-card button:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-switch {
+            margin: 24px 0 0;
+            text-align: center;
+            color: rgba(255,255,255,.73);
+            font-size: 13px;
+        }
+
+        .auth-switch button {
+            border: none;
+            background: none;
+            color: #d7edbd;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .auth-switch button:hover {
+            text-decoration: underline;
+        }
+
+        .auth-container footer {
+            margin-top: 28px;
+            color: rgba(255,255,255,.62);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @keyframes authFade {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            body.auth-page {
+                background-attachment: scroll;
+            }
+
+            .auth-container {
+                padding: 35px 17px 22px;
+            }
+
+            .auth-brand {
+                margin-bottom: 25px;
+            }
+
+            .brand-icon {
+                width: 59px;
+                height: 59px;
+                font-size: 29px;
+                border-radius: 18px;
+            }
+
+            .auth-card {
+                padding: 27px 22px;
+                border-radius: 20px;
+            }
+
+            .auth-heading h2 {
+                font-size: 23px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
 </head>
+
 <body class="auth-page">
-<style>
-    ```css
-/* Full-page background image */
-body {
-  background:
-    linear-gradient(
-      rgba(8, 11, 20, 0.88),
-      rgba(8, 11, 20, 0.94)
-    ),
-    url("Gemini_Generated_Image_76cc11431fcb4b69.jpeg") center center / cover fixed no-repeat;
 
-  background-color: var(--bg);
-  background-attachment: fixed;
-}
-
-/* Keep sections transparent so the background is visible */
-.section-block {
-  background-color: transparent;
-}
-
-/* Improve readability of cards */
-.stat-card,
-.skill-card,
-.project-card,
-.contact-card,
-.contact-form {
-  background: rgba(17, 24, 42, 0.82);
-  backdrop-filter: blur(12px);
-}
-
-/* Mobile background support */
-@media (max-width: 760px) {
-  body {
-    background-attachment: scroll;
-  }
-}
-```
-</style>
     <main class="auth-container">
 
-        <div class="auth-brand">
+        <header class="auth-brand">
             <div class="brand-icon">F</div>
+
             <h1>Farm Management System</h1>
-            <p>Manage your farm. Control your finances. Grow your future.</p>
-        </div>
+
+            <p>
+                Manage your farm. Control your finances.
+                Grow your future.
+            </p>
+        </header>
 
         <section class="auth-card">
 
             <div class="auth-heading">
                 <h2 id="authTitle">Welcome back</h2>
-                <p id="authDescription">Sign in to access your farm.</p>
+                <p id="authDescription">
+                    Sign in to access your farm.
+                </p>
             </div>
 
-            <div id="authMessage" class="auth-message" hidden></div>
+            <div
+                id="authMessage"
+                class="auth-message"
+                role="status"
+                aria-live="polite"
+                hidden>
+            </div>
 
             <form id="authForm">
 
                 <div class="form-group" id="nameGroup" hidden>
                     <label for="fullName">Full name</label>
+
                     <input
                         type="text"
                         id="fullName"
@@ -77,6 +352,7 @@ body {
 
                 <div class="form-group">
                     <label for="email">Email address</label>
+
                     <input
                         type="email"
                         id="email"
@@ -87,6 +363,7 @@ body {
 
                 <div class="form-group">
                     <label for="password">Password</label>
+
                     <input
                         type="password"
                         id="password"
@@ -103,7 +380,10 @@ body {
             </form>
 
             <p class="auth-switch">
-                <span id="switchText">Don't have an account?</span>
+                <span id="switchText">
+                    Don't have an account?
+                </span>
+
                 <button type="button" id="switchAuth">
                     Create account
                 </button>
@@ -112,7 +392,7 @@ body {
         </section>
 
         <footer>
-            © 2026 Farm Management System
+            © 2026 Farm Management System. All rights reserved.
         </footer>
 
     </main>
