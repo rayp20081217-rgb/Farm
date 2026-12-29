@@ -90,7 +90,7 @@
 
             <div class="nav-label">ADMINISTRATION</div>
 
-            <a href="staff.html" class="nav-link active">
+            <a href="staff.html" class="nav-link active" aria-current="page">
                 <i class="fas fa-user-gear"></i>
                 <span>Staff & Users</span>
             </a>
@@ -127,7 +127,6 @@
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- TOPBAR -->
         <header class="topbar">
 
             <div class="topbar-left">
@@ -136,6 +135,7 @@
                         class="menu-toggle"
                         id="menuToggle"
                         aria-label="Open navigation"
+                        aria-controls="sidebar"
                         aria-expanded="false">
                     <i class="fas fa-bars"></i>
                 </button>
@@ -188,9 +188,7 @@
                     <p>Invite new users and manage registered farm members.</p>
                 </div>
 
-                <button type="button"
-                        class="btn-primary"
-                        id="openStaffForm">
+                <button type="button" class="btn-primary" id="openStaffForm">
                     <i class="fas fa-user-plus"></i>
                     Add Staff Member
                 </button>
@@ -235,7 +233,7 @@
 
             </section>
 
-            <!-- ADD / EDIT STAFF FORM -->
+            <!-- ADD / EDIT STAFF -->
             <section class="content-panel" id="staffFormSection" hidden>
 
                 <div class="panel-heading">
@@ -248,9 +246,7 @@
                         <p>Enter account details and assign a farm role.</p>
                     </div>
 
-                    <button type="button"
-                            class="btn-secondary"
-                            id="closeStaffForm">
+                    <button type="button" class="btn-secondary" id="closeStaffForm">
                         <i class="fas fa-times"></i>
                         Close
                     </button>
@@ -317,16 +313,12 @@
 
                     <div class="form-actions">
 
-                        <button type="button"
-                                class="btn-secondary"
-                                id="resetStaffForm">
+                        <button type="button" class="btn-secondary" id="resetStaffForm">
                             <i class="fas fa-rotate-left"></i>
                             Reset
                         </button>
 
-                        <button type="submit"
-                                class="btn-primary"
-                                id="saveStaff">
+                        <button type="submit" class="btn-primary" id="saveStaff">
                             <i class="fas fa-paper-plane"></i>
                             Add / Invite Member
                         </button>
@@ -337,7 +329,7 @@
 
             </section>
 
-            <!-- FARM MEMBERS TABLE -->
+            <!-- FARM MEMBERS -->
             <section class="content-panel">
 
                 <div class="panel-heading">
@@ -350,16 +342,13 @@
                         <p>View registered members, roles and membership status.</p>
                     </div>
 
-                    <button type="button"
-                            class="btn-secondary"
-                            id="exportStaff">
+                    <button type="button" class="btn-secondary" id="exportStaff">
                         <i class="fas fa-file-export"></i>
                         Export CSV
                     </button>
 
                 </div>
 
-                <!-- SEARCH AND FILTER -->
                 <div class="table-toolbar">
 
                     <div class="table-actions">
@@ -381,7 +370,6 @@
 
                 </div>
 
-                <!-- TABLE -->
                 <div class="table-wrapper">
 
                     <table>
@@ -424,7 +412,6 @@
                  hidden>
             </div>
 
-            <!-- FOOTER -->
             <footer class="dashboard-footer">
                 © 2026 RAYP Farm Management System. All rights reserved.
             </footer>
@@ -441,7 +428,7 @@
 <script src="./auth-guard.js"></script>
 <script src="./dashboard.js"></script>
 <script src="./logout.js"></script>
-<script src="./staff.js?v=5"></script>
+<script src="./staff.js?v=6"></script>
 
 </body>
 </html>
