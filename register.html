@@ -1,91 +1,133 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#146c43">
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Create Account | RAYP Farm</title>
 
-<title>Create Account | RAYP Farm</title>
-
-<link rel="icon" href="logo.png">
-
-<link rel="stylesheet" href="index.css">
-
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
+    <link rel="icon" href="logo.png">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
 <body class="login-page">
 
-<div class="login-container">
+    <div class="login-container">
 
-<div class="logo">
+        <div class="logo">
+            <img src="logo.png" alt="RAYP Farm Logo">
+            <h2>RAYP Farm</h2>
+        </div>
 
-<img src="logo.png">
+        <!-- ACCOUNT REGISTRATION -->
+        <section id="registerSection">
 
-<h2>RAYP Farm</h2>
+            <h1>Create Account</h1>
 
-</div>
+            <p class="welcome-text">
+                Create your account to access RAYP Farm Management.
+            </p>
 
-<h1>Create Account</h1>
+            <input type="text"
+                   id="fullname"
+                   placeholder="Full Name"
+                   autocomplete="name">
 
-<p class="welcome-text">
+            <input type="text"
+                   id="username"
+                   placeholder="Username"
+                   autocomplete="username">
 
-Register a new user account.
+            <input type="email"
+                   id="email"
+                   placeholder="Email Address"
+                   autocomplete="email">
 
-</p>
+            <input type="password"
+                   id="password"
+                   placeholder="Password"
+                   autocomplete="new-password">
 
-<input
-type="text"
-id="fullname"
-placeholder="Full Name">
+            <input type="password"
+                   id="confirmPassword"
+                   placeholder="Confirm Password"
+                   autocomplete="new-password">
 
-<input
-type="text"
-id="username"
-placeholder="Username">
+            <button type="button" id="registerButton" onclick="register()">
+                Create Account
+            </button>
 
-<input
-type="email"
-id="email"
-placeholder="Email Address">
+            <p id="msg" role="status"></p>
 
-<input
-type="password"
-id="password"
-placeholder="Password">
+            <p class="register-link">
+                Already have an account?
+                <a href="index.html">Login</a>
+            </p>
 
-<input
-type="password"
-id="confirmPassword"
-placeholder="Confirm Password">
+        </section>
 
-<button onclick="register()">
+        <!-- FARM SELECTION -->
+        <section id="farmSelectionSection" hidden>
 
-Create Account
+            <h1>Choose Your Farm</h1>
 
-</button>
+            <p class="welcome-text">
+                Your account is ready. Select a farm you have access to,
+                or create a new farm.
+            </p>
 
-<p id="msg"></p>
+            <div id="availableFarms">
+                <p id="farmLoading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    Loading available farms...
+                </p>
 
-<p class="register-link">
+                <div id="farmList"></div>
 
-Already have an account?
+                <p id="noFarmsMessage" hidden>
+                    No available farms were found for your account.
+                    You can create a new farm below.
+                </p>
+            </div>
 
-<a href="index.html">
+            <hr>
 
-Login
+            <h2>Create New Farm</h2>
 
-</a>
+            <p class="welcome-text">
+                Start a new farm and become its owner.
+            </p>
 
-</p>
+            <input type="text"
+                   id="newFarmName"
+                   placeholder="Farm Name">
 
-</div>
+            <input type="text"
+                   id="newFarmLocation"
+                   placeholder="Farm Location">
 
-<script src="register.js"></script>
+            <button type="button" id="createFarmButton">
+                <i class="fas fa-plus"></i>
+                Create New Farm
+            </button>
+
+            <p id="farmMessage" role="status"></p>
+
+            <p class="register-link">
+                <a href="index.html">Back to Login</a>
+            </p>
+
+        </section>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="register.js"></script>
 
 </body>
-
 </html>
