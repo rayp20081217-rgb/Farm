@@ -106,19 +106,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ==========================================
-    // 4. FARM MEMBERSHIP
+    // 4. FARM MEMBERSHIP AND FARM SELECTION
     // ==========================================
 
+    const selectedFarmId =
+        localStorage.getItem("activeFarmId");
+
     const {
-        data: membership,
+        data: memberships,
         error: memberError
     } = await supabase
         .from("farm_members")
         .select("farm_id,role,status")
         .eq("user_id", user.id)
-        .eq("status", "active")
-        .limit(1)
-        .maybeSingle();
+        .eq("status", "active");
 
     if (memberError) {
         showError(
@@ -128,12 +129,40 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
     }
 
-    if (!membership) {
-        window.location.replace("./farm-setup.html");
+    if (!memberships || memberships.length === 0) {
+        localStorage.removeItem("activeFarmId");
+        window.location.replace("./register.html");
         return;
     }
 
+    let membership = null;
+
+    if (selectedFarmId) {
+        membership = memberships.find(
+            item => item.farm_id === selectedFarmId
+        );
+
+        // Previously selected farm is no longer accessible.
+        if (!membership) {
+            localStorage.removeItem("activeFarmId");
+        }
+    }
+
+    if (!membership) {
+
+        if (memberships.length === 1) {
+            membership = memberships[0];
+
+        } else {
+            // Multiple farms: require an explicit selection.
+            window.location.replace("./register.html");
+            return;
+        }
+    }
+
     const farmId = membership.farm_id;
+
+    localStorage.setItem("activeFarmId", farmId);
 
     const role = membership.role
         ? membership.role.charAt(0).toUpperCase() +
@@ -162,7 +191,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         .single();
 
     if (farmError || !farm) {
-        showError("Unable to load farm information.");
+        showError(
+            "Unable to load farm information: " +
+            (farmError?.message || "Farm not found.")
+        );
         return;
     }
 
@@ -384,13 +416,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
         }
 
-        // Menu button
         menuToggle.addEventListener(
             "click",
             toggleSidebar
         );
 
-        // Overlay
         if (overlay) {
             overlay.addEventListener(
                 "click",
@@ -398,7 +428,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             );
         }
 
-        // Navigation links
         sidebar.querySelectorAll("a").forEach(link => {
 
             link.addEventListener("click", () => {
@@ -411,7 +440,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         });
 
-        // Escape key
         document.addEventListener("keydown", event => {
 
             if (
@@ -423,7 +451,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         });
 
-        // Desktop resizing
         window.addEventListener("resize", () => {
 
             if (window.innerWidth > 768) {
@@ -433,8 +460,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    // ==========================================
+    // 8. GLOBAL FARM CONTEXT
+    // ==========================================
+
+    window.farmCurrentId = farmId;
+
     console.log(
-        "Farm dashboard and shared initialization completed."
+        "Farm dashboard initialized successfully.",
+        {
+            farmId,
+            farmName: farm.farm_name,
+            role: membership.role
+        }
     );
 
 });
