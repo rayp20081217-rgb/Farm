@@ -32,37 +32,51 @@
                 Create your account to access RAYP Farm Management.
             </p>
 
-            <input type="text"
-                   id="fullname"
-                   placeholder="Full Name"
-                   autocomplete="name">
+            <form id="registerForm">
 
-            <input type="text"
-                   id="username"
-                   placeholder="Username"
-                   autocomplete="username">
+                <input
+                    type="text"
+                    id="fullname"
+                    placeholder="Full Name"
+                    autocomplete="name"
+                    required>
 
-            <input type="email"
-                   id="email"
-                   placeholder="Email Address"
-                   autocomplete="email">
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Username"
+                    autocomplete="username"
+                    required>
 
-            <input type="password"
-                   id="password"
-                   placeholder="Password"
-                   autocomplete="new-password">
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Email Address"
+                    autocomplete="email"
+                    required>
 
-            <input type="password"
-                   id="confirmPassword"
-                   placeholder="Confirm Password"
-                   autocomplete="new-password">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required>
 
-            <button
-    type="button"
-    id="registerButton"
-    onclick="register()">
-    Register
-            </button>
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Confirm Password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required>
+
+                <button type="submit" id="registerButton">
+                    <i class="fas fa-user-plus"></i>
+                    Register
+                </button>
+
+            </form>
 
             <p id="msg" role="status"></p>
 
@@ -84,7 +98,8 @@
             </p>
 
             <div id="availableFarms">
-                <p id="farmLoading">
+
+                <p id="farmLoading" hidden>
                     <i class="fas fa-spinner fa-spin"></i>
                     Loading available farms...
                 </p>
@@ -95,6 +110,7 @@
                     No available farms were found for your account.
                     You can create a new farm below.
                 </p>
+
             </div>
 
             <hr>
@@ -105,13 +121,15 @@
                 Start a new farm and become its owner.
             </p>
 
-            <input type="text"
-                   id="newFarmName"
-                   placeholder="Farm Name">
+            <input
+                type="text"
+                id="newFarmName"
+                placeholder="Farm Name">
 
-            <input type="text"
-                   id="newFarmLocation"
-                   placeholder="Farm Location">
+            <input
+                type="text"
+                id="newFarmLocation"
+                placeholder="Farm Location">
 
             <button type="button" id="createFarmButton">
                 <i class="fas fa-plus"></i>
@@ -128,11 +146,14 @@
 
     </div>
 
+    <!-- SUPABASE -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="./supabase-client.js"></script>
+    <!-- SUPABASE CLIENT -->
+    <script src="./supabase-client.js"></script>
 
-<script src="./register.js?v=2"></script>
+    <!-- REGISTRATION LOGIC -->
+    <script src="./register.js?v=3"></script>
 
 </body>
 </html>
