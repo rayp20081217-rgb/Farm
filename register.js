@@ -13,6 +13,10 @@ let isRegistering = false;
 
 const $ = id => document.getElementById(id);
 
+// ==========================================
+// 2. MESSAGE HANDLING
+// ==========================================
+
 function showMessage(element, message, type = "error") {
     if (!element) return;
 
@@ -26,16 +30,16 @@ function showMessage(element, message, type = "error") {
 function setRegisterLoading(loading) {
     const button = $("registerButton");
 
-    if (button) {
-        button.disabled = loading;
-        button.textContent = loading
-            ? "Creating Account..."
-            : "Register";
-    }
+    if (!button) return;
+
+    button.disabled = loading;
+    button.textContent = loading
+        ? "Creating Account..."
+        : "Register";
 }
 
 // ==========================================
-// 2. FARM SELECTION SCREEN
+// 3. FARM SELECTION SCREEN
 // ==========================================
 
 function showFarmSelection() {
@@ -52,7 +56,7 @@ function saveSelectedFarm(farmId) {
 }
 
 // ==========================================
-// 3. REGISTER NEW ACCOUNT
+// 4. REGISTER NEW ACCOUNT
 // ==========================================
 
 async function register() {
@@ -67,7 +71,7 @@ async function register() {
     const msg = $("msg");
 
     if (!supabase) {
-        showMessage(msg, "Supabase connection is unavailable.");
+        showMessage(msg, "Database connection unavailable.");
         return;
     }
 
@@ -98,12 +102,12 @@ async function register() {
 
     try {
         const { data, error } = await supabase.auth.signUp({
-            email: email,
-            password: password,
+            email,
+            password,
             options: {
                 data: {
                     full_name: fullname,
-                    username: username
+                    username
                 }
             }
         });
@@ -116,14 +120,12 @@ async function register() {
 
         currentUser = data.user;
 
-        // Check whether Supabase created an active session.
         if (!data.session) {
             showMessage(
                 msg,
-                "Your account was created, but email confirmation is still required. Check your Supabase email settings.",
+                "Your account was created. Email confirmation is required before you can continue. Check your email.",
                 "success"
             );
-
             return;
         }
 
@@ -152,7 +154,7 @@ async function register() {
 }
 
 // ==========================================
-// 4. LOAD AVAILABLE FARMS
+// 5. LOAD AVAILABLE FARMS
 // ==========================================
 
 async function loadAvailableFarms() {
@@ -160,41 +162,39 @@ async function loadAvailableFarms() {
     const farmList = $("farmList");
     const noFarmsMessage = $("noFarmsMessage");
 
-    if (!currentUser) {
-        const { data, error } = await supabase.auth.getUser();
-
-        if (error) {
-            showMessage($("farmMessage"), error.message);
-            return;
-        }
-
-        currentUser = data.user;
-    }
-
-    if (!currentUser) {
-        showMessage(
-            $("farmMessage"),
-            "Please log in to continue."
-        );
+    if (!supabase) {
+        showMessage($("farmMessage"), "Database connection unavailable.");
         return;
     }
 
-    if (loading) loading.hidden = false;
-    if (farmList) farmList.replaceChildren();
-    if (noFarmsMessage) noFarmsMessage.hidden = true;
-
     try {
+        if (!currentUser) {
+            const { data, error } = await supabase.auth.getUser();
+
+            if (error) throw error;
+
+            currentUser = data.user;
+        }
+
+        if (!currentUser) {
+            throw new Error("Please log in to continue.");
+        }
+
+        if (loading) loading.hidden = false;
+        if (farmList) farmList.replaceChildren();
+        if (noFarmsMessage) noFarmsMessage.hidden = true;
+
         const { data: memberships, error: memberError } =
             await supabase
                 .from("farm_members")
-                .select("farm_id,role,status")
+                .select("farm_id, role, status")
                 .eq("user_id", currentUser.id)
                 .eq("status", "active");
 
         if (memberError) throw memberError;
 
         const farmIds = (memberships || []).map(
-            item => item.farm_id
+            membership => membership.farm_id
         );
 
         availableFarms = [];
@@ -203,7 +203,7 @@ async function loadAvailableFarms() {
             const { data: farms, error: farmError } =
                 await supabase
                     .from("farms")
-                    .select("id,farm_name,location,district,country")
+                    .select("id, farm_name, location, district, country")
                     .in("id", farmIds);
 
             if (farmError) throw farmError;
@@ -227,7 +227,7 @@ async function loadAvailableFarms() {
 }
 
 // ==========================================
-// 5. DISPLAY AVAILABLE FARMS
+// 6. DISPLAY AVAILABLE FARMS
 // ==========================================
 
 function displayAvailableFarms() {
@@ -250,7 +250,7 @@ function displayAvailableFarms() {
         card.className = "farm-option";
 
         const name = document.createElement("h3");
-        name.textContent = farm.farm_name;
+        name.textContent = farm.farm_name || "Unnamed Farm";
 
         const location = document.createElement("p");
         location.textContent = [
@@ -273,7 +273,7 @@ function displayAvailableFarms() {
 }
 
 // ==========================================
-// 6. CREATE NEW FARM
+// 7. CREATE NEW FARM
 // ==========================================
 
 async function createFarm() {
@@ -282,6 +282,11 @@ async function createFarm() {
 
     const message = $("farmMessage");
     const button = $("createFarmButton");
+
+    if (!supabase) {
+        showMessage(message, "Database connection unavailable.");
+        return;
+    }
 
     if (!farmName) {
         showMessage(message, "Please enter your farm name.");
@@ -331,7 +336,7 @@ async function createFarm() {
             console.error("OWNER MEMBERSHIP ERROR:", membershipError);
 
             throw new Error(
-                "Farm created, but owner membership failed. " +
+                "Farm was created, but owner membership failed. " +
                 "Please contact the administrator before retrying."
             );
         }
@@ -355,10 +360,13 @@ async function createFarm() {
 }
 
 // ==========================================
-// 7. INITIALIZATION
+// 8. PAGE INITIALIZATION
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", async () => {
+
+    console.log("RAYP Farm registration script loaded.");
+
     if (!supabase) {
         showMessage(
             $("msg"),
@@ -367,30 +375,47 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
     }
 
+    // IMPORTANT: CONNECT THE REGISTRATION FORM
+    const registerForm = $("registerForm");
+
+    if (registerForm) {
+        registerForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            await register();
+        });
+    } else {
+        console.error("Registration form with ID registerForm was not found.");
+    }
+
+    // CONNECT CREATE FARM BUTTON
     const createButton = $("createFarmButton");
 
     if (createButton) {
         createButton.addEventListener("click", createFarm);
     }
 
-    const { data, error } = await supabase.auth.getSession();
+    // CHECK EXISTING LOGIN SESSION
+    try {
+        const { data, error } = await supabase.auth.getSession();
 
-    if (error) {
+        if (error) throw error;
+
+        if (data.session) {
+            currentUser = data.session.user;
+
+            showFarmSelection();
+
+            await loadAvailableFarms();
+        }
+
+    } catch (error) {
         console.error("SESSION ERROR:", error);
         showMessage($("msg"), error.message);
-        return;
-    }
-
-    if (data.session) {
-        currentUser = data.session.user;
-
-        showFarmSelection();
-        await loadAvailableFarms();
     }
 });
 
 // ==========================================
-// 8. GLOBAL FUNCTIONS
+// 9. GLOBAL FUNCTIONS
 // ==========================================
 
 window.register = register;
