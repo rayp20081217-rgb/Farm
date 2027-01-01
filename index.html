@@ -2,818 +2,811 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#092d1c">
-    <meta name="description" content="Discover RAYP Farm — growing sustainably, raising livestock and building a better agricultural future.">
-
-    <title>RAYP Farm | Growing Tomorrow</title>
-
-    <link rel="icon" href="logo.png">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
-    <style>
-        :root {
-            --green: #0c3823;
-            --green-dark: #082719;
-            --green-light: #174e30;
-            --lime: #c8ed54;
-            --white: #ffffff;
-            --muted: #a8b8aa;
-            --background: #f5f7f1;
-            --ink: #172b20;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: "DM Sans", sans-serif;
-            color: var(--ink);
-            background: var(--background);
-        }
-
-        a {
-            text-decoration: none;
-            color: inherit;
-        }
-
-        button {
-            font: inherit;
-        }
-
-        /* NAVIGATION */
-
-        .navbar {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 20;
-            padding: 23px 7%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            color: white;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-family: "Manrope", sans-serif;
-            font-size: 22px;
-            font-weight: 800;
-        }
-
-        .brand img {
-            width: 43px;
-            height: 43px;
-            object-fit: contain;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 30px;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .nav-links a {
-            transition: .25s;
-        }
-
-        .nav-links a:hover {
-            color: var(--lime);
-        }
-
-        .nav-login {
-            background: var(--lime);
-            color: var(--green-dark);
-            padding: 12px 22px;
-            border-radius: 30px;
-            font-weight: 800;
-        }
-
-        .menu-toggle {
-            display: none;
-            background: transparent;
-            color: white;
-            border: 0;
-            font-size: 24px;
-            cursor: pointer;
-        }
-
-        /* HERO */
-
-        .hero {
-            min-height: 690px;
-            height: 95vh;
-            max-height: 850px;
-            position: relative;
-            display: flex;
-            align-items: center;
-            padding: 120px 8% 70px;
-            color: white;
-            background:
-                linear-gradient(90deg, rgba(3,25,13,.88), rgba(3,25,13,.42), rgba(3,25,13,.08)),
-                url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=90")
-                center/cover no-repeat;
-        }
-
-        .hero-content {
-            max-width: 690px;
-        }
-
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            color: var(--lime);
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 23px;
-        }
-
-        .eyebrow::before {
-            content: "";
-            width: 28px;
-            height: 2px;
-            background: var(--lime);
-        }
-
-        .hero h1 {
-            font-family: "Manrope", sans-serif;
-            font-size: clamp(45px, 6.5vw, 82px);
-            line-height: 1.04;
-            letter-spacing: -3px;
-            margin-bottom: 23px;
-        }
-
-        .hero h1 span {
-            color: var(--lime);
-        }
-
-        .hero p {
-            max-width: 520px;
-            color: #e0e8df;
-            line-height: 1.8;
-            font-size: 16px;
-            margin-bottom: 33px;
-        }
-
-        .hero-actions {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .btn-primary,
-        .btn-outline {
-            padding: 15px 25px;
-            border-radius: 30px;
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 13px;
-            font-weight: 800;
-            transition: .3s;
-        }
-
-        .btn-primary {
-            background: var(--lime);
-            color: var(--green-dark);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-3px);
-            background: white;
-        }
-
-        .btn-outline {
-            border: 1px solid rgba(255,255,255,.65);
-            color: white;
-        }
-
-        .btn-outline:hover {
-            background: white;
-            color: var(--green);
-        }
-
-        .hero-bottom {
-            position: absolute;
-            bottom: 35px;
-            left: 8%;
-            right: 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: rgba(255,255,255,.75);
-            font-size: 12px;
-        }
-
-        .hero-scroll {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        /* INTRODUCTION */
-
-        .section {
-            padding: 100px 8%;
-        }
-
-        .section-label {
-            color: #739333;
-            font-size: 11px;
-            letter-spacing: 2px;
-            font-weight: 800;
-            text-transform: uppercase;
-            margin-bottom: 15px;
-        }
-
-        .section-heading {
-            font-family: "Manrope", sans-serif;
-            font-size: clamp(30px, 4vw, 48px);
-            line-height: 1.15;
-            letter-spacing: -1.5px;
-        }
-
-        .intro {
-            background: var(--green-dark);
-            color: white;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 65px;
-            align-items: center;
-        }
-
-        .intro p {
-            color: #bdcabe;
-            line-height: 1.9;
-            font-size: 15px;
-            margin-top: 22px;
-        }
-
-        .intro-images {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-        }
-
-        .intro-images img {
-            width: 100%;
-            height: 240px;
-            object-fit: cover;
-            border-radius: 5px;
-        }
-
-        .intro-images img:last-child {
-            margin-top: 35px;
-        }
-
-        .stats {
-            background: #103d27;
-            padding: 45px 8%;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 25px;
-            color: white;
-        }
-
-        .stat h2 {
-            color: var(--lime);
-            font-family: "Manrope", sans-serif;
-            font-size: 35px;
-        }
-
-        .stat p {
-            font-size: 12px;
-            color: #bdcabe;
-            margin-top: 7px;
-        }
-
-        /* OUR ACTIVITIES */
-
-        .activities {
-            background: var(--background);
-        }
-
-        .section-top {
-            display: flex;
-            align-items: end;
-            justify-content: space-between;
-            gap: 20px;
-            margin-bottom: 42px;
-        }
-
-        .activity-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 22px;
-        }
-
-        .activity-card {
-            background: white;
-            overflow: hidden;
-            border-radius: 8px;
-            transition: .3s;
-        }
-
-        .activity-card:hover {
-            transform: translateY(-7px);
-            box-shadow: 0 20px 40px rgba(0,0,0,.08);
-        }
-
-        .activity-card img {
-            width: 100%;
-            height: 240px;
-            object-fit: cover;
-            display: block;
-        }
-
-        .activity-info {
-            padding: 25px;
-        }
-
-        .activity-info i {
-            color: #739333;
-            font-size: 21px;
-            margin-bottom: 17px;
-        }
-
-        .activity-info h3 {
-            font-family: "Manrope", sans-serif;
-            font-size: 20px;
-            margin-bottom: 12px;
-        }
-
-        .activity-info p {
-            font-size: 13px;
-            line-height: 1.8;
-            color: #758078;
-        }
-
-        /* FEATURE BANNER */
-
-        .feature {
-            min-height: 430px;
-            display: flex;
-            align-items: center;
-            color: white;
-            background:
-                linear-gradient(90deg, rgba(4,30,17,.91), rgba(4,30,17,.35)),
-                url("https://images.unsplash.com/photo-1499529112087-3cb3b73cec95?auto=format&fit=crop&w=1800&q=85")
-                center/cover no-repeat;
-        }
-
-        .feature-content {
-            max-width: 650px;
-        }
-
-        .feature p {
-            color: #d2ddd3;
-            margin: 22px 0 30px;
-            line-height: 1.8;
-        }
-
-        /* OUR FARMS */
-
-        .farms {
-            background: #e9eee5;
-        }
-
-        .farm-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 25px;
-            margin-top: 40px;
-        }
-
-        .farm-card {
-            position: relative;
-            min-height: 340px;
-            overflow: hidden;
-            border-radius: 8px;
-            color: white;
-        }
-
-        .farm-card img {
-            width: 100%;
-            height: 100%;
-            min-height: 340px;
-            object-fit: cover;
-            position: absolute;
-            inset: 0;
-            transition: .5s;
-        }
-
-        .farm-card:hover img {
-            transform: scale(1.05);
-        }
-
-        .farm-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(transparent 25%, rgba(0,0,0,.85));
-            display: flex;
-            flex-direction: column;
-            justify-content: end;
-            padding: 30px;
-        }
-
-        .farm-overlay h3 {
-            font-family: "Manrope", sans-serif;
-            font-size: 27px;
-        }
-
-        .farm-overlay p {
-            color: #e0e8df;
-            font-size: 13px;
-            margin-top: 8px;
-        }
-
-        /* CTA */
-
-        .cta {
-            background: var(--lime);
-            color: var(--green-dark);
-            text-align: center;
-            padding: 85px 8%;
-        }
-
-        .cta h2 {
-            font-family: "Manrope", sans-serif;
-            font-size: clamp(30px, 4vw, 47px);
-            margin-bottom: 15px;
-        }
-
-        .cta p {
-            max-width: 600px;
-            margin: 0 auto 27px;
-            line-height: 1.8;
-        }
-
-        .cta .btn-primary {
-            background: var(--green-dark);
-            color: white;
-        }
-
-        /* FOOTER */
-
-        footer {
-            background: #071f14;
-            color: white;
-            padding: 65px 8% 25px;
-        }
-
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 1.5fr 1fr 1fr 1fr;
-            gap: 40px;
-            padding-bottom: 45px;
-        }
-
-        .footer-about p {
-            color: #a8b8aa;
-            font-size: 13px;
-            line-height: 1.8;
-            margin-top: 18px;
-            max-width: 290px;
-        }
-
-        .footer-column h4 {
-            font-size: 14px;
-            margin-bottom: 20px;
-            color: var(--lime);
-        }
-
-        .footer-column a,
-        .footer-column p {
-            display: block;
-            color: #a8b8aa;
-            font-size: 13px;
-            margin-bottom: 13px;
-        }
-
-        .footer-column a:hover {
-            color: white;
-        }
-
-        .copyright {
-            border-top: 1px solid rgba(255,255,255,.12);
-            padding-top: 23px;
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            flex-wrap: wrap;
-            color: #849589;
-            font-size: 11px;
-        }
-
-        /* RESPONSIVE */
-
-        @media (max-width: 900px) {
-            .nav-links {
-                gap: 15px;
-            }
-
-            .intro {
-                grid-template-columns: 1fr;
-            }
-
-            .activity-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .footer-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 650px) {
-            .navbar {
-                padding: 17px 6%;
-            }
-
-            .menu-toggle {
-                display: block;
-            }
-
-            .nav-links {
-                display: none;
-                position: absolute;
-                top: 75px;
-                left: 5%;
-                right: 5%;
-                padding: 25px;
-                background: var(--green-dark);
-                border-radius: 10px;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 20px;
-            }
-
-            .nav-links.show {
-                display: flex;
-            }
-
-            .nav-login {
-                text-align: center;
-            }
-
-            .hero {
-                min-height: 680px;
-                height: 90vh;
-                padding: 120px 7% 100px;
-            }
-
-            .hero h1 {
-                letter-spacing: -2px;
-            }
-
-            .hero-bottom {
-                left: 7%;
-                right: 7%;
-            }
-
-            .section {
-                padding: 75px 7%;
-            }
-
-            .stats {
-                grid-template-columns: repeat(2, 1fr);
-                padding: 40px 7%;
-            }
-
-            .activity-grid,
-            .farm-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .section-top {
-                align-items: start;
-                flex-direction: column;
-            }
-
-            .intro-images img {
-                height: 180px;
-            }
-
-            .footer-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 30px 20px;
-            }
-
-            .footer-about {
-                grid-column: 1 / -1;
-            }
-
-            .copyright {
-                flex-direction: column;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092d1c">
+<meta name="description" content="Discover RAYP Farm — growing sustainably, raising livestock and building a better agricultural future.">
+<title>RAYP Farm | Growing Tomorrow</title>
+
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+:root {
+    --green:#0c3823;
+    --green-dark:#082719;
+    --green-light:#174e30;
+    --lime:#c8ed54;
+    --white:#fff;
+    --muted:#a8b8aa;
+    --background:#f5f7f1;
+    --ink:#172b20;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:"DM Sans",sans-serif; color:var(--ink); background:var(--background); }
+a { text-decoration:none; color:inherit; }
+button { font:inherit; }
+
+.navbar {
+    position:absolute; top:0; left:0; width:100%; z-index:20;
+    padding:23px 7%; display:flex; align-items:center;
+    justify-content:space-between; color:white;
+}
+.brand {
+    display:flex; align-items:center; gap:10px;
+    font-family:"Manrope",sans-serif; font-size:22px; font-weight:800;
+}
+.brand img { width:43px; height:43px; object-fit:contain; }
+.nav-links { display:flex; align-items:center; gap:30px; font-size:13px; font-weight:600; }
+.nav-links a { transition:.25s; }
+.nav-links a:hover { color:var(--lime); }
+.nav-login {
+    background:var(--lime); color:var(--green-dark);
+    padding:12px 22px; border-radius:30px; font-weight:800;
+}
+.menu-toggle {
+    display:none; background:transparent; color:white;
+    border:0; font-size:24px; cursor:pointer;
+}
+
+.hero {
+    min-height:690px; height:95vh; max-height:850px;
+    position:relative; display:flex; align-items:center;
+    padding:120px 8% 70px; color:white;
+    background:
+    linear-gradient(90deg,rgba(3,25,13,.88),rgba(3,25,13,.42),rgba(3,25,13,.08)),
+    url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=90")
+    center/cover no-repeat;
+}
+.hero-content { max-width:690px; }
+.eyebrow {
+    display:inline-flex; align-items:center; gap:9px;
+    color:var(--lime); font-size:12px; font-weight:800;
+    letter-spacing:2px; text-transform:uppercase; margin-bottom:23px;
+}
+.eyebrow::before { content:""; width:28px; height:2px; background:var(--lime); }
+.hero h1 {
+    font-family:"Manrope",sans-serif;
+    font-size:clamp(45px,6.5vw,82px);
+    line-height:1.04; letter-spacing:-3px; margin-bottom:23px;
+}
+.hero h1 span { color:var(--lime); }
+.hero p { max-width:520px; color:#e0e8df; line-height:1.8; font-size:16px; margin-bottom:33px; }
+.hero-actions { display:flex; align-items:center; gap:15px; flex-wrap:wrap; }
+.btn-primary,.btn-outline {
+    padding:15px 25px; border-radius:30px;
+    display:inline-flex; align-items:center; gap:12px;
+    font-size:13px; font-weight:800; transition:.3s;
+}
+.btn-primary { background:var(--lime); color:var(--green-dark); }
+.btn-primary:hover { transform:translateY(-3px); background:white; }
+.btn-outline { border:1px solid rgba(255,255,255,.65); color:white; }
+.btn-outline:hover { background:white; color:var(--green); }
+.hero-bottom {
+    position:absolute; bottom:35px; left:8%; right:8%;
+    display:flex; justify-content:space-between; align-items:center;
+    color:rgba(255,255,255,.75); font-size:12px;
+}
+.hero-scroll { display:flex; gap:10px; align-items:center; }
+
+.section { padding:100px 8%; }
+.section-label {
+    color:#739333; font-size:11px; letter-spacing:2px;
+    font-weight:800; text-transform:uppercase; margin-bottom:15px;
+}
+.section-heading {
+    font-family:"Manrope",sans-serif;
+    font-size:clamp(30px,4vw,48px);
+    line-height:1.15; letter-spacing:-1.5px;
+}
+.intro {
+    background:var(--green-dark); color:white;
+    display:grid; grid-template-columns:1fr 1fr;
+    gap:65px; align-items:center;
+}
+.intro p { color:#bdcabe; line-height:1.9; font-size:15px; margin-top:22px; }
+.intro-images { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.intro-images img { width:100%; height:240px; object-fit:cover; border-radius:5px; }
+.intro-images img:last-child { margin-top:35px; }
+
+.stats {
+    background:#103d27; padding:45px 8%;
+    display:grid; grid-template-columns:repeat(4,1fr);
+    gap:25px; color:white;
+}
+.stat h2 { color:var(--lime); font-family:"Manrope",sans-serif; font-size:35px; }
+.stat p { font-size:12px; color:#bdcabe; margin-top:7px; }
+    
+/* ACTIVITIES */
+
+.activities {
+    background: var(--background);
+}
+
+.section-top {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 42px;
+}
+
+.activity-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.activity-card {
+    background: white;
+    overflow: hidden;
+    border-radius: 8px;
+    transition: .3s;
+}
+
+.activity-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 20px 40px rgba(0,0,0,.08);
+}
+
+.activity-card img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    display: block;
+}
+
+.activity-info {
+    padding: 25px;
+}
+
+.activity-info i {
+    color: #739333;
+    font-size: 21px;
+    margin-bottom: 17px;
+}
+
+.activity-info h3 {
+    font-family: "Manrope", sans-serif;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.activity-info p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #758078;
+}
+
+/* FEATURE BANNER */
+
+.feature {
+    min-height: 430px;
+    display: flex;
+    align-items: center;
+    color: white;
+    background:
+        linear-gradient(90deg, rgba(4,30,17,.91), rgba(4,30,17,.35)),
+        url("https://images.unsplash.com/photo-1499529112087-3cb3b73cec95?auto=format&fit=crop&w=1800&q=85")
+        center/cover no-repeat;
+}
+
+.feature-content {
+    max-width: 650px;
+}
+
+.feature p {
+    color: #d2ddd3;
+    margin: 22px 0 30px;
+    line-height: 1.8;
+}
+
+/* OUR FARMS */
+
+.farms {
+    background: #e9eee5;
+}
+
+.farm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    margin-top: 40px;
+}
+
+.farm-card {
+    position: relative;
+    min-height: 340px;
+    overflow: hidden;
+    border-radius: 8px;
+    color: white;
+}
+
+.farm-card img {
+    width: 100%;
+    height: 100%;
+    min-height: 340px;
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+    transition: .5s;
+}
+
+.farm-card:hover img {
+    transform: scale(1.05);
+}
+
+.farm-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 25%, rgba(0,0,0,.85));
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    padding: 30px;
+}
+
+.farm-overlay h3 {
+    font-family: "Manrope", sans-serif;
+    font-size: 27px;
+}
+
+.farm-overlay p {
+    color: #e0e8df;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+/* CTA SECTION */
+.cta {
+    background: var(--lime);
+    color: var(--green-dark);
+    text-align: center;
+    padding: 85px 8%;
+}
+
+.cta h2 {
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(30px, 4vw, 47px);
+    margin-bottom: 15px;
+}
+
+.cta p {
+    max-width: 600px;
+    margin: 0 auto 27px;
+    line-height: 1.8;
+}
+
+.cta .btn-primary {
+    background: var(--green-dark);
+    color: white;
+}
+
+/* FOOTER */
+footer {
+    background: #071f14;
+    color: white;
+    padding: 65px 8% 25px;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 40px;
+    padding-bottom: 45px;
+}
+
+.footer-about p {
+    color: #a8b8aa;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 18px;
+    max-width: 290px;
+}
+
+.footer-column h4 {
+    font-size: 14px;
+    margin-bottom: 20px;
+    color: var(--lime);
+}
+
+.footer-column a,
+.footer-column p {
+    display: block;
+    color: #a8b8aa;
+    font-size: 13px;
+    margin-bottom: 13px;
+}
+
+.footer-column a:hover {
+    color: white;
+}
+
+.copyright {
+    border-top: 1px solid rgba(255,255,255,.12);
+    padding-top: 23px;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    color: #849589;
+    font-size: 11px;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 900px) {
+    .nav-links {
+        gap: 15px;
+    }
+
+    .intro {
+        grid-template-columns: 1fr;
+    }
+
+    .activity-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .navbar {
+        padding: 17px 6%;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 75px;
+        left: 5%;
+        right: 5%;
+        padding: 25px;
+        background: var(--green-dark);
+        border-radius: 10px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+    }
+
+    .nav-links.show {
+        display: flex;
+    }
+
+    .nav-login {
+        text-align: center;
+    }
+
+    .hero {
+        min-height: 680px;
+        height: 90vh;
+        padding: 120px 7% 100px;
+    }
+
+    .hero h1 {
+        letter-spacing: -2px;
+    }
+
+    .hero-bottom {
+        left: 7%;
+        right: 7%;
+    }
+
+    .section {
+        padding: 75px 7%;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 40px 7%;
+    }
+
+    .activity-grid,
+    .farm-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-top {
+        align-items: start;
+        flex-direction: column;
+    }
+
+    .intro-images img {
+        height: 180px;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 30px 20px;
+    }
+
+    .footer-about {
+        grid-column: 1 / -1;
+    }
+
+    .copyright {
+        flex-direction: column;
+    }
+}
+
+</style>
 </head>
 
 <body>
 
-    <!-- NAVIGATION -->
+<header class="navbar">
+    <a href="index.html" class="brand">
+        <img src="logo.png" alt="RAYP Farm">
+        RAYP FARM
+    </a>
 
-    <header class="navbar">
+    <nav class="nav-links" id="navLinks">
+        <a href="#home">Home</a>
+        <a href="#about">About Us</a>
+        <a href="#activities">What We Do</a>
+        <a href="#farms">Our Farms</a>
+        <a href="#contact">Contact</a>
+        <a href="login.html" class="nav-login">Login <i class="fas fa-arrow-right"></i></a>
+    </nav>
 
-        <a href="index.html" class="brand">
-            <img src="logo.png" alt="RAYP Farm">
-            RAYP FARM
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">
+        <i class="fas fa-bars"></i>
+    </button>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <div class="eyebrow">Growing a sustainable future</div>
+
+        <h1>Growing Today.<br><span>Sustaining Tomorrow.</span></h1>
+
+        <p>
+            Welcome to RAYP Farm. Discover our agricultural journey,
+            explore our farming activities and see how we are building
+            a stronger future through agriculture.
+        </p>
+
+        <div class="hero-actions">
+            <a href="#farms" class="btn-primary">
+                Explore Our Farms <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="#about" class="btn-outline">Discover RAYP Farm</a>
+        </div>
+    </div>
+
+    <div class="hero-bottom">
+        <span>AGRICULTURE • LIVESTOCK • GROWTH</span>
+        <span class="hero-scroll">
+            <i class="fas fa-arrow-down"></i> Scroll to explore
+        </span>
+    </div>
+</section>
+
+<!-- ABOUT RAYP FARM -->
+
+<section class="section intro" id="about">
+
+    <div>
+        <div class="section-label">About RAYP Farm</div>
+
+        <h2 class="section-heading">
+            Innovation meets the roots of agriculture.
+        </h2>
+
+        <p>
+            RAYP Farm brings together agricultural activities,
+            livestock management and modern farm operations.
+            Our focus is on responsible farming, organised
+            management and sustainable agricultural growth.
+        </p>
+
+        <p>
+            We believe agriculture is more than growing crops
+            and raising livestock. It is about building
+            opportunities, supporting communities and creating
+            a productive future.
+        </p>
+
+        <a href="login.html" class="btn-primary" style="margin-top:28px;">
+            Explore the Platform
+            <i class="fas fa-arrow-right"></i>
         </a>
+    </div>
 
-        <nav class="nav-links" id="navLinks">
-            <a href="#home">Home</a>
-            <a href="#about">About Us</a>
-            <a href="#activities">What We Do</a>
-            <a href="#farms">Our Farms</a>
-            <a href="#contact">Contact</a>
-            <a href="login.html" class="nav-login">Login <i class="fas fa-arrow-right"></i></a>
-        </nav>
+    <div class="intro-images">
+        <img
+            src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=700&q=85"
+            alt="Green agricultural fields">
 
-        <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">
-            <i class="fas fa-bars"></i>
-        </button>
+        <img
+            src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=700&q=85"
+            alt="Beautiful rural farm landscape">
+    </div>
 
-    </header>
+</section>
 
-    <!-- HERO -->
+<!-- STATISTICS -->
 
-    <section class="hero" id="home">
+<section class="stats">
 
-        <div class="hero-content">
+    <div class="stat">
+        <h2>01+</h2>
+        <p>Growing agricultural community</p>
+    </div>
 
-            <div class="eyebrow">Growing a sustainable future</div>
+    <div class="stat">
+        <h2>02+</h2>
+        <p>Farm locations represented</p>
+    </div>
 
-            <h1>
-                Growing Today.<br>
-                <span>Sustaining Tomorrow.</span>
-            </h1>
+    <div class="stat">
+        <h2>100%</h2>
+        <p>Commitment to improvement</p>
+    </div>
 
-            <p>
-                Welcome to RAYP Farm. Discover our agricultural journey,
-                explore our farming activities and see how we are building
-                a stronger future through agriculture.
-            </p>
+    <div class="stat">
+        <h2>∞</h2>
+        <p>Possibilities for growth</p>
+    </div>
 
-            <div class="hero-actions">
-                <a href="#farms" class="btn-primary">
-                    Explore Our Farms
-                    <i class="fas fa-arrow-right"></i>
-                </a>
+</section>
 
-                <a href="#about" class="btn-outline">
-                    Discover RAYP Farm
-                </a>
-            </div>
+<!-- ACTIVITIES -->
 
-        </div>
+<section class="section activities" id="activities">
 
-        <div class="hero-bottom">
-            <span>AGRICULTURE • LIVESTOCK • GROWTH</span>
-
-            <span class="hero-scroll">
-                <i class="fas fa-arrow-down"></i>
-                Scroll to explore
-            </span>
-        </div>
-
-    </section>
-
-    <!-- INTRODUCTION -->
-
-    <section class="section intro" id="about">
+    <div class="section-top">
 
         <div>
-
-            <div class="section-label">About RAYP Farm</div>
+            <div class="section-label">Our activities</div>
 
             <h2 class="section-heading">
-                Innovation meets the roots of agriculture.
+                Growing through agriculture.
             </h2>
-
-            <p>
-                RAYP Farm brings together agricultural activities,
-                livestock management and modern farm operations.
-                Our focus is on responsible farming, organised
-                management and sustainable agricultural growth.
-            </p>
-
-            <p>
-                We believe agriculture is more than growing crops
-                and raising livestock. It is about building
-                opportunities, supporting communities and creating
-                a productive future.
-            </p>
-
-            <a href="login.html" class="btn-primary" style="margin-top:28px;">
-                Explore the Platform
-                <i class="fas fa-arrow-right"></i>
-            </a>
-
         </div>
 
-        <div class="intro-images">
+        <p style="max-width:350px;color:#758078;font-size:13px;line-height:1.8;">
+            Discover the different areas of agriculture
+            that contribute to the RAYP Farm journey.
+        </p>
+
+    </div>
+
+    <div class="activity-grid">
+
+        <article class="activity-card">
 
             <img
-                src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=700&q=85"
-                alt="Green agricultural fields">
+                src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=85"
+                alt="Crop farming">
 
-            <img
-                src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=700&q=85"
-                alt="Beautiful rural farm landscape">
+            <div class="activity-info">
+                <i class="fas fa-seedling"></i>
+                <h3>Crop Farming</h3>
 
-        </div>
-
-    </section>
-
-    <!-- STATISTICS -->
-
-    <section class="stats">
-
-        <div class="stat">
-            <h2>01+</h2>
-            <p>Growing agricultural community</p>
-        </div>
-
-        <div class="stat">
-            <h2>02+</h2>
-            <p>Farm locations represented</p>
-        </div>
-
-        <div class="stat">
-            <h2>100%</h2>
-            <p>Commitment to improvement</p>
-        </div>
-
-        <div class="stat">
-            <h2>∞</h2>
-            <p>Possibilities for growth</p>
-        </div>
-
-    </section>
-
-    <!-- ACTIVITIES -->
-
-    <section class="section activities" id="activities">
-
-        <div class="section-top">
-
-            <div>
-                <div class="section-label">Our activities</div>
-
-                <h2 class="section-heading">
-                    Growing through agriculture.
-                </h2>
+                <p>
+                    Growing agricultural products through
+                    organised and responsible farming practices.
+                </p>
             </div>
 
-            <p style="max-width:350px;color:#758078;font-size:13px;line-height:1.8;">
-                Discover the different areas of agriculture
-                that contribute to the RAYP Farm journey.
-            </p>
+        </article>
 
+        <article class="activity-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=800&q=85"
+                alt="Livestock farming">
+
+            <div class="activity-info">
+                <i class="fas fa-cow"></i>
+                <h3>Livestock Farming</h3>
+
+                <p>
+                    Raising and managing livestock with
+                    attention to productivity and animal care.
+                </p>
+            </div>
+
+        </article>
+
+        <article class="activity-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=800&q=85"
+                alt="Agricultural production">
+
+            <div class="activity-info">
+                <i class="fas fa-leaf"></i>
+                <h3>Agricultural Production</h3>
+
+                <p>
+                    Supporting productive farming operations
+                    and continuous agricultural development.
+                </p>
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+<!-- FEATURE BANNER -->
+
+<section class="section feature">
+
+    <div class="feature-content">
+
+        <div class="section-label">The RAYP Farm vision</div>
+
+        <h2 class="section-heading">
+            Building a better future, one farm at a time.
+        </h2>
+
+        <p>
+            We are embracing organised farm management and
+            modern agricultural practices to make farm
+            operations more efficient and productive.
+        </p>
+
+        <a href="login.html" class="btn-primary">
+            Access Farm Management
+            <i class="fas fa-arrow-right"></i>
+        </a>
+
+    </div>
+
+</section>
+
+<!-- OUR FARMS -->
+
+<section class="section farms" id="farms">
+
+    <div class="section-label">Our locations</div>
+
+    <h2 class="section-heading">
+        Explore our farms.
+    </h2>
+
+    <p style="color:#758078;line-height:1.8;font-size:14px;margin-top:15px;">
+        Discover the farms that form part of the RAYP Farm community.
+    </p>
+
+    <div class="farm-grid">
+
+        <article class="farm-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=85"
+                alt="Agricultural landscape">
+
+            <div class="farm-overlay">
+                <h3>Kamulunda Farm</h3>
+                <p>Kabiira, Kyotera, Uganda</p>
+            </div>
+
+        </article>
+
+        <article class="farm-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=1000&q=85"
+                alt="Rural farm landscape">
+
+            <div class="farm-overlay">
+                <h3>Raymond Farm</h3>
+                <p>Kabiira, Kyotera, Uganda</p>
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+<!-- CALL TO ACTION -->
+<section class="cta">
+    <h2>Be part of the agricultural journey.</h2>
+
+    <p>
+        Explore RAYP Farm, discover our agricultural activities
+        and access our farm management platform.
+    </p>
+
+    <a href="login.html" class="btn-primary">
+        Get Started
+        <i class="fas fa-arrow-right"></i>
+    </a>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+
+    <div class="footer-grid">
+
+        <div class="footer-about">
+            <a href="index.html" class="brand">
+                <img src="logo.png" alt="RAYP Farm Logo">
+                RAYP FARM
+            </a>
+
+            <p>
+                Growing today and sustaining tomorrow through
+                agriculture, livestock and responsible farm management.
+            </p>
         </div>
 
-        <div class="activity-grid">
+        <div class="footer-column">
+            <h4>Explore</h4>
+            <a href="#home">Home</a>
+            <a href="#about">About Us</a>
+            <a href="#activities">Our Activities</a>
+            <a href="#farms">Our Farms</a>
+        </div>
 
-            <article class="activity-card">
-                <img
-                    src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=85"
-                    alt="Crop farming">
+        <div class="footer-column">
+            <h4>Platform</h4>
+            <a href="login.html">Login</a>
+            <a href="register.html">Create Account</a>
+        </div>
 
-                <div class="activity-info">
-                    <i class="fas fa-seedling"></i>
-                    <h3>Crop Farming</h3>
-                    <p>
-                        Growing agricultural products through
-                        organised and responsible farming practices.
-                    </p>
-                </div>
-            </article>
+        <div class="footer-column">
+            <h4>Contact</h4>
+            <p>Kyotera, Uganda</p>
+            <p>Agriculture • Livestock • Growth</p>
+        </div>
 
-            <article class="activity-card">
-                <img
-                    sr
+    </div>
+
+    <div class="copyright">
+        <span>
+            © <span id="year"></span> RAYP Farm. All rights reserved.
+        </span>
+
+        <span>Growing Today. Sustaining Tomorrow.</span>
+    </div>
+
+</footer>
+
+<!-- JAVASCRIPT -->
+<script>
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+
+    if (menuToggle && navLinks) {
+        menuToggle.addEventListener("click", () => {
+            navLinks.classList.toggle("show");
+
+            const icon = menuToggle.querySelector("i");
+
+            if (icon) {
+                icon.classList.toggle("fa-bars");
+                icon.classList.toggle("fa-xmark");
+            }
+        });
+
+        navLinks.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", () => {
+                navLinks.classList.remove("show");
+            });
+        });
+    }
+
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+</script>
+
+</body>
+</html>
+
