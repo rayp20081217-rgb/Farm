@@ -154,6 +154,15 @@
 
     <!-- REGISTRATION LOGIC -->
     <script src="./register.js?v=3"></script>
-
+<script>
+window.addEventListener("load", function () {
+    alert(
+        "Registration diagnostics:\n\n" +
+        "Supabase client: " + (window.farmSupabase ? "LOADED" : "MISSING") + "\n" +
+        "Registration form: " + (document.getElementById("registerForm") ? "FOUND" : "MISSING") + "\n" +
+        "Register function: " + (typeof window.register === "function" ? "FOUND" : "MISSING")
+    );
+});
+</script>
 </body>
 </html>
