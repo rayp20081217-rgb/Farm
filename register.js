@@ -11,12 +11,14 @@
 
     let currentUser = null;
     let availableFarms = [];
+    let activeFarmIds = new Set();
+
     let isRegistering = false;
     let isCreatingFarm = false;
 
     const $ = id => document.getElementById(id);
 
-    console.log("RAYP Farm register.js loaded.");
+    console.log("RAYP Farm registration script loaded.");
 
     // ==========================================
     // 2. MESSAGE HANDLING
@@ -48,15 +50,12 @@
     // ==========================================
 
     function showFarmSelection() {
-        const registerSection = $("registerSection");
-        const farmSelectionSection = $("farmSelectionSection");
-
-        if (registerSection) {
-            registerSection.hidden = true;
+        if ($("registerSection")) {
+            $("registerSection").hidden = true;
         }
 
-        if (farmSelectionSection) {
-            farmSelectionSection.hidden = false;
+        if ($("farmSelectionSection")) {
+            $("farmSelectionSection").hidden = false;
         }
     }
 
@@ -75,7 +74,7 @@
     }
 
     // ==========================================
-    // 4. REGISTER ACCOUNT
+    // 4. ACCOUNT REGISTRATION
     // ==========================================
 
     async function register() {
@@ -90,10 +89,7 @@
         const message = $("msg");
 
         if (!supabase) {
-            showMessage(
-                message,
-                "Database connection unavailable. Check supabase-client.js."
-            );
+            showMessage(message, "Database connection unavailable.");
             return;
         }
 
@@ -116,7 +112,7 @@
         }
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            showMessage(message, "Please enter a valid email address.");
+            showMessage(message, "Enter a valid email address.");
             return;
         }
 
@@ -131,51 +127,39 @@
 
         try {
             const { data, error } = await supabase.auth.signUp({
-                email: email,
-                password: password,
+                email,
+                password,
                 options: {
                     data: {
                         full_name: fullname,
-                        username: username
+                        username
                     }
                 }
             });
 
             if (error) throw error;
 
-            if (!data || !data.user) {
-                throw new Error(
-                    "Supabase did not return a user account."
-                );
+            if (!data?.user) {
+                throw new Error("Account creation was not confirmed.");
             }
 
             currentUser = data.user;
 
-            // Email confirmation may prevent an immediate session.
             if (!data.session) {
                 showMessage(
                     message,
-                    "Your account was created, but email confirmation is required. Please confirm your email before logging in.",
+                    "Account created. Please confirm your email and log in before continuing.",
                     "success"
                 );
                 return;
             }
-
-            showMessage(
-                message,
-                "Account created successfully. Loading available farms...",
-                "success"
-            );
 
             showFarmSelection();
 
             await loadAvailableFarms();
 
         } catch (error) {
-            console.error(
-                "ACCOUNT REGISTRATION ERROR:",
-                error
-            );
+            console.error("ACCOUNT REGISTRATION ERROR:", error);
 
             showMessage(
                 message,
@@ -189,13 +173,14 @@
     }
 
     // ==========================================
-    // 5. LOAD AVAILABLE FARMS
+    // 5. LOAD ALL FARMS AND USER MEMBERSHIPS
     // ==========================================
 
     async function loadAvailableFarms() {
         const loading = $("farmLoading");
         const farmList = $("farmList");
         const noFarmsMessage = $("noFarmsMessage");
+
         const message = $("farmMessage");
 
         if (!supabase) {
@@ -220,52 +205,62 @@
             }
 
             if (!currentUser) {
-                throw new Error(
-                    "Your session is unavailable. Please log in again."
-                );
+                throw new Error("Please log in to continue.");
             }
 
+            // Get farms where this user has active membership.
             const {
                 data: memberships,
-                error: memberError
+                error: membershipError
             } = await supabase
                 .from("farm_members")
                 .select("farm_id, role, status")
                 .eq("user_id", currentUser.id)
                 .eq("status", "active");
 
-            if (memberError) throw memberError;
+            if (membershipError) throw membershipError;
 
-            const farmIds = (memberships || []).map(
-                membership => membership.farm_id
+            activeFarmIds = new Set(
+                (memberships || []).map(item => item.farm_id)
             );
 
-            availableFarms = [];
+            // Get every farm visible to authenticated users.
+            const {
+                data: farms,
+                error: farmError
+            } = await supabase
+                .from("farms")
+                .select(
+                    "id, farm_name, location, district, country"
+                )
+                .order("farm_name", { ascending: true });
 
-            if (farmIds.length > 0) {
-                const {
-                    data: farms,
-                    error: farmError
-                } = await supabase
-                    .from("farms")
-                    .select(
-                        "id, farm_name, location, district, country"
-                    )
-                    .in("id", farmIds);
+            if (farmError) throw farmError;
 
-                if (farmError) throw farmError;
-
-                availableFarms = farms || [];
-            }
+            availableFarms = farms || [];
 
             displayAvailableFarms();
+
+            if (availableFarms.length === 0) {
+                showMessage(
+                    message,
+                    "No farms have been created yet. You can create the first one.",
+                    "success"
+                );
+            } else {
+                showMessage(
+                    message,
+                    `${availableFarms.length} farm(s) available.`,
+                    "success"
+                );
+            }
 
         } catch (error) {
             console.error("FARM LOADING ERROR:", error);
 
             showMessage(
                 message,
-                error.message || "Could not load available farms."
+                error.message || "Could not load farms."
             );
 
         } finally {
@@ -274,34 +269,30 @@
     }
 
     // ==========================================
-    // 6. DISPLAY AVAILABLE FARMS
+    // 6. DISPLAY ALL FARMS
     // ==========================================
 
     function displayAvailableFarms() {
         const farmList = $("farmList");
         const noFarmsMessage = $("noFarmsMessage");
 
-        if (!farmList) {
-            console.error("Farm list element was not found.");
-            return;
-        }
+        if (!farmList) return;
 
         farmList.replaceChildren();
 
         if (availableFarms.length === 0) {
-            if (noFarmsMessage) {
-                noFarmsMessage.hidden = false;
-            }
+            if (noFarmsMessage) noFarmsMessage.hidden = false;
             return;
         }
 
-        if (noFarmsMessage) {
-            noFarmsMessage.hidden = true;
-        }
+        if (noFarmsMessage) noFarmsMessage.hidden = true;
 
         availableFarms.forEach(farm => {
+
             const card = document.createElement("div");
             card.className = "farm-option";
+
+            const details = document.createElement("div");
 
             const name = document.createElement("h3");
             name.textContent = farm.farm_name || "Unnamed Farm";
@@ -314,15 +305,30 @@
                 farm.country
             ].filter(Boolean).join(", ") || "Location not provided";
 
+            details.append(name, location);
+
             const button = document.createElement("button");
             button.type = "button";
-            button.textContent = "Open Farm";
 
-            button.addEventListener("click", () => {
-                saveSelectedFarm(farm.id);
-            });
+            if (activeFarmIds.has(farm.id)) {
 
-            card.append(name, location, button);
+                button.textContent = "Open Farm";
+
+                button.addEventListener("click", () => {
+                    saveSelectedFarm(farm.id);
+                });
+
+            } else {
+
+                button.textContent = "Access Not Granted";
+                button.disabled = true;
+                button.title =
+                    "Ask the farm administrator to add you as a member.";
+
+            }
+
+            card.append(details, button);
+
             farmList.appendChild(card);
         });
     }
@@ -351,10 +357,7 @@
         }
 
         if (!currentUser) {
-            showMessage(
-                message,
-                "Your session is unavailable. Please log in again."
-            );
+            showMessage(message, "Please log in again.");
             return;
         }
 
@@ -386,10 +389,8 @@
 
             if (farmError) throw farmError;
 
-            if (!farm || !farm.id) {
-                throw new Error(
-                    "Farm was created, but its ID could not be retrieved."
-                );
+            if (!farm?.id) {
+                throw new Error("Could not retrieve the new farm ID.");
             }
 
             const {
@@ -404,13 +405,11 @@
                 });
 
             if (membershipError) {
-                console.error(
-                    "OWNER MEMBERSHIP ERROR:",
-                    membershipError
-                );
+                console.error("OWNER MEMBERSHIP ERROR:", membershipError);
 
                 throw new Error(
-                    "The farm was created, but owner membership could not be added. Please contact the administrator before retrying."
+                    "Farm created, but owner membership failed. " +
+                    "Please contact the administrator before retrying."
                 );
             }
 
@@ -439,17 +438,18 @@
     // ==========================================
 
     async function initializeRegistration() {
-        console.log("Initializing RAYP Farm registration...");
+
+        console.log("Initializing registration page...");
 
         if (!supabase) {
             showMessage(
                 $("msg"),
-                "Supabase client is missing. Check supabase-client.js."
+                "Supabase client missing. Check supabase-client.js."
             );
             return;
         }
 
-        // Connect registration form.
+        // Registration form.
         const registerForm = $("registerForm");
 
         if (registerForm) {
@@ -460,19 +460,17 @@
 
             console.log("Registration form connected.");
         } else {
-            console.error(
-                "Registration form #registerForm was not found."
-            );
+            console.error("registerForm was not found.");
         }
 
-        // Connect create farm button.
+        // Create farm button.
         const createButton = $("createFarmButton");
 
         if (createButton) {
             createButton.addEventListener("click", createFarm);
         }
 
-        // Check whether the user is already signed in.
+        // Existing authenticated session.
         try {
             const {
                 data,
@@ -494,28 +492,22 @@
 
             showMessage(
                 $("msg"),
-                error.message || "Could not check your login session."
+                error.message || "Could not check your session."
             );
         }
-
-        console.log("Registration initialization completed.");
     }
 
     // ==========================================
-    // 9. EXPOSE FUNCTIONS GLOBALLY
+    // 9. EXPOSE FUNCTIONS
     // ==========================================
 
     window.register = register;
     window.createFarm = createFarm;
 
-    console.log(
-        "Registration functions:",
-        typeof window.register,
-        typeof window.createFarm
-    );
+    console.log("Global registration function:", typeof window.register);
 
     // ==========================================
-    // 10. START WHEN PAGE IS READY
+    // 10. START APPLICATION
     // ==========================================
 
     if (document.readyState === "loading") {
