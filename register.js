@@ -11,14 +11,17 @@
 
     let currentUser = null;
     let availableFarms = [];
+
     let activeFarmIds = new Set();
+    let pendingFarmIds = new Set();
+    let rejectedFarmIds = new Set();
 
     let isRegistering = false;
     let isCreatingFarm = false;
 
     const $ = id => document.getElementById(id);
 
-    console.log("RAYP Farm registration script loaded.");
+    console.log("RAYP Farm registration loaded.");
 
     // ==========================================
     // 2. MESSAGE HANDLING
@@ -46,7 +49,7 @@
     }
 
     // ==========================================
-    // 3. FARM SELECTION
+    // 3. FARM NAVIGATION
     // ==========================================
 
     function showFarmSelection() {
@@ -60,16 +63,9 @@
     }
 
     function saveSelectedFarm(farmId) {
-        if (!farmId) {
-            showMessage(
-                $("farmMessage"),
-                "Invalid farm selection."
-            );
-            return;
-        }
+        if (!farmId) return;
 
         localStorage.setItem("activeFarmId", farmId);
-
         window.location.href = "./dashboard.html";
     }
 
@@ -148,18 +144,17 @@
             if (!data.session) {
                 showMessage(
                     message,
-                    "Account created. Please confirm your email and log in before continuing.",
+                    "Your account was created. Confirm your email and log in to continue.",
                     "success"
                 );
                 return;
             }
 
             showFarmSelection();
-
             await loadAvailableFarms();
 
         } catch (error) {
-            console.error("ACCOUNT REGISTRATION ERROR:", error);
+            console.error("REGISTRATION ERROR:", error);
 
             showMessage(
                 message,
@@ -173,14 +168,13 @@
     }
 
     // ==========================================
-    // 5. LOAD ALL FARMS AND USER MEMBERSHIPS
+    // 5. LOAD ALL FARMS
     // ==========================================
 
     async function loadAvailableFarms() {
         const loading = $("farmLoading");
         const farmList = $("farmList");
         const noFarmsMessage = $("noFarmsMessage");
-
         const message = $("farmMessage");
 
         if (!supabase) {
@@ -208,7 +202,7 @@
                 throw new Error("Please log in to continue.");
             }
 
-            // Get farms where this user has active membership.
+            // Load active memberships.
             const {
                 data: memberships,
                 error: membershipError
@@ -224,7 +218,30 @@
                 (memberships || []).map(item => item.farm_id)
             );
 
-            // Get every farm visible to authenticated users.
+            // Load previous join requests.
+            const {
+                data: requests,
+                error: requestError
+            } = await supabase
+                .from("farm_join_requests")
+                .select("farm_id, status")
+                .eq("user_id", currentUser.id);
+
+            if (requestError) throw requestError;
+
+            pendingFarmIds = new Set(
+                (requests || [])
+                    .filter(item => item.status === "pending")
+                    .map(item => item.farm_id)
+            );
+
+            rejectedFarmIds = new Set(
+                (requests || [])
+                    .filter(item => item.status === "rejected")
+                    .map(item => item.farm_id)
+            );
+
+            // Load all farms.
             const {
                 data: farms,
                 error: farmError
@@ -244,13 +261,7 @@
             if (availableFarms.length === 0) {
                 showMessage(
                     message,
-                    "No farms have been created yet. You can create the first one.",
-                    "success"
-                );
-            } else {
-                showMessage(
-                    message,
-                    `${availableFarms.length} farm(s) available.`,
+                    "No farms are available yet. You can create a new farm.",
                     "success"
                 );
             }
@@ -260,7 +271,7 @@
 
             showMessage(
                 message,
-                error.message || "Could not load farms."
+                error.message || "Could not load available farms."
             );
 
         } finally {
@@ -269,7 +280,75 @@
     }
 
     // ==========================================
-    // 6. DISPLAY ALL FARMS
+    // 6. REQUEST TO JOIN
+    // ==========================================
+
+    async function requestToJoin(farmId, button) {
+        if (!currentUser || !farmId) {
+            showMessage(
+                $("farmMessage"),
+                "Please log in before requesting access."
+            );
+            return;
+        }
+
+        if (pendingFarmIds.has(farmId)) return;
+
+        button.disabled = true;
+        button.textContent = "Sending Request...";
+
+        try {
+            const {
+                error
+            } = await supabase
+                .from("farm_join_requests")
+                .insert({
+                    farm_id: farmId,
+                    user_id: currentUser.id,
+                    status: "pending"
+                });
+
+            if (error) throw error;
+
+            pendingFarmIds.add(farmId);
+            rejectedFarmIds.delete(farmId);
+
+            button.textContent = "Request Pending";
+
+            showMessage(
+                $("farmMessage"),
+                "Your request has been sent to the farm administrator.",
+                "success"
+            );
+
+        } catch (error) {
+            console.error("JOIN REQUEST ERROR:", error);
+
+            if (error.code === "23505") {
+                pendingFarmIds.add(farmId);
+
+                button.textContent = "Request Pending";
+
+                showMessage(
+                    $("farmMessage"),
+                    "You already have a request for this farm.",
+                    "success"
+                );
+
+            } else {
+                button.disabled = false;
+                button.textContent = "Request to Join";
+
+                showMessage(
+                    $("farmMessage"),
+                    error.message || "Could not send join request."
+                );
+            }
+        }
+    }
+
+    // ==========================================
+    // 7. DISPLAY AVAILABLE FARMS
     // ==========================================
 
     function displayAvailableFarms() {
@@ -292,8 +371,6 @@
             const card = document.createElement("div");
             card.className = "farm-option";
 
-            const details = document.createElement("div");
-
             const name = document.createElement("h3");
             name.textContent = farm.farm_name || "Unnamed Farm";
 
@@ -304,8 +381,6 @@
                 farm.district,
                 farm.country
             ].filter(Boolean).join(", ") || "Location not provided";
-
-            details.append(name, location);
 
             const button = document.createElement("button");
             button.type = "button";
@@ -318,23 +393,28 @@
                     saveSelectedFarm(farm.id);
                 });
 
+            } else if (pendingFarmIds.has(farm.id)) {
+
+                button.textContent = "Request Pending";
+                button.disabled = true;
+
             } else {
 
-                button.textContent = "Access Not Granted";
-                button.disabled = true;
-                button.title =
-                    "Ask the farm administrator to add you as a member.";
+                button.textContent = "Request to Join";
+
+                button.addEventListener("click", () => {
+                    requestToJoin(farm.id, button);
+                });
 
             }
 
-            card.append(details, button);
-
+            card.append(name, location, button);
             farmList.appendChild(card);
         });
     }
 
     // ==========================================
-    // 7. CREATE NEW FARM
+    // 8. CREATE NEW FARM
     // ==========================================
 
     async function createFarm() {
@@ -434,12 +514,11 @@
     }
 
     // ==========================================
-    // 8. PAGE INITIALIZATION
+    // 9. PAGE INITIALIZATION
     // ==========================================
 
     async function initializeRegistration() {
-
-        console.log("Initializing registration page...");
+        console.log("Initializing RAYP Farm registration...");
 
         if (!supabase) {
             showMessage(
@@ -449,7 +528,7 @@
             return;
         }
 
-        // Registration form.
+        // Register form.
         const registerForm = $("registerForm");
 
         if (registerForm) {
@@ -470,7 +549,7 @@
             createButton.addEventListener("click", createFarm);
         }
 
-        // Existing authenticated session.
+        // Check existing session.
         try {
             const {
                 data,
@@ -492,22 +571,28 @@
 
             showMessage(
                 $("msg"),
-                error.message || "Could not check your session."
+                error.message || "Could not check login session."
             );
         }
     }
 
     // ==========================================
-    // 9. EXPOSE FUNCTIONS
+    // 10. GLOBAL FUNCTIONS
     // ==========================================
 
     window.register = register;
     window.createFarm = createFarm;
+    window.requestToJoin = requestToJoin;
 
-    console.log("Global registration function:", typeof window.register);
+    console.log(
+        "Registration functions ready:",
+        typeof window.register,
+        typeof window.createFarm,
+        typeof window.requestToJoin
+    );
 
     // ==========================================
-    // 10. START APPLICATION
+    // 11. START APPLICATION
     // ==========================================
 
     if (document.readyState === "loading") {
